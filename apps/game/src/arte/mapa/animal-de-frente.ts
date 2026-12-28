@@ -143,7 +143,7 @@ function pintarCabeca(tela: TelaIndexada, animal: AnimalVisivel, { corpo, fisico
 function pintarOrelhas(tela: TelaIndexada, { especie, visual }: AnimalVisivel, { cabeca }: CorpoDeFrente, fisico: Fisico): void {
   const caidas = visual.orelhas === 'caídas';
   const escuras = visual.marcas.some(marca => marca === 'pontas' || marca === 'manto');
-  const altura = especie === 'Gato' ? -16 : -18;
+  const altura = especie === 'Gato' ? -16 : -15.5;
   LADOS.forEach(lado => {
     const raiz = somar(cabeca, lado * (caidas ? 10.6 : 6.8), caidas ? -5 : -5);
     const ponta = somar(cabeca, lado * (caidas ? 14.6 : 10), caidas ? 6 : altura);

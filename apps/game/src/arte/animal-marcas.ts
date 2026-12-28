@@ -34,7 +34,7 @@ const MARCADORES: Readonly<Partial<Record<MarcaDoPelo, Marcador>>> = {
   manto: corpo => ({ tom: TOM.MANCHA, formas: [capsula(somar(corpo.quadril, -6, -5), 9, somar(corpo.dorso, 0, -5), 9), capsula(somar(corpo.dorso, 0, -5), 9, somar(corpo.peito, -5, -6), 9), capsula(somar(corpo.peito, -5, -8), 7, naCabeca(corpo, -7, -1), 6)] }),
   manchas: corpo => ({ tom: TOM.MANCHA, formas: [circulo(somar(corpo.quadril, -3, -5), 9), capsula(somar(corpo.dorso, 4, -8), 6, somar(corpo.dorso, 9, -7), 6), circulo(naCabeca(corpo, -3, -7), 7)] }),
   tigrado: marcarListras,
-  peito: corpo => ({ tom: TOM.CREME, formas: [capsula(aoLongoDoPescoco(corpo, 10, 3.6), 4, aoLongoDoPescoco(corpo, 1.5, 10), 6)] }),
+  peito: corpo => ({ tom: TOM.CREME, formas: [capsula(aoLongoDoPescoco(corpo, 12, 6), 3, aoLongoDoPescoco(corpo, 2, 11), 6)] }),
   focinho: (corpo, { focinho }) => ({ tom: TOM.CREME, formas: [capsula(naCabeca(corpo, focinho.x * 0.57, 6), 4, naCabeca(corpo, focinho.x + 1, focinho.y + 1), 4)] }),
   olhoManchado: corpo => ({ tom: TOM.MANCHA, formas: [capsula(naCabeca(corpo, 3, -3), 5, naCabeca(corpo, -5, -5), 6)] }),
   mascara: (corpo, { focinho }) => ({ tom: TOM.MANCHA, formas: [capsula(naCabeca(corpo, focinho.x * 0.7, 3), 5, naCabeca(corpo, focinho.x + 2, focinho.y), 5)] }),

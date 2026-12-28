@@ -7,7 +7,7 @@ import { ehObjetivo, receberConviteDoObjetivo } from '../conteudo/objetivo';
 import { indicarProximaZona } from '../conteudo/proximo-caso';
 import { distanciaEntre, estaLivre, mover } from '../dominio/deslocamento';
 import type { Ponto, Terreno } from '../dominio/deslocamento';
-import { PIXELS_DO_CICLO } from '../dominio/passo-da-pessoa';
+import { PIXELS_DO_CICLO, VELOCIDADE_DA_PESSOA } from '../dominio/passo-da-pessoa';
 import { abrirCatalogo } from '../interface/catalogo-aberto';
 import type { Comando } from '../interface/controles';
 import { criarMapaDaCidade } from '../interface/mapa-da-cidade';
@@ -35,7 +35,6 @@ type PontoDeCaso = Zona['pontosDeCaso'][number];
 type Passagem = Zona['passagens'][number];
 
 const CENA_DO_TIPO = { 1: CENA.caso, 2: CENA.decisao, 3: CENA.risco, 4: CENA.decisao } as const;
-const VELOCIDADE = 168;
 const ALCANCE = 68;
 const FOLGA_ACIMA_DO_JOGADOR = 12;
 const CONVERSA = 130;
@@ -88,7 +87,8 @@ export class CenaMundo extends Phaser.Scene {
     if (!this.aberta) return;
     const { controles } = this.contexto;
     const direcao = this.interfaceAberta() || this.convivio.ocupado ? { x: 0, y: 0 } : controles.direcao;
-    this.jogador.irPara(mover(this.jogador.posicao, direcao, (VELOCIDADE * Math.min(intervalo, PASSO_MAXIMO_MS)) / 1000, this.terreno), direcao);
+    const velocidade = VELOCIDADE_DA_PESSOA[controles.correndo ? 'correndo' : 'andando'];
+    this.jogador.irPara(mover(this.jogador.posicao, direcao, (velocidade * Math.min(intervalo, PASSO_MAXIMO_MS)) / 1000, this.terreno), direcao);
     this.jogador.animar(tempo);
     if (this.passadas.pisou(this.jogador.posicao)) this.contexto.som.tocar('passo');
     this.contexto.progresso.posicaoNoMapa = this.jogador.posicao;

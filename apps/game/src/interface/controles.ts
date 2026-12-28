@@ -1,4 +1,5 @@
 import type { Ponto } from '../dominio/deslocamento';
+import { TEXTOS } from '../textos';
 import { criarElemento } from './elementos';
 
 export type Comando = 'confirmar' | 'cancelar' | 'menu' | 'mapa' | 'esperar' | 'radio' | 'cima' | 'baixo';
@@ -11,6 +12,7 @@ const SENTIDOS: Readonly<Record<string, Sentido>> = {
 const COMANDOS: Readonly<Record<string, Comando>> = {
   z: 'confirmar', enter: 'confirmar', x: 'cancelar', escape: 'cancelar', p: 'cancelar', c: 'menu', tab: 'menu', m: 'mapa', ' ': 'esperar', r: 'radio'
 };
+const TECLA_DE_CORRER = 'shift';
 const TECLAS_DE_PAUSA = new Set(['p', 'escape']);
 const PASSO_DA_ROLAGEM = 90;
 const PASSO_DO_FOCO: Readonly<Record<Sentido, number>> = { cima: -1, esquerda: -1, baixo: 1, direita: 1 };
@@ -23,18 +25,24 @@ interface EstadoDaInterface {
 
 export class Controles {
   private readonly pressionados = new Set<Sentido>();
+  private segurandoCorrer = false;
+  private corridaLigada = false;
   private readonly ouvintes = new Set<(comando: Comando) => void>();
 
   constructor(private readonly estado: EstadoDaInterface) {
     window.addEventListener('keydown', evento => this.reservarParaAJanela(evento), { capture: true });
     window.addEventListener('keydown', evento => this.aoPressionar(evento));
-    window.addEventListener('keyup', ({ key }) => this.soltar(SENTIDOS[key.toLowerCase()]));
-    window.addEventListener('blur', () => this.pressionados.clear());
+    window.addEventListener('keyup', ({ key }) => this.aoSoltar(key.toLowerCase()));
+    window.addEventListener('blur', () => this.soltarTudo());
   }
 
   get direcao(): Ponto {
     const eixo = (positivo: Sentido, negativo: Sentido): number => Number(this.pressionados.has(positivo)) - Number(this.pressionados.has(negativo));
     return { x: eixo('direita', 'esquerda'), y: eixo('baixo', 'cima') };
+  }
+
+  get correndo(): boolean {
+    return this.segurandoCorrer || this.corridaLigada;
   }
 
   ouvir(ouvinte: (comando: Comando) => void): () => void {
@@ -59,7 +67,7 @@ export class Controles {
 
   private pausar(evento: KeyboardEvent): void {
     evento.preventDefault();
-    this.pressionados.clear();
+    this.soltarTudo();
     if (!evento.repeat) this.estado.pausar();
   }
 
@@ -71,6 +79,7 @@ export class Controles {
     const direcional = criarElemento('div', { classe: 'direcional' });
     (['cima', 'esquerda', 'direita', 'baixo'] as const).forEach(sentido => direcional.append(this.criarBotaoDeSentido(sentido)));
     const comandos = criarElemento('div', { classe: 'comandos' }, [
+      this.criarBotaoDeCorrer(),
       this.criarBotaoDeComando('B', 'cancelar'),
       this.criarBotaoDeComando('A', 'confirmar')
     ]);
@@ -79,6 +88,7 @@ export class Controles {
 
   private aoPressionar(evento: KeyboardEvent): void {
     const tecla = evento.key.toLowerCase();
+    if (tecla === TECLA_DE_CORRER) this.segurandoCorrer = true;
     const usaAtalhoDoNavegador = evento.ctrlKey || evento.metaKey || evento.altKey;
     if (usaAtalhoDoNavegador) return;
     if (TECLAS_DE_PAUSA.has(tecla) && !this.estado.janelaAberta()) return this.pausar(evento);
@@ -118,6 +128,16 @@ export class Controles {
     (botoes.find(botao => botao === document.activeElement) ?? botoes[0])?.click();
   }
 
+  private aoSoltar(tecla: string): void {
+    if (tecla === TECLA_DE_CORRER) this.segurandoCorrer = false;
+    this.soltar(SENTIDOS[tecla]);
+  }
+
+  private soltarTudo(): void {
+    this.pressionados.clear();
+    this.segurandoCorrer = false;
+  }
+
   private soltar(sentido?: Sentido): void {
     if (sentido) this.pressionados.delete(sentido);
   }
@@ -131,6 +151,17 @@ export class Controles {
       else this.pressionados.add(sentido);
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(nome => botao.addEventListener(nome, () => this.soltar(sentido)));
+    return botao;
+  }
+
+  private criarBotaoDeCorrer(): HTMLButtonElement {
+    const botao = criarBotaoDeToque(TEXTOS.correr, TEXTOS.correr);
+    botao.classList.add('correr');
+    botao.setAttribute('aria-pressed', 'false');
+    botao.addEventListener('pointerdown', () => {
+      this.corridaLigada = !this.corridaLigada;
+      botao.setAttribute('aria-pressed', String(this.corridaLigada));
+    });
     return botao;
   }
 

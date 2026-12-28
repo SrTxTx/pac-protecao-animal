@@ -20,6 +20,13 @@ interface Caixa {
   readonly fimY: number;
 }
 
+interface Volume {
+  readonly sombra: number;
+  readonly luz: number;
+}
+
+const VOLUME = { sombra: 0.42, luz: 0.32 };
+
 export type Mascara = Uint8Array;
 type RegraDeEmenda = (x: number, y: number) => boolean;
 
@@ -53,8 +60,9 @@ export class TelaIndexada {
 
   pintar(formas: readonly Capsula[], tons: TonsDaForma, temEmenda: RegraDeEmenda = () => false): Mascara {
     const mascara = this.criarMascara(formas);
+    const volume = this.medirVolume(formas);
     this.percorrerCaixa(formas, (x, y, indice) => {
-      if (mascara[indice]) this.pixels[indice] = this.escolherTom(mascara, x, y, tons);
+      if (mascara[indice]) this.pixels[indice] = this.escolherTom(mascara, { x, y }, volume, tons);
       else if (this.tocaBorda(mascara, x, y)) this.contornar(indice, temEmenda(x / this.escala, y / this.escala));
     });
     return mascara;
@@ -107,9 +115,14 @@ export class TelaIndexada {
       for (let x = inicioX; x <= fimX; x++) if (dentroDaCapsula(x, y, forma)) mascara[y * this.largura + x] = 1;
   }
 
-  private escolherTom(mascara: Mascara, x: number, y: number, { sombra, base, luz }: TonsDaForma): number {
-    if (!this.marcado(mascara, x, y + 2) || !this.marcado(mascara, x - 1, y + 3)) return sombra;
-    return this.marcado(mascara, x, y - 2) ? base : luz;
+  private medirVolume(formas: readonly Capsula[]): Volume {
+    const raio = Math.max(...formas.map(({ raioDe, raioAte }) => Math.max(raioDe, raioAte))) * this.escala;
+    return { sombra: Math.max(2, Math.round(raio * VOLUME.sombra)), luz: Math.max(2, Math.round(raio * VOLUME.luz)) };
+  }
+
+  private escolherTom(mascara: Mascara, { x, y }: Ponto, volume: Volume, { sombra, base, luz }: TonsDaForma): number {
+    if (!this.marcado(mascara, x, y + volume.sombra) || !this.marcado(mascara, x - 1, y + volume.sombra + 1)) return sombra;
+    return this.marcado(mascara, x, y - volume.luz) ? base : luz;
   }
 
   private contornar(indice: number, emenda: boolean): void {

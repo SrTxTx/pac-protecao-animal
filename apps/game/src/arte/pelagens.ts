@@ -1,9 +1,10 @@
 import type { CorDoPelo, VisualDoAnimal } from '../conteudo/esquemas';
+import { escreverCor, lerCor, misturarCores } from './tela-colorida';
 import type { TonsDaForma } from './tela-indexada';
 
 export const TOM = {
   TRACO: 1, ESCURO: 2, BASE: 3, CLARO: 4, CREME: 5, CREME_SOMBRA: 6, PUPILA: 7, BRANCO: 8, LINGUA: 9, LONGE: 10, LONGE_SOMBRA: 11, FOCINHO: 12,
-  OLHO: 13, MANCHA: 14, MANCHA_SOMBRA: 15, ROUPA: 16, ROUPA_SOMBRA: 17
+  OLHO: 13, MANCHA: 14, MANCHA_SOMBRA: 15, ROUPA: 16, ROUPA_SOMBRA: 17, FIO: 18, ORELHA: 19
 } as const;
 
 export const PELO: TonsDaForma = { sombra: TOM.ESCURO, base: TOM.BASE, luz: TOM.CLARO };
@@ -43,6 +44,7 @@ const ROUPAS: Readonly<Record<NonNullable<VisualDoAnimal['roupa']>, readonly [st
   'lenço azul': ['#58b4f0', '#2f6fb0'], 'lenço roxo': ['#b98af0', '#6f48b0'], 'lenço verde': ['#6fdc7a', '#2f8f4c'],
   'roupinha vermelha': ['#a92f3c', '#741e2c'], 'roupinha cinza': ['#9b9cab', '#6d6e80']
 };
+const DENTRO_DA_ORELHA = { escuro: '#8a5a55', rosado: '#e0a3a0' };
 const SEM_ROUPA = ['#ffffff', '#cccccc'] as const;
 const PUPILA = '#1a0f10';
 const LINGUA = '#e8788a';
@@ -57,10 +59,12 @@ export function montarPelagem(visual: VisualDoAnimal): readonly string[] {
   return paleta;
 }
 
+const misturarFio = (base: string, escuro: string): string => escreverCor(misturarCores(lerCor(base), lerCor(escuro), 0.7));
+
 function criarPaleta({ pelo, marca, mancha, olhos, roupa, nariz }: VisualDoAnimal): readonly string[] {
   const { traco, longeSombra, longe, escuro, base, claro } = PELOS[pelo];
   const daMarca = PELOS[marca];
   const daMancha = PELOS[mancha];
   const [tecido, dobra] = roupa ? ROUPAS[roupa] : SEM_ROUPA;
-  return ['', traco, escuro, base, claro, daMarca.claro, daMarca.base, PUPILA, '#ffffff', LINGUA, longe, longeSombra, NARIZ[nariz], OLHOS[olhos], daMancha.base, daMancha.escuro, tecido, dobra];
+  return ['', traco, escuro, base, claro, daMarca.claro, daMarca.base, PUPILA, '#ffffff', LINGUA, longe, longeSombra, NARIZ[nariz], OLHOS[olhos], daMancha.base, daMancha.escuro, tecido, dobra, misturarFio(base, escuro), DENTRO_DA_ORELHA[nariz]];
 }

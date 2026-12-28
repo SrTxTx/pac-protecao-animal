@@ -9,7 +9,7 @@ import { VidaEmRepouso } from '../dominio/vida-em-repouso';
 import { desenharJarra, desenharTigela } from './objetos-nas-maos';
 import { firmarPernas } from './membros-da-pessoa';
 import { emEscalaDeCena } from './pessoa-em-cena';
-import type { ExpressaoDaPessoa } from './pessoa-em-cena';
+import type { ExpressaoDaPessoa } from './rosto-da-pessoa';
 import { comemorarComDiscricao, DURACAO_DA_COMEMORACAO, posarEmJogo } from './pessoa-em-jogo';
 import type { CorpoEmCena } from './pessoa-em-jogo';
 import { buscarPose, interpolarPoseDaPessoa } from './pessoa-poses';

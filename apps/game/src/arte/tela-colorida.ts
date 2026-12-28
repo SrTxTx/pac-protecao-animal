@@ -18,6 +18,8 @@ export function lerCor(hexadecimal: string): Cor {
   return [(valor >> 16) & 255, (valor >> 8) & 255, valor & 255];
 }
 
+export const escreverCor = (cor: Cor): string => `#${cor.map(canal => Math.round(canal).toString(16).padStart(2, '0')).join('')}`;
+
 export const criarRampa = (...cores: readonly string[]): Rampa => cores.map(lerCor);
 
 export function misturarCores(de: Cor, para: Cor, quanto: number): Cor {

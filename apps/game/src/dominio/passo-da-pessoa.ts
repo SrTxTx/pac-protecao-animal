@@ -1,5 +1,6 @@
 export const PASSOS_DO_CICLO = 10;
-export const PIXELS_DO_CICLO = { andando: 32, correndo: 55 } as const;
+export const PIXELS_DO_CICLO = { andando: 36, correndo: 55 } as const;
+export const VELOCIDADE_DA_PESSOA = { andando: 96, correndo: 168 } as const;
 
 export type SituacaoDoPasso = 'parada' | 'meioPasso' | 'andando' | 'correndo';
 

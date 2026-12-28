@@ -59,8 +59,10 @@ button:focus-visible { outline: 3px solid var(--ouro); outline-offset: 0; }
 .seta-esquerda::before { transform: rotate(-90deg); }
 .seta-direita::before { transform: rotate(90deg); }
 .seta-baixo::before { transform: rotate(180deg); }
-.comandos { display: flex; gap: 14px; }
+.comandos { display: flex; flex-wrap: wrap; gap: 14px; width: 134px; }
 .toque .comandos button { width: 60px; height: 60px; }
+.toque .comandos .correr { width: 100%; height: 44px; }
+.toque .correr[aria-pressed='true'] { color: #2a1a22; background: var(--ouro); box-shadow: inset 0 3px 0 #ffe9a9, inset 0 -4px 0 #c98a3c; }
 .janela { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 14px; background: rgb(18 12 32 / 78%); overflow: auto; }
 .janela[hidden] { display: none; }
 .folha { border-color: var(--cobre); outline: 3px solid var(--noite-funda); box-shadow: inset 0 0 0 3px var(--noite-funda), 0 6px 0 3px rgb(18 12 32 / 45%); width: min(620px, 100%); max-height: 100%; overflow: auto; padding: 24px 28px; display: grid; gap: 14px; font-size: calc(22px * var(--texto)); line-height: 1.2; }
@@ -111,5 +113,5 @@ button:focus-visible { outline: 3px solid var(--ouro); outline-offset: 0; }
   .dica, .conversa { min-height: 60px; }
   .toque { padding: 10px 0 0; }
   .toque button, .toque .comandos button { width: 48px; height: 48px; }
-  .comandos { gap: 8px; }
+  .comandos { gap: 8px; width: 104px; }
 }

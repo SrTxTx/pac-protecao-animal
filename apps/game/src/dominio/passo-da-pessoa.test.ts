@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GestosDaPessoa } from './gestos-da-pessoa';
-import { PassoDaPessoa } from './passo-da-pessoa';
+import { PassoDaPessoa, VELOCIDADE_DA_PESSOA } from './passo-da-pessoa';
 
 const andar = (passo: PassoDaPessoa, vezes: number, percorrido: number): void => {
   for (let vez = 0; vez < vezes; vez++) passo.avancar(percorrido, 16);
@@ -26,6 +26,12 @@ describe('passo da pessoa', () => {
     expect(passo.situacao).toBe('correndo');
     andar(passo, 20, 1.2);
     expect(passo.situacao).toBe('andando');
+  });
+
+  it.each(['andando', 'correndo'] as const)('mostra o desenho certo na velocidade do jogador: %s', marcha => {
+    const passo = new PassoDaPessoa();
+    andar(passo, 40, (VELOCIDADE_DA_PESSOA[marcha] * 16) / 1000);
+    expect(passo.situacao).toBe(marcha);
   });
 
   it('fica parada quando a parede impede de andar', () => {

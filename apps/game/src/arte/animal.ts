@@ -6,7 +6,8 @@ import { girar, somar } from './animal-poses';
 import type { Expressao, Pose, Trio } from './animal-poses';
 import { desenharRosto } from './animal-rosto';
 import { medirSubidaDoCorpo, moverPerna } from './passo-do-animal';
-import { PELO, PELO_ESCURO, PELO_LISO, PELO_LONGE, PELO_MANCHADO } from './pelagens';
+import { PELO, PELO_ESCURO, PELO_LISO, PELO_LONGE, PELO_MANCHADO, TOM } from './pelagens';
+import { criarFranjaDoRabo, criarTufos, riscarDedos, riscarPelo, temPeloEscuroNaOrelha } from './pelo-do-animal';
 import { capsula } from './tela-indexada';
 import type { Capsula, Mascara, TelaIndexada, TonsDaForma } from './tela-indexada';
 
@@ -41,6 +42,8 @@ const ALTURA_DO_PEITO_AO_RESPIRAR = 0.55;
 const RAIO_DA_CURVA = 7;
 const SOLA = 91;
 const GIRO_DA_ORELHA_CAIDA = 0.2;
+const JARRETE = { altura: 0.5, recuo: 3.6, canelaInteira: 19 };
+const SUBIDA_DO_LOMBO = -1.6;
 const PARADA: Ponto = { x: 0, y: 0 };
 const PATA_ERGUIDA = { joelho: { x: 13, y: 5 }, pata: { x: 18, y: 14 }, alturaMinima: 18 };
 const LIMIAR_RABO_ENCOLHIDO = 0.6;
@@ -55,7 +58,8 @@ export function desenharAnimal(tela: TelaIndexada, pose: Pose, expressao: Expres
   pintarPernasDeLonge(tela, corpo, movimento, animado);
   pintarOrelha(tela, corpo, animado, 'longe', PELO_LONGE);
   if (!raboEncolhido) pintarRabo(tela, corpo, movimento, animado, false);
-  const tronco = pintarTronco(tela, corpo, animado.fisico);
+  const tronco = pintarTronco(tela, corpo, animado);
+  riscarPelo(tela, tronco, corpo, animado);
   marcarTronco(tela, tronco, corpo, animado);
   vestir(tela, tronco, corpo, animado.visual.roupa);
   if (raboEncolhido) pintarRabo(tela, corpo, movimento, animado, true);
@@ -85,18 +89,21 @@ function posicionarCorpo(pose: Pose, movimento: Movimento): Pose {
 }
 
 function pintarPernasDeLonge(tela: TelaIndexada, { traseira, dianteira }: Pose, movimento: Movimento, { fisico, visual }: Animado): void {
-  tela.pintar(criarPerna(moverPerna(traseira, 'traseiraLonge', movimento), fisico.traseira, RECUO_LONGE.traseira), PELO_LONGE);
+  tela.pintar(criarTraseira(moverPerna(traseira, 'traseiraLonge', movimento), fisico.traseira, RECUO_LONGE.traseira), PELO_LONGE);
   const apoio = visual.pataErguida ? firmarPata(dianteira) : dianteira;
   tela.pintar(criarPerna(moverPerna(apoio, 'dianteiraLonge', movimento), fisico.dianteira, RECUO_LONGE.dianteira), PELO_LONGE);
 }
 
 function pintarPernasDePerto(tela: TelaIndexada, corpo: Pose, movimento: Movimento, { fisico, visual }: Animado): void {
-  const traseira = tela.pintar(criarPerna(moverPerna(corpo.traseira, 'traseiraPerto', movimento), fisico.traseira), PELO_LISO, (_, y) => y > corpo.quadril.y + 3);
+  const passoDeTras = moverPerna(corpo.traseira, 'traseiraPerto', movimento);
+  const traseira = tela.pintar(criarTraseira(passoDeTras, fisico.traseira), PELO_LISO, (_, y) => y > corpo.quadril.y + 3);
   marcarPernas(tela, traseira, visual);
+  riscarDedos(tela, traseira, passoDeTras);
   if (visual.tresPatas) return;
   const passo = visual.pataErguida ? erguerPata(corpo.dianteira) : moverPerna(corpo.dianteira, 'dianteiraPerto', movimento);
   const dianteira = tela.pintar(criarPerna(passo, fisico.dianteira), PELO_LISO, (_, y) => y > corpo.peito.y + 6);
   marcarPernas(tela, dianteira, visual);
+  riscarDedos(tela, dianteira, passo);
   if (visual.curativo) enfaixarPata(tela, dianteira);
 }
 
@@ -112,7 +119,17 @@ function erguerPata(perna: Trio): Trio {
 
 function criarPerna([ombro, joelho, pata]: Trio, [raioOmbro, raioJoelho, raioPata]: Raios, recuo = 0): Capsula[] {
   const [a, b, c] = [somar(ombro, recuo, 0), somar(joelho, recuo, 0), somar(pata, recuo, 0)];
-  return [capsula(a, raioOmbro, b, raioJoelho), capsula(b, raioJoelho, c, raioPata), capsula(somar(c, 0, 1), 2.6, somar(c, 4, 1.6), 2.2)];
+  return [capsula(a, raioOmbro, b, raioJoelho), capsula(b, raioJoelho, c, raioPata), ...criarPata(c)];
+}
+
+const criarPata = (pata: Ponto): Capsula[] => [capsula(somar(pata, 0, 1.3), 2.6, somar(pata, 4.2, 1.3), 2.6)];
+
+function criarTraseira([quadril, joelho, pata]: Trio, [raioDaCoxa, raioDoJoelho, raioDaPata]: Raios, recuo = 0): Capsula[] {
+  const [a, b, c] = [somar(quadril, recuo, 0), somar(joelho, recuo, 0), somar(pata, recuo, 0)];
+  const canela = Math.hypot(c.x - b.x, c.y - b.y);
+  const recuar = JARRETE.recuo * Math.min(1, canela / JARRETE.canelaInteira) / Math.max(1, canela);
+  const jarrete = { x: b.x + (c.x - b.x) * JARRETE.altura - (c.y - b.y) * recuar, y: b.y + (c.y - b.y) * JARRETE.altura + (c.x - b.x) * recuar };
+  return [capsula(a, raioDaCoxa, b, raioDoJoelho), capsula(b, raioDoJoelho, jarrete, raioDaPata * 1.12), capsula(jarrete, raioDaPata, c, raioDaPata), ...criarPata(c)];
 }
 
 function pintarOrelha(tela: TelaIndexada, { cabeca, inclinacao, orelhaPerto, orelhaLonge }: Pose, { especie, fisico, visual }: Animado, lado: 'perto' | 'longe', tons: TonsDaForma): void {
@@ -123,11 +140,17 @@ function pintarOrelha(tela: TelaIndexada, { cabeca, inclinacao, orelhaPerto, ore
     return somar(cabeca, dx, dy);
   };
   const destino = caida ? { x: ponta.x * 0.8 - 1, y: 3 - ponta.y * 0.35 } : especie === 'Gato' ? { x: ponta.x * 0.7, y: ponta.y * 0.98 } : ponta;
-  const escura = visual.marcas.some(marca => marca === 'pontas' || marca === 'manto' || marca === 'olhoManchado');
+  const escura = temPeloEscuroNaOrelha(visual);
   const base = posicionar(BASE_DA_ORELHA[lado]);
-  const raios = caida ? [fisico.orelha, 3] : [fisico.orelha * (lado === 'perto' ? 1 : 0.9), 1.2];
-  tela.pintar([capsula(base, raios[0] ?? 0, caida ? penderOrelha(base, BASE_DA_ORELHA[lado], destino, inclinacao) : posicionar(destino), raios[1] ?? 0)], escura ? PELO_MANCHADO : tons, () => true);
+  const fim = caida ? penderOrelha(base, BASE_DA_ORELHA[lado], destino, inclinacao) : posicionar(destino);
+  const formas = caida ? criarOrelhaCaida(base, fim, fisico.orelha) : [capsula(base, fisico.orelha * (lado === 'perto' ? 1 : 0.9), fim, 0.6)];
+  const orelha = tela.pintar(formas, escura ? PELO_MANCHADO : tons, () => true);
+  if (!caida && lado === 'perto') tela.manchar(orelha, [capsula(somar(base, 1, 0), fisico.orelha * 0.46, entre(base, fim, 0.62), 0.5)], TOM.ORELHA);
 }
+
+const entre = (de: Ponto, ate: Ponto, avanco: number): Ponto => somar(de, (ate.x - de.x) * avanco, (ate.y - de.y) * avanco);
+
+const criarOrelhaCaida = (base: Ponto, fim: Ponto, raio: number): Capsula[] => [capsula(base, raio * 0.7, entre(base, fim, 0.62), raio * 1.12), capsula(entre(base, fim, 0.62), raio * 1.12, fim, raio * 0.5)];
 
 function penderOrelha(base: Ponto, raiz: Ponto, ponta: Ponto, inclinacao: number): Ponto {
   const { x, y } = girar({ x: ponta.x - raiz.x, y: ponta.y - raiz.y }, inclinacao * GIRO_DA_ORELHA_CAIDA);
@@ -146,21 +169,26 @@ function pintarRabo(tela: TelaIndexada, corpo: Pose, { abano = 0, abanoDaPonta =
   const meio = manterAcimaDoChao(avancar(corpo.raizDoRabo, corpo.angulosDoRabo.x + abano, 15), centro);
   const ponta = manterAcimaDoChao(avancar(meio, corpo.angulosDoRabo.y + abanoDaPonta, corpo.comprimentoDaPonta), fim);
   const curva = curvaDaPonta ? [capsula(ponta, fim, avancar(ponta, corpo.angulosDoRabo.y + abanoDaPonta + curvaDaPonta, RAIO_DA_CURVA), fim)] : [];
-  const rabo = tela.pintar([capsula(corpo.raizDoRabo, raiz, meio, centro), capsula(meio, centro, ponta, fim), ...curva], PELO, () => emenda);
+  const franjas = visual.pelagem === 'longa' ? criarFranjaDoRabo(meio, ponta) : [];
+  const rabo = tela.pintar([capsula(corpo.raizDoRabo, raiz, meio, centro), capsula(meio, centro, ponta, fim), ...curva, ...franjas], PELO, () => emenda);
   marcarRabo(tela, rabo, [corpo.raizDoRabo, meio, ponta], visual);
 }
 
-function pintarTronco(tela: TelaIndexada, { quadril, dorso, peito, cabeca, inclinacao, pelosEricados }: Pose, fisico: Fisico): Mascara {
+function pintarTronco(tela: TelaIndexada, corpo: Pose, animal: Animado): Mascara {
+  const { quadril, dorso, peito, cabeca, inclinacao, pelosEricados } = corpo;
+  const { fisico } = animal;
   const naCabeca = (x: number, y: number): Ponto => {
     const giro = girar({ x, y }, inclinacao);
     return somar(cabeca, giro.x, giro.y);
   };
   const { focinho } = fisico;
+  const lombo = somar(dorso, 0, SUBIDA_DO_LOMBO);
   return tela.pintar(
     [
-      capsula(quadril, fisico.quadril, dorso, fisico.dorso), capsula(dorso, fisico.dorso, peito, fisico.peito),
+      capsula(quadril, fisico.quadril, lombo, fisico.dorso), capsula(lombo, fisico.dorso, peito, fisico.peito),
       capsula(somar(peito, 3, -3), fisico.pescoco, naCabeca(-3, 3), fisico.nuca),
       capsula(cabeca, fisico.cabeca, naCabeca(3, 1), fisico.cabeca * 0.9), capsula(naCabeca(focinho.x * 0.43, 3), fisico.raioDoFocinho, naCabeca(focinho.x, focinho.y), fisico.pontaDoFocinho),
+      ...criarTufos(corpo, animal),
       ...(pelosEricados > LIMIAR_PELOS_ERICADOS ? criarPelosEricados(dorso, peito) : [])
     ],
     PELO

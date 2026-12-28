@@ -1,0 +1,352 @@
+{
+  "versaoConteudo": "0.7.0",
+  "totalPrevisto": 12,
+  "casos": [
+    {
+      "id": "C01",
+      "zonaId": "centro",
+      "cenario": "centro",
+      "tipo": 1,
+      "oa": 1,
+      "titulo": "O cão atrás do muro",
+      "animalId": "a_001",
+      "convite": "O cão está atrás do muro, do outro lado da avenida, depois das casas. Dê tempo a ele e use o rádio na hora certa.",
+      "lembrete": "Ajude de longe o cão atrás do muro",
+      "confiancaAlvo": 60,
+      "agua": { "confiancaMinima": 35, "medoMaximo": 45, "medo": -8, "confianca": 8 },
+      "abertura": "Maskara está assustado perto do muro. Observe-o de longe antes de agir.",
+      "apoioCedo": "A equipe veio, mas ele ainda está agitado. Acalmar primeiro facilita o trabalho.",
+      "prontoParaApoio": "Ele parece mais tranquilo. Já dá para chamar apoio.",
+      "conclusao": "A equipe chegou. Você manteve distância, ele se acalmou e o resgate ficou seguro para todos."
+    },
+    {
+      "id": "C02",
+      "zonaId": "centro",
+      "cenario": "centro",
+      "tipo": 4,
+      "oa": 4,
+      "titulo": "Sozinha na praça",
+      "animalId": "a_002",
+      "convite": "Uma cadela preta está andando sozinha na praça, na frente da igreja. Leve o caderno: vamos treinar um registro.",
+      "lembrete": "Registre a cadela sozinha na praça",
+      "abertura": "Esta é a Marisa. Ela está tranquila, sem coleira e sem ninguém por perto. Para cada cartão, decida: ajuda a equipe ou expõe alguém?",
+      "cartoes": [
+        { "id": "especie", "texto": "É um cão", "respostaCerta": "anotar", "motivo": "A equipe precisa saber que animal procurar." },
+        { "id": "telefone", "texto": "Telefone de quem avisou", "respostaCerta": "proteger", "motivo": "Contato de uma pessoa não se espalha. Só quem cuida do registro pode ver." },
+        { "id": "aparencia", "texto": "Porte médio e pelo preto", "respostaCerta": "anotar", "motivo": "Com o porte e a cor, a equipe reconhece a Marisa." },
+        { "id": "bairro", "texto": "Bairro: Centro", "respostaCerta": "anotar", "motivo": "O bairro mostra onde procurar sem apontar a casa de ninguém." },
+        { "id": "endereco", "texto": "Rua e número da casa em frente", "respostaCerta": "proteger", "motivo": "O endereço exato expõe quem mora ali. O bairro já basta." },
+        { "id": "data", "texto": "Vista hoje, no fim da tarde", "respostaCerta": "anotar", "motivo": "A data mostra se a informação ainda vale." },
+        { "id": "foto", "texto": "Foto com pessoas na praça", "respostaCerta": "proteger", "motivo": "As pessoas da foto não deram permissão para aparecer." },
+        { "id": "coleira", "texto": "Está sem coleira", "respostaCerta": "anotar", "motivo": "Esse detalhe ajuda a descobrir se ela tem tutor." }
+      ],
+      "pergunta": "O caderno está pronto. E agora, quem envia o registro?",
+      "decisoes": [
+        { "id": "sozinho", "rotulo": "Eu envio, com meus dados", "certa": false, "mensagem": "O registro de verdade pede dados pessoais e só pode ser feito por maiores de 18 anos." },
+        { "id": "adulto", "rotulo": "Peço a um adulto responsável", "certa": true, "mensagem": "Isso mesmo. Um adulto de confiança confere e envia." },
+        { "id": "redes", "rotulo": "Publico tudo nas redes", "certa": false, "mensagem": "Nas redes qualquer pessoa vê. Isso pode expor gente e a própria Marisa." }
+      ],
+      "conclusao": "Registro bem feito! Você anotou o que ajuda e protegeu o que é das pessoas. Aqui foi só um treino: nada foi enviado."
+    },
+    {
+      "id": "C03",
+      "zonaId": "centro",
+      "cenario": "centro",
+      "tipo": 2,
+      "oa": 2,
+      "titulo": "O cão do terreno",
+      "animalId": "a_003",
+      "convite": "Recebi um aviso sobre um cão em um terreno ao sul da igreja, depois da rua, perto da casa verde. Observe de longe e não entre.",
+      "lembrete": "Observe o cão no terreno ao sul da igreja",
+      "objetos": [{ "tipo": "casinha", "x": 335, "base": 408 }, { "tipo": "tigelaSeca", "x": 303, "base": 428 }],
+      "abertura": "Este é o Kibe. Alguma coisa não vai bem por aqui. Observe de longe e examine cada ponto da cena.",
+      "pontos": [
+        { "id": "corpo", "x": 182, "y": 374, "rotulo": "Corpo do Kibe", "observacao": "Dá para ver a cintura muito fina. Ele está magro e fraco.", "respostaCerta": "sinal", "motivo": "Magreza é sinal de que falta comida ou cuidado." },
+        { "id": "cartaz", "x": 135, "y": 322, "rotulo": "Cartaz no muro", "observacao": "Um cartaz antigo procura outro animal.", "respostaCerta": "comum", "motivo": "O cartaz não fala do Kibe. Ele não mostra como o Kibe é cuidado." },
+        { "id": "tigela", "x": 303, "y": 404, "rotulo": "Tigela", "observacao": "A tigela está seca e com poeira. Não há água por perto.", "respostaCerta": "sinal", "motivo": "Ficar sem água é sinal de maus-tratos." },
+        { "id": "muro", "x": 236, "y": 312, "rotulo": "Muro", "observacao": "O reboco do muro caiu e os tijolos aparecem.", "respostaCerta": "comum", "motivo": "Muro velho não diz nada sobre o cuidado com o animal. O que conta é a situação dele." },
+        { "id": "abrigo", "x": 352, "y": 358, "rotulo": "Casinha", "observacao": "A casinha está quebrada e sem teto.", "respostaCerta": "sinal", "motivo": "Sem abrigo, ele fica exposto ao sol e à chuva." },
+        { "id": "patas", "x": 212, "y": 414, "rotulo": "Patas", "observacao": "As patas estão sujas de terra. Não há ferimento à vista.", "respostaCerta": "comum", "motivo": "Sujeira de terra é comum. Sem ferimento, isso não conta como sinal." }
+      ],
+      "pergunta": "Você juntou três sinais: magreza, falta de água e falta de abrigo. O que fazer?",
+      "decisoes": [
+        { "id": "confrontar", "rotulo": "Falar com o morador agora", "certa": false, "mensagem": "Confrontar pode pôr você em risco e não garante ajuda para o Kibe." },
+        { "id": "redes", "rotulo": "Publicar nas redes", "certa": false, "mensagem": "Publicar expõe pessoas e não aciona quem pode agir." },
+        { "id": "canal", "rotulo": "Acionar o canal oficial", "certa": true, "mensagem": "Isso mesmo. Quem recebe o aviso sabe como agir." },
+        { "id": "ignorar", "rotulo": "Ignorar", "certa": false, "mensagem": "Sem aviso, o Kibe continua sem água e sem abrigo." }
+      ],
+      "conclusao": "Você observou de longe, juntou os sinais e avisou quem pode agir. O canal oficial fica fora do jogo: aqui não recebemos denúncias."
+    },
+    {
+      "id": "C04",
+      "zonaId": "bairro",
+      "cenario": "bairro",
+      "tipo": 1,
+      "oa": 1,
+      "titulo": "O gato debaixo do carro",
+      "animalId": "a_004",
+      "convite": "Um gato se escondeu debaixo do carro vermelho, na calçada logo ao sul do campinho. O motorista já foi avisado e não vai sair. Vá com calma e fique do lado da calçada.",
+      "lembrete": "Ajude de longe o gato debaixo do carro",
+      "objetos": [{ "tipo": "carro", "x": 100, "base": 424 }],
+      "confiancaAlvo": 60,
+      "agua": { "confiancaMinima": 35, "medoMaximo": 45, "medo": -8, "confianca": 8 },
+      "abertura": "Este é o Mango. Ele se escondeu debaixo do carro porque está com medo. Observe de longe antes de agir.",
+      "apoioCedo": "A equipe veio, mas ele se enfiou mais para o fundo. Acalmar primeiro facilita o trabalho.",
+      "prontoParaApoio": "Ele parece mais tranquilo. Já dá para chamar apoio.",
+      "conclusao": "A equipe chegou com a caixa de transporte. Você não puxou o Mango nem entrou debaixo do carro, e ele saiu no tempo dele."
+    },
+    {
+      "id": "C05",
+      "zonaId": "bairro",
+      "cenario": "bairro",
+      "tipo": 2,
+      "oa": 2,
+      "titulo": "Presa no sol",
+      "animalId": "a_005",
+      "convite": "Um vizinho avisou sobre uma cadela presa em um quintal, ao lado da casa rosa, no norte do bairro e à esquerda da avenida. Observe da calçada e não entre.",
+      "lembrete": "Observe da calçada a cadela no quintal",
+      "objetos": [{ "tipo": "corrente", "x": 128, "base": 424 }, { "tipo": "tigelaSeca", "x": 303, "base": 428 }],
+      "abertura": "Esta é a Bally. O quintal parece arrumado, mas olhe com atenção. Examine cada ponto da cena.",
+      "pontos": [
+        { "id": "cerca", "x": 122, "y": 334, "rotulo": "Cerca", "observacao": "É uma cerca simples de madeira, um pouco gasta.", "respostaCerta": "comum", "motivo": "Uma cerca gasta não diz nada sobre o cuidado com o animal." },
+        { "id": "corrente", "x": 146, "y": 408, "rotulo": "Corrente", "observacao": "Ela está presa a uma estaca por uma corrente curta, o dia inteiro.", "respostaCerta": "sinal", "motivo": "Viver presa em corrente curta impede de andar, brincar e procurar sombra." },
+        { "id": "pelo", "x": 200, "y": 376, "rotulo": "Pelo", "observacao": "Há pétalas amarelas do ipê presas no pelo.", "respostaCerta": "comum", "motivo": "As pétalas caíram da árvore. Isso é comum e não faz mal." },
+        { "id": "tigela", "x": 303, "y": 404, "rotulo": "Tigela", "observacao": "A tigela está seca, e a corrente nem chega até ela.", "respostaCerta": "sinal", "motivo": "Sem água por perto, o calor fica ainda mais perigoso." },
+        { "id": "abrigo", "x": 324, "y": 350, "rotulo": "Lugar para descansar", "observacao": "Não há casinha nem telhado. A sombra da árvore fica do outro lado da cerca, e o sol bate direto nela.", "respostaCerta": "sinal", "motivo": "Todo animal precisa de um lugar com sombra e protegido da chuva." },
+        { "id": "chao", "x": 362, "y": 404, "rotulo": "Chão", "observacao": "Há folhas e pétalas espalhadas pelo chão.", "respostaCerta": "comum", "motivo": "Folha no chão é comum. O que conta é a situação do animal." }
+      ],
+      "pergunta": "Você juntou três sinais: corrente curta, falta de água e falta de sombra. O que fazer?",
+      "decisoes": [
+        { "id": "soltar", "rotulo": "Entrar e soltar a Bally", "certa": false, "mensagem": "Entrar no quintal é perigoso para você. Solta e assustada, ela pode correr para a rua." },
+        { "id": "canal", "rotulo": "Acionar o canal oficial", "certa": true, "mensagem": "Isso mesmo. Com os sinais que você juntou, a equipe já sabe o que vai encontrar." },
+        { "id": "confrontar", "rotulo": "Bater na casa e discutir", "certa": false, "mensagem": "Uma discussão põe você em risco e não resolve o problema da Bally." },
+        { "id": "esperar", "rotulo": "Voltar outro dia", "certa": false, "mensagem": "No sol e sem água, cada hora conta. Avisar logo ajuda mais." }
+      ],
+      "conclusao": "Você olhou da calçada, juntou os sinais e avisou quem pode agir. A Bally foi para um lugar com sombra e água. O canal oficial fica fora do jogo: aqui não recebemos denúncias."
+    },
+    {
+      "id": "C06",
+      "zonaId": "bairro",
+      "cenario": "bairro",
+      "tipo": 3,
+      "oa": 3,
+      "titulo": "O aviso da Chawli",
+      "animalId": "a_006",
+      "convite": "Atenção: há uma cadela que rosna e avança em quem passa, no sul do bairro, depois da casa verde. Vá só até onde der para ver. Se ela mostrar os dentes, não chegue perto.",
+      "lembrete": "Observe de longe a cadela no sul do bairro",
+      "abertura": "Você virou a esquina e a Chawli está bem ali. Pare e observe o que o corpo dela diz.",
+      "reacao": {
+        "pergunta": "Ela está avisando que vai avançar. O que você faz primeiro?",
+        "decisoes": [
+          { "id": "correr", "rotulo": "Correr", "certa": false, "mensagem": "Correr faz a cadela querer correr atrás, e ela é mais rápida do que você." },
+          { "id": "parar", "rotulo": "Parar e recuar devagar, sem encarar", "certa": true, "mensagem": "Isso mesmo. Fique de lado, com os braços junto do corpo, e olhe para o chão. Agora vamos sair daqui com calma." },
+          { "id": "encarar", "rotulo": "Encarar e gritar", "certa": false, "mensagem": "Para um cão, encarar e gritar é desafio. Ela rosnou ainda mais alto." },
+          { "id": "aproximar", "rotulo": "Chegar perto para ver melhor", "certa": false, "mensagem": "Ela já avisou que não quer ninguém perto. Dar mais um passo é ignorar o aviso." }
+        ]
+      },
+      "provocou": "Ela avançou para dar outro aviso, e você parou a tempo. Quando ela encarar, não se mexa. Recue só quando ela desviar o olhar.",
+      "chegada": "Muito bem, você está longe e em segurança. O Mango se encolhia: aquilo era medo. A Chawli mostra os dentes e ergue o corpo: isso é ameaça. Nos dois casos, dê espaço.",
+      "pergunta": "Outras pessoas vão passar por aqui. E agora?",
+      "decisoes": [
+        { "id": "voltar", "rotulo": "Voltar e tentar acalmar a Chawli", "certa": false, "mensagem": "Aqui, voz calma e água não bastam. Com ameaça, só quem tem treino chega perto." },
+        { "id": "confrontar", "rotulo": "Procurar o dono e brigar", "certa": false, "mensagem": "A briga cria outro perigo e deixa a rua sem aviso." },
+        { "id": "avisar", "rotulo": "Ficar longe e avisar o órgão responsável", "certa": true, "mensagem": "Isso mesmo. De longe, você avisa um adulto e quem tem equipamento e treino para agir." },
+        { "id": "ignorar", "rotulo": "Ir embora sem falar nada", "certa": false, "mensagem": "Você ficaria bem, mas a próxima pessoa não saberia do perigo." }
+      ],
+      "conclusao": "A equipe treinada fechou a rua e cuidou de tudo com o equipamento certo. Ninguém se machucou, nem a Chawli. O aviso de verdade é feito por um adulto, no canal oficial, fora do jogo."
+    },
+    {
+      "id": "C07",
+      "zonaId": "beira",
+      "cenario": "ponte",
+      "tipo": 1,
+      "oa": 1,
+      "titulo": "A família debaixo da ponte",
+      "animalId": "a_007",
+      "convite": "Há uma cadela com filhotes debaixo da ponte, na areia do lado esquerdo do rio. Uma mãe protege a cria. Desta vez, não chegue mais perto: ajude de onde você estiver.",
+      "lembrete": "Ajude de longe a cadela debaixo da ponte",
+      "objetos": [{ "tipo": "ninhada", "x": 125, "base": 424 }],
+      "confiancaAlvo": 60,
+      "agua": { "confiancaMinima": 35, "medoMaximo": 45, "medo": -8, "confianca": 8 },
+      "abertura": "Esta é a Arizona, e os filhotes estão atrás dela. Você já está na distância boa. Não dê nem um passo para a frente: observe daqui.",
+      "apoioCedo": "A equipe veio, mas a Arizona ainda está agitada. Com filhotes, é melhor esperar ela se acalmar.",
+      "prontoParaApoio": "A Arizona parou de vigiar você. Já dá para chamar apoio.",
+      "avancou": "A Arizona avançou para afastar você dos filhotes, e você recuou a tempo. Com uma mãe e a cria, nem chegar devagar é seguro. Fique na faixa verde.",
+      "conclusao": "A equipe chegou com uma caixa grande e levou a Arizona e os três filhotes juntos. Ninguém tocou na cria antes da hora, e a família não se separou."
+    },
+    {
+      "id": "C08",
+      "zonaId": "beira",
+      "cenario": "trilha",
+      "tipo": 3,
+      "oa": 3,
+      "titulo": "O rabo que engana",
+      "animalId": "a_008",
+      "convite": "Quem passeava na trilha da mata, a oeste do rio, viu um cão grande. Uma pessoa disse que ele abanava o rabo. Outra disse que ele rosnava. Olhe de longe e descubra o que vale.",
+      "lembrete": "Observe de longe o cão na trilha da mata",
+      "abertura": "Este é o Jasper. O rabo dele balança. Será que ele quer brincar? Pare e observe o corpo inteiro antes de decidir.",
+      "pistas": { "rabo": "alto e duro, balançando curto", "corpo": "pelos eriçados, peso para a frente" },
+      "reacao": {
+        "pergunta": "O rabo balança, mas ele mostra os dentes. O que você faz?",
+        "decisoes": [
+          { "id": "brincar", "rotulo": "Chamar para brincar", "certa": false, "mensagem": "Rabo que balança nem sempre é alegria. Um rabo alto e duro mostra tensão." },
+          { "id": "galho", "rotulo": "Jogar um galho para longe", "certa": false, "mensagem": "Levantar o braço com um galho parece um ataque. Ele rosnou ainda mais." },
+          { "id": "parar", "rotulo": "Acreditar nos dentes e recuar devagar", "certa": true, "mensagem": "Isso mesmo. Quando os sinais se misturam, vale o mais perigoso. Fique de lado e olhe para o chão. Vamos sair daqui." },
+          { "id": "passar", "rotulo": "Passar rápido ao lado dele", "certa": false, "mensagem": "A trilha é estreita. Passar rápido e perto é tudo o que ele não quer." }
+        ]
+      },
+      "raboBalancando": true,
+      "distracoes": [2600, 1700, 3000],
+      "provocou": "Ele avançou para dar outro aviso, e você parou a tempo. O olhar dele não segue um ritmo certo: confira antes de cada passo.",
+      "chegada": "Muito bem, você saiu do alcance dele. Mas espere: vem gente pela trilha, e a pessoa ainda não viu o Jasper.",
+      "quemPassa": "familia2",
+      "pergunta": "Como você avisa quem está chegando?",
+      "decisoes": [
+        { "id": "gritar", "rotulo": "Gritar para a pessoa correr", "certa": false, "mensagem": "O grito e a correria podem fazer o Jasper avançar nos dois." },
+        { "id": "sinalizar", "rotulo": "Erguer a mão, falar baixo e pedir para voltar", "certa": true, "mensagem": "Isso mesmo. A pessoa entendeu e voltou andando. Agora um adulto avisa o órgão responsável." },
+        { "id": "mostrar", "rotulo": "Chamar para ver o cão de perto", "certa": false, "mensagem": "Mais gente por perto deixa o Jasper mais tenso e põe todos em risco." },
+        { "id": "espantar", "rotulo": "Espantar o Jasper para liberar a trilha", "certa": false, "mensagem": "Espantar é provocar. E ele pode ir para onde há mais gente." }
+      ],
+      "conclusao": "A equipe treinada fechou a trilha e levou o Jasper com o equipamento certo. Você leu o corpo inteiro, e não só o rabo. O aviso de verdade é feito por um adulto, no canal oficial, fora do jogo."
+    },
+    {
+      "id": "C09",
+      "zonaId": "beira",
+      "cenario": "trilha",
+      "tipo": 4,
+      "oa": 4,
+      "titulo": "Procura-se",
+      "animalId": "a_009",
+      "convite": "Uma cadela com lenço vermelho está sozinha no parque, no caminho perto da lagoa. Ela se parece com a do cartaz de procura. Ganhe a confiança dela primeiro e leve o caderno.",
+      "lembrete": "Ajude de longe a cadela de lenço vermelho",
+      "objetos": [{ "tipo": "placaDeProcura", "x": 312, "base": 414 }],
+      "primeiroContato": {
+        "abertura": "Esta cadela parece mansa, mas está perdida. Animal manso também se assusta. Observe antes de agir.",
+        "confiancaAlvo": 50,
+        "agua": { "confiancaMinima": 35, "medoMaximo": 45, "medo": -8, "confianca": 8 },
+        "apoioCedo": "Ela ainda está em dúvida. Com um pouco mais de calma, ela escolhe ficar por perto.",
+        "prontoParaApoio": "Ela confia em você. Já dá para chamar apoio pelo rádio.",
+        "conclusao": "Muito bem! Ela veio até você porque quis. Fique por perto, sem pegar no colo. A equipe já vem. Enquanto isso, abra o caderno."
+      },
+      "abertura": "É a Kinder, a mesma do cartaz! Tem uma família procurando por ela. Separe o que todos podem saber e o que só a equipe pode ver.",
+      "cartoes": [
+        { "id": "aparencia", "texto": "Cadela de porte médio, cor de caramelo", "respostaCerta": "anotar", "motivo": "Com o porte e a cor, dá para comparar com o cartaz." },
+        { "id": "nome", "texto": "O nome dela: Kinder", "respostaCerta": "proteger", "motivo": "Com o nome, um desconhecido poderia chamar por ela e fingir que é da família. A equipe guarda o nome para conferir." },
+        { "id": "lenco", "texto": "Usa um lenço vermelho", "respostaCerta": "anotar", "motivo": "O lenço ajuda a reconhecer a cadela de longe." },
+        { "id": "telefone", "texto": "Telefone da família", "respostaCerta": "proteger", "motivo": "O telefone fica só com a equipe. Espalhado, ele atrai trote e golpe." },
+        { "id": "lugar", "texto": "Vista no parque, perto da lagoa", "respostaCerta": "anotar", "motivo": "O lugar público mostra onde procurar e não expõe a casa de ninguém." },
+        { "id": "microchip", "texto": "Número do microchip", "respostaCerta": "proteger", "motivo": "Esse número prova quem é a família. Se todos souberem, ele deixa de servir como prova." },
+        { "id": "cartaz", "texto": "Há um cartaz de procura", "respostaCerta": "anotar", "motivo": "Assim a equipe junta os dois avisos e acha a família mais rápido." },
+        { "id": "casa", "texto": "Rua e número da família", "respostaCerta": "proteger", "motivo": "O endereço diz onde as pessoas moram. Só a equipe precisa saber." }
+      ],
+      "pergunta": "Uma pessoa chega e diz: \"Essa cadela é minha!\". O que fazer?",
+      "decisoes": [
+        { "id": "entregar", "rotulo": "Entregar na hora", "certa": false, "mensagem": "E se não for verdade? Sem conferir, a Kinder pode ir embora com um estranho." },
+        { "id": "conferir", "rotulo": "Chamar a equipe para conferir", "certa": true, "mensagem": "Isso mesmo. A equipe compara o nome, a foto e o microchip. Tudo bateu: é a família dela!" },
+        { "id": "levar", "rotulo": "Levar a Kinder para a minha casa", "certa": false, "mensagem": "A família continuaria procurando no lugar errado." },
+        { "id": "acusar", "rotulo": "Dizer que é mentira", "certa": false, "mensagem": "Acusar cria briga. Quem confere é a equipe, com calma." }
+      ],
+      "quemBusca": "familia1",
+      "conclusao": "A Kinder voltou para a família dela! Você anotou o que ajuda e guardou o que prova quem é o tutor. Aqui foi só um treino: nada foi enviado."
+    },
+    {
+      "id": "C10",
+      "zonaId": "industrial",
+      "cenario": "galpao",
+      "tipo": 1,
+      "oa": 1,
+      "titulo": "A gata do galpão",
+      "animalId": "a_010",
+      "convite": "Há uma gata com a pata machucada na porta de um galpão, no pátio a noroeste, perto da caixa d’água. Dor deixa qualquer animal na defensiva. Ajude de longe e espere a equipe, que vem com veterinário.",
+      "lembrete": "Ajude de longe a gata na porta do galpão",
+      "confiancaAlvo": 60,
+      "agua": { "confiancaMinima": 35, "medoMaximo": 45, "medo": -8, "confianca": 8 },
+      "abertura": "Esta é a Limonada. Ela não apoia a pata da frente. Dá vontade de pegar no colo, mas tocar onde dói pode machucar mais. Observe daqui.",
+      "apoioCedo": "A equipe veio, mas a Limonada ainda está muito tensa. Com ela mais calma, o exame dói menos.",
+      "prontoParaApoio": "A Limonada está mais tranquila. É hora de chamar o apoio, com veterinário.",
+      "avancou": "A Limonada está com dor e tentou se defender. Você recuou a tempo. Um animal machucado pode arranhar ou morder, mesmo que seja manso. Dê espaço.",
+      "conclusao": "A equipe chegou com veterinário e uma caixa de transporte. A Limonada foi examinada sem correria. Você não mexeu na pata: quem cuida de machucado é quem sabe."
+    },
+    {
+      "id": "C11",
+      "zonaId": "industrial",
+      "cenario": "trilhos",
+      "tipo": 2,
+      "oa": 2,
+      "titulo": "Água não é tudo",
+      "animalId": "a_011",
+      "convite": "Um cão magro vive em um pátio ao lado dos trilhos, no sul da área. Quem avisou ficou em dúvida, porque ele tem água. Olhe com atenção e junte os sinais, sem entrar no pátio.",
+      "lembrete": "Observe de fora o cão perto dos trilhos",
+      "objetos": [
+        { "tipo": "camaDePapelao", "x": 112, "base": 428 },
+        { "tipo": "tigelaCheia", "x": 298, "base": 428 },
+        { "tipo": "tigelaSeca", "x": 360, "base": 430 }
+      ],
+      "abertura": "Este é o Jota. Aqui algumas coisas estão certas e outras não. Examine cada ponto antes de decidir.",
+      "pontos": [
+        { "id": "vagao", "x": 146, "y": 300, "rotulo": "Vagão", "observacao": "É um vagão antigo, fechado e com ferrugem.", "respostaCerta": "comum", "motivo": "Vagão velho não diz nada sobre o cuidado com o animal." },
+        { "id": "cama", "x": 112, "y": 410, "rotulo": "Lugar de dormir", "observacao": "O Jota dorme em um pedaço de papelão rasgado e úmido, sem nada por cima.", "respostaCerta": "sinal", "motivo": "Papelão no chão não protege da chuva nem do frio. Falta um abrigo." },
+        { "id": "corpo", "x": 204, "y": 394, "rotulo": "Corpo", "observacao": "Ele está muito magro. A barriga é funda, e a cintura é bem fina.", "respostaCerta": "sinal", "motivo": "Magreza assim mostra que falta comida ou que ele está doente." },
+        { "id": "agua", "x": 298, "y": 402, "rotulo": "Água", "observacao": "A tigela está cheia, e a água está limpa.", "respostaCerta": "comum", "motivo": "Alguém cuida da água, e isso é bom. Mas um ponto certo não apaga os outros." },
+        { "id": "comida", "x": 362, "y": 404, "rotulo": "Pote de comida", "observacao": "O pote está vazio e cheio de poeira.", "respostaCerta": "sinal", "motivo": "A poeira mostra que faz tempo que ninguém coloca comida." },
+        { "id": "mato", "x": 356, "y": 348, "rotulo": "Mato", "observacao": "O mato cresceu ao lado dos trilhos.", "respostaCerta": "comum", "motivo": "Mato perto dos trilhos é comum. O que conta é a situação do animal." }
+      ],
+      "visita": {
+        "quem": "trabalhador",
+        "autor": "Pessoa que trabalha no pátio",
+        "fala": "Oi! Sou eu que encho a água dele todo dia. Então ele está bem cuidado, né?"
+      },
+      "pergunta": "Há água, mas faltam comida e abrigo, e o Jota está magro. O que você responde?",
+      "decisoes": [
+        { "id": "agua", "rotulo": "\"Se tem água, está tudo bem\"", "certa": false, "mensagem": "A água ajuda, mas o corpo dele mostra que falta muita coisa. Olhe o conjunto." },
+        { "id": "culpa", "rotulo": "\"A culpa é sua!\"", "certa": false, "mensagem": "Brigar com quem está ajudando não melhora a vida do Jota e ainda põe você em risco." },
+        { "id": "canal", "rotulo": "Agradecer e acionar o canal oficial", "certa": true, "mensagem": "Isso mesmo. Você reconheceu a ajuda e contou o conjunto dos sinais para quem pode agir." },
+        { "id": "comida", "rotulo": "Entrar e deixar comida", "certa": false, "mensagem": "O Jota é arisco e não conhece você. Além disso, uma refeição só não resolve a falta de cuidado." }
+      ],
+      "conclusao": "A equipe conversou com quem cuida do pátio, e o Jota foi examinado. Ele agora tem comida todo dia e um lugar seco. O canal oficial fica fora do jogo: aqui não recebemos denúncias."
+    },
+    {
+      "id": "C12",
+      "zonaId": "industrial",
+      "cenario": "patio",
+      "tipo": 3,
+      "oa": 3,
+      "titulo": "Sem saída",
+      "animalId": "a_012",
+      "convite": "Um cão agitado entrou no pátio de contêineres, no nordeste da área, e ficou em um canto. Uns dizem que ele está com medo. Outros dizem que ele é bravo. Observe de longe e não feche a saída dele.",
+      "lembrete": "Observe de longe o cão nos contêineres",
+      "abertura": "Este é o Aranha. Ele está em um canto, entre os contêineres, e você está no caminho da saída. Pare e observe.",
+      "leituras": [
+        "encolhido",
+        "acuado"
+      ],
+      "mudouDeSinal": "Espere! O Aranha ouviu um barulho no pátio, e o corpo dele mudou. Observe de novo.",
+      "posturas": { "encarando": "acuado", "distraido": "encolhido" },
+      "saidaDoCanto": 40,
+      "distracoes": [
+        1900,
+        2800,
+        1600
+      ],
+      "reacao": {
+        "pergunta": "O Aranha está com medo e também mostra os dentes. O que você faz?",
+        "decisoes": [
+          { "id": "consolar", "rotulo": "Chegar perto para acalmar", "certa": false, "mensagem": "Ele está com medo e sem saída. Chegar perto pode fazer o Aranha morder para se defender." },
+          { "id": "espaco", "rotulo": "Recuar e deixar a saída livre", "certa": true, "mensagem": "Isso mesmo. Medo sem saída vira ameaça. Com espaço, ele não precisa se defender. Vamos sair do caminho dele." },
+          { "id": "enfrentar", "rotulo": "Bater o pé para mostrar quem manda", "certa": false, "mensagem": "Isso aumenta o medo. E é o medo que está fazendo o Aranha mostrar os dentes." },
+          { "id": "fechar", "rotulo": "Fechar o canto com paletes", "certa": false, "mensagem": "Preso, ele ficaria ainda mais assustado. E você teria que chegar muito perto." }
+        ]
+      },
+      "provocou": "O Aranha avançou porque se sentiu preso, e você parou a tempo. Só recue quando ele desviar o olhar.",
+      "chegada": "Muito bem! Com a saída livre, o Aranha saiu do canto e já não mostra os dentes. Mas o pessoal do pátio volta ao trabalho daqui a pouco.",
+      "pergunta": "O que fazer para ninguém se machucar?",
+      "decisoes": [
+        { "id": "avisar", "rotulo": "Avisar o pátio e o órgão responsável", "certa": true, "mensagem": "Isso mesmo. Sem gente nem máquinas por perto, a equipe trabalha com calma. O aviso é feito por um adulto." },
+        { "id": "barulho", "rotulo": "Fazer barulho para ele ir embora", "certa": false, "mensagem": "Foi um barulho que assustou o Aranha. Ele pode correr para a avenida ou voltar para o canto." },
+        { "id": "cercar", "rotulo": "Chamar todos para cercar o Aranha", "certa": false, "mensagem": "Muita gente em volta tira a saída dele outra vez." },
+        { "id": "embora", "rotulo": "Ir embora, porque ele já se acalmou", "certa": false, "mensagem": "Quem chegar sem saber pode encurralar o Aranha de novo." }
+      ],
+      "conclusao": "O pátio parou as máquinas, e a equipe levou o Aranha sem correria. Ele não era bravo: estava com medo e sem saída. O aviso de verdade é feito por um adulto, no canal oficial, fora do jogo."
+    }
+  ]
+}

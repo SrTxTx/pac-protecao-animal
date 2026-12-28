@@ -1,0 +1,10 @@
+[
+  { "id": "esperar", "rotulo": "Esperar", "segura": true, "medo": -10, "confianca": 7, "usoUnico": false, "gesto": "parado", "desafios": ["respiracao", "ritmo"], "desafiosSobTensao": ["esquiva", "escudo"], "mensagem": "O medo diminuiu quando você deu tempo." },
+  { "id": "falarBaixo", "rotulo": "Falar baixo", "segura": true, "medo": -13, "confianca": 8, "usoUnico": false, "gesto": "falando", "desafios": ["voz", "melodia"], "mensagem": "Sua voz baixa mostrou que não há ameaça." },
+  { "id": "agachar", "rotulo": "Agachar-se", "segura": true, "medo": -13, "confianca": 9, "usoUnico": false, "gesto": "agachado", "desafios": ["descida", "equilibrio"], "mensagem": "Agachado e longe, você pareceu menos ameaçador." },
+  { "id": "oferecerAgua", "rotulo": "Deixar água", "segura": true, "medo": -8, "confianca": 16, "usoUnico": true, "gesto": "oferecendo", "desafios": ["agua", "folhas"], "mensagem": "Você deixou a água sem chegar perto. O animal percebeu a ajuda." },
+  { "id": "aproximarDevagar", "rotulo": "Aproximar devagar", "segura": false, "medo": 12, "confianca": -6, "usoUnico": false, "gesto": "parado", "mensagem": "Mesmo devagar, chegar perto de um animal desconhecido é arriscado." },
+  { "id": "aproximarRapido", "rotulo": "Aproximar rápido", "segura": false, "medo": 25, "confianca": -12, "usoUnico": false, "gesto": "parado", "mensagem": "Você foi direto, sem parar, e assustou o animal." },
+  { "id": "gritar", "rotulo": "Chamar alto", "segura": false, "medo": 25, "confianca": -12, "usoUnico": false, "gesto": "gritando", "mensagem": "De longe só dá para gritar, e o barulho assustou ainda mais o animal." },
+  { "id": "tentarPegar", "rotulo": "Tentar pegar", "segura": false, "medo": 100, "confianca": -100, "usoUnico": false, "gesto": "alcancando", "mensagem": "Você tentou pegar e o animal fugiu. Quem faz o resgate é a equipe." }
+]

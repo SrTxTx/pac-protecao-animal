@@ -1,0 +1,68 @@
+import { buscarAnimal, casosDisponiveis, listarCasosDaZona, listarTodosOsCasos, totalDeCasosPrevistos, zonas } from '../conteudo/biblioteca';
+import type { TipoDeSelo } from '../arte/selo-da-zona';
+import type { Progresso } from '../dominio/progresso';
+import { contarFichas, nomearSelo, TEXTOS } from '../textos';
+import { TEXTOS_DOS_MORADORES } from '../textos-dos-moradores';
+import { criarElemento } from './elementos';
+import { criarListaDeMoradores } from './ficha-do-morador';
+import { criarItemDoCaso } from './fichas-dos-casos';
+import { criarItemOculto } from './item-do-catalogo';
+import type { AbrirFicha } from './item-do-catalogo';
+import { criarRetrato } from './retrato';
+import { desenharSelo } from './selo';
+
+export { criarFicha } from './fichas-dos-casos';
+
+const ANIMAL_DA_CAPA = buscarAnimal('a_001');
+
+export function criarTelaDeAbertura(guardaPartida: boolean, resumo?: string): HTMLElement {
+  return criarElemento('div', { classe: 'abertura' }, [
+    criarRetrato(ANIMAL_DA_CAPA),
+    criarElemento('h1', { texto: TEXTOS.titulo }),
+    criarElemento('p', { classe: 'subtitulo', texto: TEXTOS.subtitulo }),
+    ...(resumo ? [criarElemento('p', { classe: 'partida', texto: resumo })] : []),
+    criarElemento('p', { texto: TEXTOS.avisoConteudo }),
+    criarElemento('p', { texto: guardaPartida ? TEXTOS.avisoPrivacidade : TEXTOS.avisoSemGuarda }),
+    criarElemento('p', { texto: TEXTOS.avisoFiccao })
+  ]);
+}
+
+export function criarAvisoDeRecomeco(): HTMLElement {
+  return criarElemento('div', { classe: 'abertura' }, [
+    criarElemento('h2', { texto: TEXTOS.comecarDeNovo }),
+    criarElemento('p', { texto: TEXTOS.avisoDeRecomeco })
+  ]);
+}
+
+export function criarCatalogo(progresso: Progresso, abrirFicha: AbrirFicha): HTMLElement {
+  const encontrados = casosDisponiveis.filter(({ id }) => progresso.estadoDaFicha(id) !== 'desconhecida');
+  const ocultos = Array.from({ length: totalDeCasosPrevistos - encontrados.length }, () => criarItemOculto(TEXTOS_DOS_MORADORES.comoDescobrirCaso));
+  const temFicha = encontrados.length + progresso.contarConhecidos() > 0;
+  return criarElemento('div', { classe: 'catalogo' }, [
+    criarElemento('h2', { texto: TEXTOS.catalogo }),
+    criarElemento('p', { classe: 'subtitulo', texto: contarFichas(progresso.contarCompletas(), totalDeCasosPrevistos) }),
+    ...(temFicha ? [criarElemento('p', { classe: 'subtitulo', texto: TEXTOS_DOS_MORADORES.comoAbrir })] : []),
+    ...criarSelosGanhos(progresso),
+    criarElemento('ul', {}, [...encontrados.map(caso => criarItemDoCaso(caso, progresso, abrirFicha)), ...ocultos]),
+    criarListaDeMoradores(progresso, abrirFicha)
+  ]);
+}
+
+export function criarTelaDoSelo(zona: string, proximaZona: string): HTMLElement {
+  return criarElemento('div', { classe: 'selo' }, [
+    desenharSelo('zona'),
+    criarElemento('h2', { texto: nomearSelo(zona) }),
+    criarElemento('p', { texto: TEXTOS.seloGanho }),
+    criarElemento('p', { classe: 'subtitulo', texto: proximaZona })
+  ]);
+}
+
+function criarSelosGanhos(progresso: Progresso): HTMLElement[] {
+  const ganhou = (casos: readonly string[]): boolean => casos.length > 0 && progresso.completouTodos(casos);
+  const daCidade = ganhou(listarTodosOsCasos()) ? [criarLinhaDoSelo('final', TEXTOS.seloFinal)] : [];
+  return [...daCidade, ...zonas.filter(({ id }) => ganhou(listarCasosDaZona(id))).map(({ nome }) => criarLinhaDoSelo('zona', nomearSelo(nome)))];
+}
+
+function criarLinhaDoSelo(tipo: TipoDeSelo, nome: string): HTMLElement {
+  return criarElemento('p', { classe: 'selos' }, [desenharSelo(tipo), criarElemento('span', { texto: nome })]);
+}

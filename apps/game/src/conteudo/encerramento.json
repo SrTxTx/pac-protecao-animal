@@ -1,0 +1,22 @@
+{
+  "cenas": [
+    { "zonaId": "centro", "quem": "coordenadora", "texto": "O Maskara se acostuma com gente um pouco por dia. O Kibe ganhou peso. A Marisa recebe todo mundo com o rabo abanando." },
+    { "zonaId": "bairro", "quem": "colega", "texto": "O Mango achou um canto só dele. A Bally nunca mais ficou presa no sol. A Chawli aprende, com gente treinada, que não precisa avisar todo mundo." },
+    { "zonaId": "beira", "quem": "equipe", "texto": "Os filhotes da Arizona estão crescendo no quentinho. O Jasper tem um espaço só dele. A Kinder voltou para a família dela." },
+    { "zonaId": "industrial", "quem": "tratadora", "texto": "A Limonada já apoia a pata. O Jota come várias vezes por dia e dorme no seco. O Aranha se assusta cada vez menos." }
+  ],
+  "canais": [
+    { "assunto": "Maus-tratos", "contato": "Aplicativo Jaraguá na Mão", "detalhe": "Recebe denúncias e pedidos de vistoria." },
+    { "assunto": "Cão ou gato em perigo na rua", "contato": "FUJAMA: (47) 3409-0290", "detalhe": "Em horário de expediente. Não tente pegar o animal." },
+    { "assunto": "Adoção", "contato": "WhatsApp: (47) 99258-2618", "detalhe": "Da FUJAMA, ou (47) 3409-0290." }
+  ],
+  "formasDeAjudar": [
+    { "nome": "Adotar", "texto": "Dê uma casa a um animal que espera por família, com a decisão de todos da casa." },
+    { "nome": "Doar", "texto": "Pergunte antes do que os animais precisam agora." },
+    { "nome": "Ser voluntário", "texto": "Pergunte como dar um pouco do seu tempo." },
+    { "nome": "Divulgar", "texto": "Compartilhe as fotos oficiais de quem espera adoção." },
+    { "nome": "Apadrinhar", "texto": "Pergunte se dá para ajudar com os custos de um animal que ainda não foi adotado." }
+  ],
+  "pagina": { "rotulo": "Página de adoção da FUJAMA", "endereco": "https://www.jaraguadosul.sc.gov.br/fujama/adote-um-amigo" },
+  "conferidoEm": "23/12/2026"
+}

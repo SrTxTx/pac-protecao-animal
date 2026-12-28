@@ -1,0 +1,16 @@
+[
+  {
+    "id": "a_001",
+    "nome": "Tuca",
+    "especie": "Cão",
+    "porte": "médio",
+    "comportamento": "arisco",
+    "pelagem": "caramelo",
+    "resumo": "Cão assustado atrás de um muro perto da praça.",
+    "sinais": ["orelhas baixas", "rabo entre as pernas", "corpo encolhido"],
+    "decisaoSegura": "esperar, falar baixo e chamar apoio",
+    "historia": "Tuca apareceu na praça e se escondeu de quem passava. Com tempo e distância, ele se acalmou até a equipe chegar.",
+    "evitou": "Uma mordida por medo e uma fuga para a rua movimentada.",
+    "fonteCaso": "Caso fictício"
+  }
+]

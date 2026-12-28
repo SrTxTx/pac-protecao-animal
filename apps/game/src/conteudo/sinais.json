@@ -1,0 +1,50 @@
+{
+  "sinalAposErro": "rosnando",
+  "distancias": { "contato": 62, "perto": 108, "longe": 162 },
+  "intensidades": { "acertou": 1.5, "ajudouPouco": 0.6, "semObservar": 0.2, "longeDemais": 0.2, "pertoDemais": 0, "repetiu": 0, "insegura": 1 },
+  "efeitoDasPatinhas": { "1": 0.6, "2": 1, "3": 1.4 },
+  "sinais": [
+    {
+      "id": "encolhido", "sentimento": "medo", "rotulo": "corpo encolhido", "medoMinimo": 50, "medoMaximo": 100, "melhoresAcoes": ["esperar"],
+      "dica": "Corpo encolhido pede tempo, sem insistir.",
+      "pistas": { "orelhas": "coladas para trás", "boca": "fechada e tensa", "rabo": "entre as pernas", "corpo": "encolhido e tremendo" }
+    },
+    {
+      "id": "orelhasBaixas", "sentimento": "medo", "rotulo": "orelhas baixas", "medoMinimo": 35, "medoMaximo": 100, "melhoresAcoes": ["falarBaixo"],
+      "dica": "Com as orelhas baixas, uma voz calma ajuda mais.",
+      "pistas": { "orelhas": "baixas", "boca": "fechada", "rabo": "caído", "corpo": "abaixado, atento a você" }
+    },
+    {
+      "id": "recuando", "sentimento": "desconforto", "rotulo": "recuando", "medoMinimo": 25, "medoMaximo": 65, "melhoresAcoes": ["agachar", "esperar"],
+      "dica": "Se o animal recua, pareça menor ou dê tempo.",
+      "pistas": { "orelhas": "para trás", "boca": "fechada", "rabo": "baixo e parado", "corpo": "indo para trás, para longe de você" }
+    },
+    {
+      "id": "lambendoLabios", "sentimento": "desconforto", "rotulo": "lambendo os lábios", "medoMinimo": 10, "medoMaximo": 45, "melhoresAcoes": ["esperar"],
+      "dica": "Lamber os lábios é incômodo: só dê tempo.",
+      "pistas": { "orelhas": "para trás", "boca": "lambendo os lábios", "rabo": "baixo", "corpo": "parado, com o olhar de lado" }
+    },
+    {
+      "id": "farejando", "sentimento": "calma", "rotulo": "farejando o chão", "medoMinimo": 0, "medoMaximo": 40, "melhoresAcoes": ["oferecerAgua", "falarBaixo"],
+      "dica": "Um animal curioso aceita melhor água ou uma voz baixa.",
+      "pistas": { "orelhas": "soltas", "boca": "focinho no chão, farejando", "rabo": "solto", "corpo": "inclinado para a frente" }
+    },
+    {
+      "id": "relaxado", "sentimento": "calma", "rotulo": "corpo solto", "medoMinimo": 0, "medoMaximo": 20, "melhoresAcoes": ["falarBaixo"],
+      "dica": "O corpo está solto: continue com a voz baixa.",
+      "pistas": { "orelhas": "em pé e soltas", "boca": "aberta, com a língua de fora", "rabo": "abanando", "corpo": "solto" },
+      "pistasDoGato": { "boca": "fechada, sem tensão", "rabo": "erguido, balançando devagar" }
+    },
+    {
+      "id": "rosnando", "sentimento": "ameaca", "rotulo": "rosnando", "medoMinimo": 0, "medoMaximo": 100, "melhoresAcoes": ["esperar"],
+      "dica": "Rosnar é um aviso: pare e dê espaço.",
+      "pistas": { "orelhas": "em pé, para a frente", "boca": "dentes à mostra", "rabo": "erguido e duro", "corpo": "pelos eriçados" },
+      "pistasDoGato": { "orelhas": "duras, viradas para você", "boca": "dentes à mostra, bufando" }
+    },
+    {
+      "id": "acuado", "sentimento": "ameaca", "rotulo": "acuado", "medoMinimo": 0, "medoMaximo": 100, "melhoresAcoes": ["esperar"],
+      "dica": "Medo com dentes à mostra é um aviso: dê espaço e deixe a saída livre.",
+      "pistas": { "orelhas": "coladas para trás", "boca": "dentes à mostra", "rabo": "entre as pernas", "corpo": "encolhido, com os pelos eriçados" }
+    }
+  ]
+}

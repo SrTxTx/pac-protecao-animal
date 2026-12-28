@@ -1,0 +1,3 @@
+{
+  "arisco": { "medoInicial": 70, "multiplicadores": { "esperar": 1.25, "falarBaixo": 1.25 } }
+}

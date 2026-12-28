@@ -1,0 +1,35 @@
+.imagens-do-morador {
+  --altura-da-foto: 200px; --largura-da-foto: 290px; --largura-do-desenho: 216px;
+  display: flex; justify-content: center; align-items: end; gap: 14px; max-width: 100%; margin: 4px 0;
+}
+.imagens-do-morador figure { min-width: 0; margin: 0; display: grid; justify-items: center; gap: 4px; }
+.imagens-do-morador figcaption { font-size: calc(19px * var(--texto)); line-height: 1.05; color: var(--creme); }
+.imagens-do-morador small { display: block; font-size: calc(17px * var(--texto)); color: var(--creme-suave); }
+.imagens-do-morador > :only-child figcaption { display: none; }
+.foto-do-morador img {
+  display: block; width: auto; height: auto; max-width: var(--largura-da-foto); max-height: var(--altura-da-foto); object-fit: contain;
+  background: var(--noite-funda); border: 3px solid var(--cobre); outline: 3px solid var(--noite-funda);
+}
+.imagens-do-morador .retrato { width: var(--largura-do-desenho); height: auto; aspect-ratio: 6 / 5; }
+.animal-de-verdade { padding: 8px 12px; color: var(--noite-funda); background: var(--creme); border-left: 4px solid var(--ouro); }
+.guarda-responsavel { padding: 8px 12px; background: var(--roxo); border-left: 4px solid var(--ouro); text-align: left; }
+.catalogo .com-ficha { display: block; min-height: 0; padding: 0; background: none; border: 0; }
+.com-ficha button {
+  display: grid; place-items: center; align-content: center; width: 100%; height: 100%; min-height: 134px; padding: 6px;
+  font-size: calc(18px * var(--texto)); line-height: 1.1; text-align: center;
+}
+.com-familia button { border-color: #ff7f96; }
+.com-ficha button:focus-visible { outline-width: 4px; background: var(--roxo-claro); }
+.folha:has(> .catalogo) { scroll-padding-block: 12px 80px; }
+.catalogo + .escolhas, .ficha + .escolhas { position: sticky; z-index: 1; bottom: -24px; padding: 8px 0; background: var(--noite); }
+@media (max-width: 600px) {
+  .catalogo + .escolhas, .ficha + .escolhas { bottom: -20px; }
+  .imagens-do-morador { --altura-da-foto: min(180px, 40vw); --largura-da-foto: min(220px, 42vw); --largura-do-desenho: min(150px, 28vw); gap: 8px; }
+}
+@media (orientation: landscape) and (min-height: 521px) and (max-height: 860px) {
+  .imagens-do-morador { --altura-da-foto: 170px; --largura-da-foto: 250px; --largura-do-desenho: 168px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .imagens-do-morador { --altura-da-foto: 116px; --largura-da-foto: 160px; --largura-do-desenho: 96px; }
+  .morador > .imagens-do-morador { grid-area: 1 / 1 / span 9; align-self: start; flex-direction: column; align-items: center; gap: 6px; }
+}

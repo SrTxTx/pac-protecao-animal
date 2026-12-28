@@ -1,0 +1,19 @@
+{
+  "versaoConteudo": "0.1.0",
+  "totalPrevisto": 12,
+  "casos": [
+    {
+      "id": "C01",
+      "zonaId": "centro",
+      "tipo": 1,
+      "oa": 1,
+      "titulo": "O cão atrás do muro",
+      "animalId": "a_001",
+      "confiancaAlvo": 60,
+      "abertura": "Tuca está assustado perto do muro. Observe-o de longe antes de agir.",
+      "apoioCedo": "A equipe veio, mas ele ainda está agitado. Acalmar primeiro facilita o trabalho.",
+      "prontoParaApoio": "Ele parece mais tranquilo. Já dá para chamar apoio.",
+      "conclusao": "A equipe chegou. Você manteve distância, ele se acalmou e o resgate ficou seguro para todos."
+    }
+  ]
+}

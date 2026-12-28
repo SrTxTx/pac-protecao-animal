@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Proteção animal em Jaraguá do Sul</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <div id="app" data-cena="mundo">
+      <div class="tela" id="tela"></div>
+      <header class="topo">
+        <div class="placar">
+          <span id="zona"></span>
+          <span id="contador"></span>
+          <span id="patinhas"></span>
+          <span id="resgates"></span>
+          <span id="familias"></span>
+        </div>
+        <button id="botao-mapa" type="button" tabindex="-1">Mapa</button>
+        <button id="botao-pausa" type="button" tabindex="-1">Pausa</button>
+      </header>
+      <main class="palco" id="palco">
+        <div class="binoculo" id="binoculo" hidden></div>
+        <div class="quadro" id="quadro" hidden></div>
+        <div class="pontos" id="pontos" hidden></div>
+        <p class="lembrete" id="lembrete" hidden></p>
+        <p class="faixa" id="faixa" role="status" hidden></p>
+        <p class="sinal" id="sinal" role="status" hidden></p>
+      </main>
+      <div class="base">
+        <section class="painel" id="painel" aria-live="polite"></section>
+        <div class="toque" id="toque"></div>
+      </div>
+      <div class="janela" id="janela" role="dialog" aria-modal="true" hidden></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

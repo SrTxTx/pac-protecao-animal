@@ -1,0 +1,175 @@
+[
+  {
+    "id": "a_001",
+    "moradorId": "maskara",
+    "comportamento": "arisco",
+    "resumo": "Cão assustado atrás de um muro perto da praça.",
+    "sinais": ["orelhas baixas", "rabo entre as pernas", "corpo encolhido"],
+    "decisaoSegura": "esperar, falar baixo e chamar apoio",
+    "historia": "Maskara apareceu na praça e se escondeu de quem passava. Com tempo e distância, ele se acalmou até a equipe chegar.",
+    "evitou": "Uma mordida por medo e uma fuga para a rua movimentada.",
+    "fonteCaso": "Caso criado para o jogo",
+    "condicao": "saudável",
+    "acolhimento": "O Maskara está seguro aqui na sede. Ele ainda está se acostumando com gente, então fique por perto sem tocar."
+  },
+  {
+    "id": "a_002",
+    "moradorId": "marisa",
+    "comportamento": "dócil",
+    "condicao": "saudável",
+    "resumo": "Cadela avistada sem coleira na praça.",
+    "sinais": ["corpo solto", "sem coleira", "sozinha"],
+    "decisaoSegura": "anotar o que ajuda, proteger dados de pessoas e pedir a um adulto",
+    "historia": "Marisa passeava sozinha na praça. O registro levou só o necessário para a equipe reconhecê-la.",
+    "evitou": "A exposição do endereço e do telefone de quem tentou ajudar.",
+    "fonteCaso": "Caso criado para o jogo",
+    "acolhimento": "A Marisa está solta, com o rabo abanando. A equipe já disse que ela é dócil.",
+    "carinho": {
+      "convite": [
+        "A Marisa já foi examinada pela equipe e é dócil. Comigo aqui do lado, você pode fazer carinho nela.",
+        "Primeiro, deixe a Marisa cheirar sua mão. Depois, faça carinho no peito ou nas costas. Se ela lamber os lábios, é hora da pausa.",
+        "Na rua é diferente: não toque em um animal que você não conhece."
+      ],
+      "despedida": "Você perguntou, ela aceitou, e você parou quando ela pediu. Carinho bom é assim."
+    }
+  },
+  {
+    "id": "a_003",
+    "moradorId": "kibe",
+    "comportamento": "debilitado",
+    "condicao": "magro",
+    "resumo": "Cão magro e sem água em um terreno.",
+    "sinais": ["magreza", "sem água", "sem abrigo"],
+    "decisaoSegura": "observar de longe e acionar o canal oficial",
+    "historia": "Kibe vivia em um terreno sem água e sem abrigo. Os sinais foram reunidos de longe e o aviso foi para quem pode agir.",
+    "evitou": "Uma discussão perigosa e a demora na ajuda.",
+    "fonteCaso": "Caso criado para o jogo",
+    "acolhimento": "O Kibe está em tratamento e come aos poucos. Ele precisa de descanso, então ainda não é hora de carinho."
+  },
+  {
+    "id": "a_004",
+    "moradorId": "mango",
+    "comportamento": "arisco",
+    "condicao": "saudável",
+    "resumo": "Gato assustado escondido debaixo de um carro.",
+    "sinais": ["corpo encolhido", "escondido", "orelhas para trás"],
+    "decisaoSegura": "dar tempo, falar baixo, deixar água e chamar apoio",
+    "historia": "Mango correu para baixo de um carro depois de um susto. Sem ninguém puxando, ele saiu sozinho e foi para a caixa de transporte.",
+    "evitou": "Um arranhão, uma mordida e uma corrida para o meio da rua.",
+    "fonteCaso": "Caso criado para o jogo",
+    "acolhimento": "O Mango dorme bastante e já come bem. Ele ainda prefere ficar no canto dele, então fale baixo e não toque."
+  },
+  {
+    "id": "a_005",
+    "moradorId": "bally",
+    "comportamento": "debilitado",
+    "condicao": "magro",
+    "resumo": "Cadela presa em corrente curta, no sol e sem água.",
+    "sinais": ["corrente curta", "sem água", "sem sombra"],
+    "decisaoSegura": "observar da calçada e acionar o canal oficial",
+    "historia": "Bally passava o dia presa no sol. Os sinais foram reunidos da calçada, sem entrar no quintal, e o aviso foi para quem pode agir.",
+    "evitou": "Uma entrada perigosa no quintal e uma fuga para a rua.",
+    "fonteCaso": "Caso criado para o jogo",
+    "acolhimento": "A Bally anda sem corrente e escolheu um canto com sombra. Ela está recuperando o peso, então deixe que ela descanse."
+  },
+  {
+    "id": "a_006",
+    "moradorId": "chawli",
+    "comportamento": "de risco",
+    "condicao": "saudável",
+    "resumo": "Cadela que rosna e avança em quem passa.",
+    "sinais": ["dentes à mostra", "pelos eriçados", "rabo erguido e duro"],
+    "decisaoSegura": "parar, não encarar, recuar devagar e avisar o órgão responsável",
+    "historia": "Chawli avançava em quem passava pela rua. Quem viu recuou com calma e avisou, e só a equipe treinada chegou perto.",
+    "evitou": "Uma mordida e uma perseguição na rua.",
+    "fonteCaso": "Caso criado para o jogo",
+    "acolhimento": "A Chawli está com gente treinada. Ela aprende aos poucos que não precisa avisar todo mundo. Veja daqui, sem chegar perto."
+  },
+  {
+    "id": "a_007",
+    "moradorId": "arizona",
+    "comportamento": "mãe com filhotes",
+    "condicao": "saudável",
+    "resumo": "Cadela com três filhotes debaixo da ponte.",
+    "sinais": ["fica entre você e os filhotes", "corpo tenso", "olhar fixo em quem chega"],
+    "decisaoSegura": "não chegar mais perto, acalmar de longe e chamar apoio",
+    "historia": "Arizona teve os filhotes debaixo da ponte. Ninguém chegou perto da cria, e a equipe levou a família inteira junta.",
+    "evitou": "Uma mordida de defesa e a separação da mãe e dos filhotes.",
+    "fonteCaso": "Caso criado para o jogo",
+    "acolhimento": "Os três filhotes estão dormindo lá dentro, no quentinho. A Arizona saiu só para tomar ar. Ela ainda vigia todo mundo, então não chegue perto."
+  },
+  {
+    "id": "a_008",
+    "moradorId": "jasper",
+    "comportamento": "de risco",
+    "condicao": "saudável",
+    "resumo": "Cão grande em atitude de ameaça na trilha da margem.",
+    "sinais": ["dentes à mostra", "pelos eriçados", "rabo alto e duro, balançando curto"],
+    "decisaoSegura": "acreditar no sinal mais perigoso, recuar devagar e avisar",
+    "historia": "Jasper guardava a trilha e balançava o rabo, e muita gente achou que era festa. Quem olhou o corpo inteiro recuou e avisou.",
+    "evitou": "Uma mordida em quem confiou só no rabo.",
+    "fonteCaso": "Caso criado para o jogo",
+    "acolhimento": "O Jasper está com gente treinada e tem um espaço só dele. Ele precisa de tempo. Veja daqui, sem chegar perto."
+  },
+  {
+    "id": "a_009",
+    "moradorId": "kinder",
+    "comportamento": "dócil",
+    "condicao": "saudável",
+    "resumo": "Cadela perdida com a família à procura dela.",
+    "sinais": ["corpo solto", "lenço no pescoço", "cartaz de procura"],
+    "decisaoSegura": "deixar que ela venha, sem pegar, proteger o nome e o contato e deixar a equipe conferir a família",
+    "historia": "Kinder se perdeu no parque. Ela é mansa e chegou perto quando quis. O registro juntou os avisos sem espalhar os dados, e a equipe confirmou quem era a família.",
+    "evitou": "A entrega a um estranho e o telefone da família espalhado.",
+    "fonteCaso": "Caso criado para o jogo",
+    "acolhimento": "A Kinder mora com a família, que está conversando lá dentro da sede. Agora ela tem plaquinha no lenço vermelho.",
+    "carinho": {
+      "convite": [
+        "A família da Kinder deixou você fazer carinho nela, e eu fico aqui do lado. Perguntar antes é sempre o certo.",
+        "Primeiro, deixe a Kinder cheirar sua mão. Depois, faça carinho no peito ou nas costas. Se ela lamber os lábios, é hora da pausa."
+      ],
+      "despedida": "A Kinder gostou! Você perguntou para a família e parou quando ela pediu."
+    }
+  },
+  {
+    "id": "a_010",
+    "moradorId": "limonada",
+    "visualNoCaso": { "pataErguida": true },
+    "visualNoAcolhimento": { "curativo": true },
+    "comportamento": "ferido",
+    "condicao": "saudável",
+    "resumo": "Gata com a pata machucada na porta de um galpão.",
+    "sinais": ["pata da frente erguida", "corpo encolhido", "parada no mesmo lugar"],
+    "decisaoSegura": "não tocar no machucado, deixar água à distância e chamar apoio com veterinário",
+    "historia": "Limonada apareceu mancando na porta do galpão. Ninguém mexeu na pata, e o veterinário cuidou dela com calma.",
+    "evitou": "Mais dor para a gata, um arranhão e um machucado pior.",
+    "fonteCaso": "Caso criado para o jogo",
+    "acolhimento": "A Limonada está de curativo novo e já apoia a pata. Ela ainda precisa de repouso, então não toque nela hoje."
+  },
+  {
+    "id": "a_011",
+    "moradorId": "jota",
+    "comportamento": "arisco",
+    "condicao": "magro",
+    "resumo": "Cão magro e sem abrigo, mas com água, ao lado dos trilhos.",
+    "sinais": ["muito magro", "pote de comida com poeira", "sem abrigo"],
+    "decisaoSegura": "olhar o conjunto dos sinais e acionar o canal oficial",
+    "historia": "Jota tinha água limpa, e por isso muita gente achava que estava tudo bem. Quem olhou o conjunto viu que faltavam comida e abrigo.",
+    "evitou": "Que um ponto certo escondesse a falta de cuidado.",
+    "fonteCaso": "Caso criado para o jogo",
+    "acolhimento": "O Jota come várias vezes por dia, em porções pequenas, como o veterinário pediu. Ele ainda desconfia de gente nova. Veja daqui."
+  },
+  {
+    "id": "a_012",
+    "moradorId": "aranha",
+    "comportamento": "agitado",
+    "condicao": "saudável",
+    "resumo": "Cão acuado entre contêineres, com medo e mostrando os dentes.",
+    "sinais": ["rabo entre as pernas", "dentes à mostra", "encurralado em um canto"],
+    "decisaoSegura": "recuar devagar, deixar a saída livre e avisar o órgão responsável",
+    "historia": "Aranha entrou no pátio e não achou a saída. Quando as pessoas abriram espaço, ele saiu do canto e se acalmou.",
+    "evitou": "Uma mordida causada pelo medo e um acidente com as máquinas.",
+    "fonteCaso": "Caso criado para o jogo",
+    "acolhimento": "O Aranha se assusta com barulho, mas melhora a cada dia. Fale baixo e deixe sempre um caminho livre para ele."
+  }
+]

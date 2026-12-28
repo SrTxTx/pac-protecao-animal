@@ -1,0 +1,30 @@
+{
+  "dócil": {
+    "medoInicial": 20,
+    "multiplicadores": { "esperar": 1.5, "falarBaixo": 1.5, "agachar": 1.5, "oferecerAgua": 1.5, "aproximarDevagar": 0.6, "aproximarRapido": 0.6, "gritar": 0.6, "tentarPegar": 0.4 },
+    "noLimite": "fugiu",
+    "sinalAposErro": "recuando",
+    "mensagens": {
+      "aproximarDevagar": "O animal deu um passo para trás, mas perdoou. Nem todos perdoam: deixe que ele venha até você.",
+      "aproximarRapido": "Você foi direto e assustou o animal. Este é manso e ficou. Outro poderia fugir ou morder.",
+      "gritar": "O grito assusta até um animal manso. Chegue à distância boa e fale baixo.",
+      "tentarPegar": "Até um animal manso se assusta quando alguém tenta pegar. Desta vez ele perdoou. Quem pega é a equipe."
+    }
+  },
+  "arisco": {
+    "medoInicial": 70,
+    "multiplicadores": { "esperar": 1.25, "falarBaixo": 1.25 },
+    "noLimite": "fugiu"
+  },
+  "mãe com filhotes": {
+    "medoInicial": 75,
+    "multiplicadores": { "esperar": 1.25, "oferecerAgua": 1.25, "aproximarDevagar": 10, "aproximarRapido": 5 },
+    "noLimite": "avancou",
+    "distancias": { "contato": 62, "perto": 140, "longe": 198 }
+  },
+  "ferido": {
+    "medoInicial": 65,
+    "multiplicadores": { "oferecerAgua": 1.5, "aproximarDevagar": 2 },
+    "noLimite": "avancou"
+  }
+}

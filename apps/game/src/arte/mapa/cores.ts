@@ -1,0 +1,36 @@
+import { criarRampa, lerCor } from '../tela-colorida';
+
+export const TILE = 32;
+export const DOURADO = lerCor('#ffe6a0');
+export const PENUMBRA = lerCor('#2a1c4a');
+export const TRACO = lerCor('#2f2029');
+
+export const RELVA = criarRampa('#2b463b', '#3d5c3c', '#587640', '#7f9145', '#aba84c', '#d6c35c', '#f3df84');
+export const AGUA = criarRampa('#2b3f52', '#3a5a62', '#567a6e', '#84987a', '#bfae7c', '#f0cd8d', '#fff0bd');
+export const BARRO = criarRampa('#4c3340', '#6e4a45', '#93674c', '#b98a5a', '#d9b070', '#f0d293');
+export const PEDRA = criarRampa('#6b5670', '#8b707c', '#ad8f8a', '#cbae98', '#e2c8a6', '#f3dfb8', '#fff0cd');
+export const PEDRA_ESCURA = criarRampa('#513f58', '#6b5262', '#89696a', '#a98572', '#c49f7e');
+export const ASFALTO = criarRampa('#332c45', '#3f3750', '#4d4459', '#5e5263', '#74646c', '#94807a');
+export const TELHA = criarRampa('#4f2233', '#762f36', '#9d4238', '#c35d3f', '#e08550', '#f6b46d', '#ffdb96');
+export const TELHA_VERDE = criarRampa('#1f3a42', '#2a5450', '#3a7162', '#579073', '#8bb082', '#c8cf95');
+export const TELHA_MARROM = criarRampa('#38232f', '#573438', '#784a40', '#9b674b', '#c08c5e', '#e6bd80');
+export const REBOCO = criarRampa('#7c6276', '#a3867f', '#c9ab8c', '#e6cba0', '#f7e3b8', '#fff3d2');
+export const REBOCO_BRANCO = criarRampa('#8a7a92', '#b5a3a8', '#d8c8b8', '#f1e4cc', '#fff6e0', '#fffdf2');
+export const REBOCO_AZUL = criarRampa('#4b5678', '#667a94', '#87a1ab', '#adc3ba', '#d6ddc2', '#f5efcf');
+export const REBOCO_ROSA = criarRampa('#74506a', '#9c6c72', '#c58c7e', '#e4ad90', '#f7cda6', '#ffe7c2');
+export const REBOCO_VERDE = criarRampa('#43586b', '#5b7a7c', '#7b9c8c', '#a3bc9a', '#cfd7ab', '#f2ecc0');
+export const MADEIRA = criarRampa('#35202a', '#523032', '#74473a', '#9a6545', '#c48c58', '#eabb7c');
+export const FERRO = criarRampa('#1f1a2c', '#332c42', '#4c445a', '#776a76', '#c4a88c');
+export const VIDRO_ACESO = criarRampa('#c9692f', '#ee9a42', '#ffc765', '#ffe59a', '#fff6cf');
+export const VIDRO_FRIO = criarRampa('#33486b', '#4a6a88', '#6f95a5', '#a5bfb8', '#f3dda6');
+export const REBOCO_AMARELO = criarRampa('#7f5a55', '#ad7d57', '#d6a45c', '#f0c670', '#fbe08f', '#fff1bd');
+export const TIJOLO = criarRampa('#46232f', '#6b3238', '#8f4640', '#b0604a', '#cb8159', '#e8b07a');
+export const CHAPA = criarRampa('#3c3f58', '#565d75', '#74808f', '#96a3a6', '#bcc4b8', '#e6e3c8');
+export const CHAPA_VERMELHA = criarRampa('#4a1f30', '#7a2f39', '#a8443f', '#cc6348', '#e98e5e', '#fbc68c');
+export const CHAPA_AZUL = criarRampa('#232c50', '#30456f', '#42658c', '#6289a0', '#93b1ac', '#dcdcb4');
+export const CHAPA_VERDE = criarRampa('#1f3842', '#2d5350', '#43735d', '#68946b', '#9bb67f', '#dcd99c');
+export const AREIA = criarRampa('#8a6a5c', '#b08a68', '#cfab78', '#e6c98e', '#f4dfab', '#fff1cb');
+export const CONCRETO = criarRampa('#56505f', '#6d6670', '#878080', '#a29a90', '#bdb4a0', '#d8cdb2');
+export const BRITA = criarRampa('#3f3546', '#594c57', '#776769', '#97857d', '#b9a591');
+export const PNEU = criarRampa('#17121f', '#2a2433', '#443c4b', '#6b606c');
+export const PALHA = criarRampa('#4c3126', '#74502f', '#9f7638', '#c69d4b', '#e6c46c', '#fbe7a4');

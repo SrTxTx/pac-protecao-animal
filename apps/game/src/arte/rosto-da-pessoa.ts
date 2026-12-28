@@ -14,17 +14,23 @@ export interface ExpressaoDaPessoa {
 const FIO = 0.3;
 const p = (x: number, y: number): Ponto => ({ x, y });
 const sempre = (): boolean => true;
-const emPenumbra = ({ sombra }: TonsDaForma): TonsDaForma => ({ sombra, base: sombra, luz: sombra });
+const semSombra = ({ base }: TonsDaForma): TonsDaForma => ({ sombra: base, base, luz: base });
 
-export function pintarCabeca(tela: TelaIndexada, centro: Ponto, ombro: Ponto, { cabelo, feicao }: AparenciaDaPessoa, expressao: ExpressaoDaPessoa): void {
+export function pintarPescoco(tela: TelaIndexada, { x, y }: Ponto, ombro: Ponto): void {
+  const pele = tonsDe('pele');
+  const pescoco = tela.pintar([capsula(p(x + 1.4, y + 4), 2.7, p(ombro.x - 0.6, ombro.y - 2), 3)], semSombra(pele));
+  tela.manchar(pescoco, [capsula(p(x - 1.6, y + 6.6), 1.1, p(x + 4, y + 5.4), 1.1)], pele.sombra);
+}
+
+export function pintarCabeca(tela: TelaIndexada, centro: Ponto, { cabelo, feicao }: AparenciaDaPessoa, expressao: ExpressaoDaPessoa): void {
   const { x, y } = centro;
   const pele = tonsDe('pele');
   if (cabelo === 'coque') pintarCoque(tela, centro);
-  tela.pintar([capsula(p(x + 1.4, y + 5), 2.4, p(ombro.x - 0.4, ombro.y - 3), 2.7)], emPenumbra(pele));
   const rosto = tela.pintar([
-    circulo(p(x + 0.2, y - 0.8), 6.1), capsula(p(x - 1.8, y - 1), 4.4, p(x - 2, y + 3.4), 3.4), circulo(p(x - 3.8, y + 4.6), 1.5),
+    circulo(p(x + 0.2, y - 0.8), 6.1), capsula(p(x - 1.8, y - 1), 4.4, p(x - 2.2, y + 2.8), 3.5), capsula(p(x - 0.6, y + 3.6), 2.6, p(x - 4, y + 4.8), 1.7), capsula(p(x - 5, y + 2.6), 0.9, p(x - 5, y + 3.6), 0.9),
     capsula(p(x - 5.4, y - 0.2), 0.8, p(x - 6.5, y + 1.4), 0.9)
-  ], pele, sempre);
+  ], semSombra(pele), sempre);
+  tela.manchar(rosto, [capsula(p(x + 2.4, y + 4.4), 0.5, p(x - 3.4, y + 6.4), 0.4)], pele.sombra);
   if (feicao === 'barba') pintarBarba(tela, rosto, centro);
   pintarCabelo(tela, centro, cabelo);
   pintarOrelha(tela, centro);

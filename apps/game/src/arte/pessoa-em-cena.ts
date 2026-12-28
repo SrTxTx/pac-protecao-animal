@@ -4,7 +4,7 @@ import type { DirecaoDaLuz } from './iluminacao';
 import { DETALHE, montarPaleta, semBrilho, tonsDe } from './pessoa-aparencia';
 import type { AparenciaDaPessoa } from './pessoa-aparencia';
 import type { PoseDaPessoa } from './pessoa-poses';
-import { pintarCabeca } from './rosto-da-pessoa';
+import { pintarCabeca, pintarPescoco } from './rosto-da-pessoa';
 import type { ExpressaoDaPessoa } from './rosto-da-pessoa';
 import type { TelaColorida } from './tela-colorida';
 import { capsula, TelaIndexada } from './tela-indexada';
@@ -68,8 +68,10 @@ export function desenharPerfil(tela: TelaIndexada, pose: PoseDaPessoa, expressao
   pintarMochila(tela, pose);
   pintarPerna(tela, { quadril: pose.quadril, joelho: pose.joelhos[0], pe: pose.pes[0], giro: pose.girosDosPes[0] }, true);
   pintarPerna(tela, { quadril: pose.quadril, joelho: pose.joelhos[1], pe: pose.pes[1], giro: pose.girosDosPes[1] }, false);
+  const cabeca = somar(pose.cabeca, 0.3, 1.2);
+  pintarPescoco(tela, cabeca, pose.ombro);
   pintarTronco(tela, pose);
-  pintarCabeca(tela, somar(pose.cabeca, 0.3, 1.2), pose.ombro, aparencia, expressao);
+  pintarCabeca(tela, cabeca, aparencia, expressao);
   pintarBraco(tela, pose.ombro, pose.cotovelo, pose.mao, false);
 }
 
@@ -129,7 +131,7 @@ function pintarTronco(tela: TelaIndexada, pose: PoseDaPessoa): void {
   tela.manchar(colete, [capsula(nasCostas(-5.5, 1.5), 1, nasCostas(1, -2.6), 1), capsula(nasCostas(1, -2.6), 1, nasCostas(7.5, 5), 0.9)], tonsDe('mochila').base);
   tela.manchar(colete, [capsula(somar(ombro, -4.2, -5), 0.35, somar(quadril, -4, 5), 0.35)], sombra);
   tela.manchar(colete, [capsula(nasCostas(barra + 1, -7), DOBRA, nasCostas(barra + 1, 7), DOBRA), capsula(nasCostas(barra - 3, -1.6), DOBRA, nasCostas(barra - 3, 2.6), DOBRA), capsula(nasCostas(barra - 3, -1.6), DOBRA, nasCostas(barra - 0.4, -1.4), DOBRA)], sombra);
-  tela.pintar([capsula(nasCostas(-4.6, -2.8), 1.1, nasCostas(-4.2, 2.6), 1.3)], tonsDe('camisa'), sempre);
+  tela.pintar([capsula(nasCostas(-3.9, -3.2), 1, nasCostas(-3.6, 2.8), 1.2)], tonsDe('camisa'), sempre);
 }
 
 function pintarBraco(tela: TelaIndexada, ombro: Ponto, cotovelo: Ponto, mao: Ponto, longe: boolean): void {

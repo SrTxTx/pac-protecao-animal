@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Ponto } from '../dominio/deslocamento';
 import { APARENCIAS_DAS_PESSOAS, tonsDe } from './pessoa-aparencia';
-import { criarTelaDaPessoa, criarTelaDoBraco, desenharBracoEmCena, desenharPerfil, emEscalaDeCena } from './pessoa-em-cena';
+import { criarTelaDaPessoa, criarTelaDoBraco, desenharBracoEmCena, desenharPerfil, emEscalaDeCena, FOLGA_DO_BRACO } from './pessoa-em-cena';
 import { buscarPose, PONTA_DO_ACENO } from './pessoa-poses';
 import { TelaColorida } from './tela-colorida';
-import { TOM_VAZIO } from './tela-indexada';
+import { TOM_EMENDA, TOM_VAZIO } from './tela-indexada';
 import type { TelaIndexada } from './tela-indexada';
 
 const ANTEBRACO = 10;
@@ -23,6 +23,12 @@ function desenharCarinhoEm(mao: Ponto): TelaIndexada {
 
 const temTintaNaBorda = (tela: TelaIndexada): boolean =>
   Array.from({ length: tela.altura }, (_, linha) => tela.lerTom(0, linha)).some(tom => tom !== TOM_VAZIO);
+
+function contarRiscosEntreDedos(tela: TelaIndexada, mao: Ponto): number {
+  const { x, y } = emEscalaDeCena({ x: mao.x + FOLGA_DO_BRACO, y: mao.y });
+  const area = Array.from({ length: 441 }, (_, indice) => ({ coluna: x - 16 + (indice % 21), linha: y - 6 + Math.floor(indice / 21) }));
+  return area.filter(({ coluna, linha }) => tela.lerTom(coluna, linha) === TOM_EMENDA).length;
+}
 
 describe('mão que acena', () => {
   it.each(TEMPOS_DO_ACENO)('mantém o antebraço do mesmo tamanho e longe do rosto aos %s ms', tempo => {
@@ -49,5 +55,10 @@ describe('mão no pelo', () => {
     const { x, y } = emEscalaDeCena(pose.mao);
     const pele: readonly number[] = Object.values(tonsDe('pele'));
     expect(pele.includes(tela.lerTom(Math.round(x), Math.round(y)))).toBe(pintaMao);
+  });
+
+  it('mostra os dedos separados uns dos outros', () => {
+    const mao = { x: 12, y: 40 };
+    expect(contarRiscosEntreDedos(desenharCarinhoEm(mao), mao)).toBeGreaterThan(12);
   });
 });

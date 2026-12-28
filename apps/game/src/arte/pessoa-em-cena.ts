@@ -22,9 +22,9 @@ const DOBRA = 0.3;
 const MAO_ERGUIDA = 6.3;
 export const FOLGA_DO_BRACO = 14;
 const DEDOS_NO_PELO = [
-  { raiz: p(1.2, 1), ponta: p(4.4, 0.5) }, { raiz: p(1.4, 0.3), ponta: p(5, -0.6) }, { raiz: p(1.3, -0.4), ponta: p(4.7, -1.7) }, { raiz: p(1, -1), ponta: p(3.8, -2.6) }
+  { raiz: p(1.1, -1.6), ponta: p(3.7, -1.9) }, { raiz: p(1.4, -0.5), ponta: p(4.7, -0.65) }, { raiz: p(1.4, 0.6), ponta: p(4.9, 0.6) }, { raiz: p(1.1, 1.6), ponta: p(4.3, 1.8) }
 ] as const;
-const RISCO_DO_DEDO = 0.24;
+const GROSSURA_DO_DEDO = 0.58;
 const CAIMENTO_DOS_DEDOS = { relaxado: 0.32, minimo: 0.4 };
 
 const somar = ({ x, y }: Ponto, dx: number, dy: number): Ponto => p(x + dx, y + dy);
@@ -174,7 +174,10 @@ function pintarMaoNoPelo(tela: TelaIndexada, cotovelo: Ponto, mao: Ponto): void 
   const angulo = Math.PI - Math.max(CAIMENTO_DOS_DEDOS.minimo, queda + CAIMENTO_DOS_DEDOS.relaxado);
   const naMao = (alcance: number, desvio: number): Ponto => somar(mao, Math.cos(angulo) * alcance - Math.sin(angulo) * desvio, Math.sin(angulo) * alcance + Math.cos(angulo) * desvio);
   const pele = semBrilho(tonsDe('pele'));
-  const dedos = DEDOS_NO_PELO.map(({ raiz, ponta }) => capsula(naMao(raiz.x, raiz.y), 0.85, naMao(ponta.x, ponta.y), 0.7));
-  const maoInteira = tela.pintar([capsula(cotovelo, 1.9, naMao(-1, 0), 1.5), capsula(naMao(-1, 0), 1.5, naMao(1, 0), 1.9), ...dedos], pele);
-  tela.manchar(maoInteira, DEDOS_NO_PELO.slice(1).map(({ raiz, ponta }) => capsula(naMao(raiz.x + 1.2, raiz.y + 0.2), RISCO_DO_DEDO, naMao(ponta.x + 0.4, ponta.y + 0.55), RISCO_DO_DEDO)), pele.sombra);
+  const peleLisa = { ...pele, sombra: pele.base };
+  tela.pintar([capsula(cotovelo, 1.8, naMao(-1.6, 0), 1.35)], pele);
+  DEDOS_NO_PELO.forEach(({ raiz, ponta }) => tela.pintar([capsula(naMao(raiz.x, raiz.y), GROSSURA_DO_DEDO, naMao(ponta.x, ponta.y), GROSSURA_DO_DEDO)], peleLisa, sempre));
+  tela.pintar([capsula(naMao(-0.6, 1.2), 0.75, naMao(1.7, 2.9), 0.6)], peleLisa, sempre);
+  const dorso = tela.pintar([capsula(naMao(-1.6, 0), 1.35, naMao(0, 0), 1.9), capsula(naMao(0.6, -1.1), 0.95, naMao(0.6, 1.1), 0.95)], peleLisa);
+  tela.manchar(dorso, [capsula(naMao(-1.4, -1.8), 0.65, naMao(0.9, -2.2), 0.65)], pele.sombra);
 }

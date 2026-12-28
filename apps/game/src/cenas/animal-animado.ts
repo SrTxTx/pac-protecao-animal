@@ -251,7 +251,7 @@ export class AnimalAnimado {
 
   private get olhandoParaEsquerda(): boolean {
     const distancia = this.caminhada.posicao - this.destino;
-    return this.fugindo || distancia > (this.virada.paraEsquerda ? 1 : DISTANCIA_PARA_SE_VIRAR);
+    return this.fugindo || distancia > (this.virada.espelhando ? 1 : DISTANCIA_PARA_SE_VIRAR);
   }
 
   private posicionar(): void {

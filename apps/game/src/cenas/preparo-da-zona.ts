@@ -3,10 +3,9 @@ import type { AnimalVisivel } from '../arte/animal-fisico';
 import { MODELOS } from '../arte/mapa/modelos';
 import { buscarZona } from '../conteudo/biblioteca';
 import type { IdDaZona, TipoDeObjeto } from '../conteudo/esquema-da-zona';
-import { COLUNAS_DA_FOLHA, localizarNaFolha } from '../arte/mapa/folha-de-quadros';
 import { TOTAL_DE_QUADROS_DO_ANIMAL } from '../dominio/atitudes-do-animal';
 import { Atelie } from './atelie';
-import { registrarTela, texturaDoAnimal, texturaDoChao, texturaDoObjeto } from './texturas';
+import { registrarFolha, registrarTela, texturaDoAnimal, texturaDoChao, texturaDoObjeto } from './texturas';
 
 export class PreparoDaZona {
   private readonly atelie = new Atelie();
@@ -34,19 +33,8 @@ export class PreparoDaZona {
     const { especie, porte, condicao, visual } = animal;
     return this.umaVez(chave, async () => {
       const tela = await this.atelie.pintar({ tipo: 'animal', animal: { especie, porte, condicao, visual } }, true);
-      registrarTela(this.texturas, chave, tela);
-      this.dividirFolhaDoAnimal(chave);
+      registrarFolha(this.texturas, chave, tela, TOTAL_DE_QUADROS_DO_ANIMAL);
     });
-  }
-
-  private dividirFolhaDoAnimal(chave: string): void {
-    const textura = this.texturas.get(chave);
-    const { width, height } = textura.getSourceImage();
-    const [largura, altura] = [width / COLUNAS_DA_FOLHA, height / Math.ceil(TOTAL_DE_QUADROS_DO_ANIMAL / COLUNAS_DA_FOLHA)];
-    for (let quadro = 0; quadro < TOTAL_DE_QUADROS_DO_ANIMAL; quadro++) {
-      const { coluna, linha } = localizarNaFolha(quadro);
-      textura.add(quadro, 0, coluna * largura, linha * altura, largura, altura);
-    }
   }
 
   private prepararTerreno(zonaId: IdDaZona, urgente: boolean): Promise<void> {

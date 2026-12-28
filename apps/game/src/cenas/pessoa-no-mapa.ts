@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { QUADRO_DA_PESSOA, quadroDoGesto, RESPIROS } from '../arte/mapa/gestos-da-pessoa-no-mapa';
+import { QUADRO_DA_PESSOA, quadroDaCorrida, quadroDoGesto, RESPIROS } from '../arte/mapa/gestos-da-pessoa-no-mapa';
 import type { Direcao } from '../arte/mapa/pessoa-no-mapa';
 import { ruido } from '../arte/pincel';
 import type { Ponto } from '../dominio/deslocamento';
@@ -12,7 +12,7 @@ import { quadroDaPessoa } from './texturas';
 
 const RESPIRO = { duracao: 380, variacao: 140 };
 const PISCADA = { ciclo: 2600, variacao: 1900, duracao: 130 };
-const CORRIDA = { velocidade: 130, distanciaEntreNuvens: 34 };
+const DISTANCIA_ENTRE_NUVENS = 34;
 const INTERVALO_MAXIMO = 50;
 const FOLGA_DOS_PES = 3;
 const FRENTES: Readonly<Record<Direcao, Ponto>> = { baixo: { x: 0, y: 1 }, cima: { x: 0, y: -1 }, esquerda: { x: -1, y: 0 }, direita: { x: 1, y: 0 } };
@@ -37,7 +37,7 @@ export class PessoaNoMapa {
     this.gestos = new GestosDaPessoa(() => ruido(x + this.sorteios++ * 5.3, y));
     this.imagem = cena.add.image(x, y + FOLGA_DOS_PES, textura, quadroDaPessoa('baixo', QUADRO_DA_PESSOA.parado)).setOrigin(0.5, 1).setDepth(y);
     this.sombra = new SombraNoMapa(cena, this.imagem, FOLGA_DOS_PES);
-    this.poeira = new PoeiraDoPasso(cena, CORRIDA.distanciaEntreNuvens);
+    this.poeira = new PoeiraDoPasso(cena, DISTANCIA_ENTRE_NUVENS);
   }
 
   get posicao(): Ponto {
@@ -83,7 +83,7 @@ export class PessoaNoMapa {
     const intervalo = Math.min(tempo - this.ultimoTempo, INTERVALO_MAXIMO);
     this.ultimoTempo = tempo;
     this.passo.avancar(this.percorrido, intervalo);
-    if (!this.semMovimento && this.percorrido * 1000 > CORRIDA.velocidade * intervalo) this.poeira.correr(this.percorrido, this.imagem.x, this.imagem.y - FOLGA_DOS_PES, this.frente.x);
+    if (!this.semMovimento && this.passo.situacao === 'correndo' && this.percorrido > 0) this.poeira.correr(this.percorrido, this.imagem.x, this.imagem.y - FOLGA_DOS_PES, this.frente.x);
     this.percorrido = 0;
     this.imagem.setFrame(quadroDaPessoa(this.direcao, this.escolherQuadro(tempo))).setFlipX(this.direcao === 'direita');
     this.sombra.acompanhar(this.imagem);
@@ -99,6 +99,7 @@ export class PessoaNoMapa {
     if (situacao === 'parada') return this.semMovimento ? QUADRO_DA_PESSOA.parado : this.descansar(tempo);
     this.gestos.interromper(tempo);
     this.encarando = false;
+    if (situacao === 'correndo') return quadroDaCorrida(passo);
     return situacao === 'andando' ? QUADRO_DA_PESSOA.passo + passo : QUADRO_DA_PESSOA.meioPasso + peDaFrente;
   }
 

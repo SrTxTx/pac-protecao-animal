@@ -7,7 +7,9 @@ import { desenharPerfil } from '../pessoa-em-cena';
 import { TelaColorida } from '../tela-colorida';
 import { capsula, circulo, TelaIndexada } from '../tela-indexada';
 import type { TonsDaForma } from '../tela-indexada';
+import { FolhaDeQuadros } from './folha-de-quadros';
 import { desviarOlhar, lerInstante, MEIO_DE_FRENTE as MEIO, moverBracoDeFrente, moverPernaDeFrente, posarDePerfil, QUADROS_POR_DIRECAO } from './gestos-da-pessoa-no-mapa';
+import { medirVoo } from './corrida-da-pessoa';
 import type { BracoDeFrente, InstanteDaPessoa, PernaDeFrente } from './gestos-da-pessoa-no-mapa';
 
 export { QUADROS_POR_DIRECAO };
@@ -34,17 +36,27 @@ const sempre = (): boolean => true;
 
 export function pintarQuadrosDaPessoa(aparencia: AparenciaDaPessoa): TelaColorida {
   const { largura, altura } = TAMANHO_NO_MAPA;
-  const destino = new TelaColorida(largura * QUADROS_POR_DIRECAO * DIRECOES.length, altura);
+  const folha = new FolhaDeQuadros(largura, altura, QUADROS_POR_DIRECAO * DIRECOES.length);
+  const pintado = new TelaColorida(largura, altura);
   const tela = new TelaIndexada(DESENHO.largura, DESENHO.altura, ESCALA);
   const paleta = montarPaleta(aparencia);
   DIRECOES.forEach((direcao, linha) => {
     for (let quadro = 0; quadro < QUADROS_POR_DIRECAO; quadro++) {
       tela.limpar();
+      pintado.limpar();
       desenharDirecao(tela, direcao, lerInstante(quadro), aparencia);
-      iluminar(tela, paleta, direcao === 'direita' ? LUZ_ESPELHADA : LUZ, destino, (linha * QUADROS_POR_DIRECAO + quadro) * largura);
+      iluminar(tela, paleta, direcao === 'direita' ? LUZ_ESPELHADA : LUZ, pintado);
+      folha.colar(pintado, linha * QUADROS_POR_DIRECAO + quadro);
     }
   });
-  return destino;
+  return folha.tela;
+}
+
+export function desenharPessoaDeFrente(tela: TelaIndexada, destino: TelaColorida, instante: InstanteDaPessoa, aparencia: AparenciaDaPessoa): void {
+  tela.limpar();
+  destino.limpar();
+  desenharDeFrente(tela, false, instante, aparencia);
+  iluminar(tela, montarPaleta(aparencia), { x: LUZ.x, y: LUZ.y }, destino);
 }
 
 function desenharDirecao(tela: TelaIndexada, direcao: Direcao, instante: InstanteDaPessoa, aparencia: AparenciaDaPessoa): void {
@@ -53,12 +65,12 @@ function desenharDirecao(tela: TelaIndexada, direcao: Direcao, instante: Instant
 }
 
 function desenharDeFrente(tela: TelaIndexada, deCostas: boolean, instante: InstanteDaPessoa, aparencia: AparenciaDaPessoa): void {
-  const { fase, amplitude, folego, piscando, gesto } = instante;
+  const { fase, amplitude, folego, piscando, gesto, correndo = false } = instante;
   const passo = Math.sin(fase) * amplitude;
   const embaloDosBracos = Math.cos(fase) * amplitude;
-  const altura = Math.abs(passo) * 1.4 + folego * 0.7;
+  const altura = (correndo ? medirVoo(fase) : Math.abs(passo) * 1.4) + folego * 0.7;
   const meio = MEIO - passo * 0.9;
-  const pintarBracoDo = (lado: number): void => pintarBraco(tela, p(meio + lado * 7.4, 25 - altura), moverBracoDeFrente(meio, lado, altura, embaloDosBracos * lado * (deCostas ? -1 : 1), gesto));
+  const pintarBracoDo = (lado: number): void => pintarBraco(tela, p(meio + lado * 7.4, 25 - altura), moverBracoDeFrente(meio, lado, altura, embaloDosBracos * lado * (deCostas ? -1 : 1), { gesto, correndo }));
   const passaNaFrente = (lado: number): boolean => !deCostas && embaloDosBracos * lado > BRACO_NA_FRENTE;
   LADOS.forEach(lado => pintarPerna(tela, lado, moverPernaDeFrente(lado, instante, deCostas)));
   LADOS.filter(lado => !passaNaFrente(lado)).forEach(pintarBracoDo);

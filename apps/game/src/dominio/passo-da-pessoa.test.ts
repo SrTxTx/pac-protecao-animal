@@ -12,12 +12,20 @@ describe('passo da pessoa', () => {
     expect(passo.situacao).toBe('parada');
     andar(passo, 2, 2.7);
     expect(passo.situacao).toBe('meioPasso');
-    andar(passo, 10, 2.7);
+    andar(passo, 10, 1);
     expect(passo.situacao).toBe('andando');
     andar(passo, 6, 0);
     expect(passo.situacao).toBe('meioPasso');
     andar(passo, 10, 0);
     expect(passo.situacao).toBe('parada');
+  });
+
+  it('corre quando vai depressa e volta a caminhar quando desacelera', () => {
+    const passo = new PassoDaPessoa();
+    andar(passo, 20, 2.7);
+    expect(passo.situacao).toBe('correndo');
+    andar(passo, 20, 1.2);
+    expect(passo.situacao).toBe('andando');
   });
 
   it('fica parada quando a parede impede de andar', () => {

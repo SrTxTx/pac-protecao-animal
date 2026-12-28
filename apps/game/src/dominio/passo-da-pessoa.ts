@@ -1,20 +1,24 @@
 export const PASSOS_DO_CICLO = 10;
-export const PIXELS_DO_CICLO = 52;
+export const PIXELS_DO_CICLO = { andando: 32, correndo: 55 } as const;
 
-export type SituacaoDoPasso = 'parada' | 'meioPasso' | 'andando';
+export type SituacaoDoPasso = 'parada' | 'meioPasso' | 'andando' | 'correndo';
 
 const TRANSICAO_MS = 90;
 const TOLERANCIA_MS = 70;
 const MOVIMENTO_MINIMO = 0.02;
+const VELOCIDADE = { paraCorrer: 125, paraAndar: 105, resposta: 60 };
 
 export class PassoDaPessoa {
-  private percurso = 0;
+  private ciclos = 0;
   private embalo = 0;
   private semAndar = Infinity;
+  private velocidade = 0;
+  private correndo = false;
 
   get situacao(): SituacaoDoPasso {
     if (this.embalo === 0) return 'parada';
-    return this.embalo < 1 ? 'meioPasso' : 'andando';
+    if (this.embalo < 1) return 'meioPasso';
+    return this.correndo ? 'correndo' : 'andando';
   }
 
   get passo(): number {
@@ -28,18 +32,23 @@ export class PassoDaPessoa {
   avancar(percorrido: number, intervalo: number): void {
     this.semAndar = percorrido > MOVIMENTO_MINIMO ? 0 : this.semAndar + intervalo;
     const andando = this.semAndar < TOLERANCIA_MS;
-    this.percurso += percorrido;
+    this.escolherMarcha(percorrido, intervalo);
+    this.ciclos += percorrido / PIXELS_DO_CICLO[this.correndo ? 'correndo' : 'andando'];
     this.embalo = Math.max(0, Math.min(1, this.embalo + (andando ? intervalo : -intervalo) / TRANSICAO_MS));
     if (this.embalo === 0) this.juntarOsPes();
   }
 
+  private escolherMarcha(percorrido: number, intervalo: number): void {
+    if (intervalo <= 0) return;
+    this.velocidade += ((percorrido * 1000) / intervalo - this.velocidade) * Math.min(1, intervalo / VELOCIDADE.resposta);
+    this.correndo = this.velocidade > (this.correndo ? VELOCIDADE.paraAndar : VELOCIDADE.paraCorrer);
+  }
+
   private get fracao(): number {
-    const ciclos = this.percurso / PIXELS_DO_CICLO;
-    return ciclos - Math.floor(ciclos);
+    return this.ciclos - Math.floor(this.ciclos);
   }
 
   private juntarOsPes(): void {
-    const meioCiclo = PIXELS_DO_CICLO / 2;
-    this.percurso = (Math.round(this.percurso / meioCiclo) % 2) * meioCiclo;
+    this.ciclos = (Math.round(this.ciclos * 2) % 2) / 2;
   }
 }

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { APARENCIAS_DAS_PESSOAS } from '../arte/pessoa-aparencia';
+import { desenharPessoaDeFrente } from '../arte/mapa/pessoa-no-mapa';
 import { alcancarCom } from '../arte/braco-que-alcanca';
 import { CorpoDaPessoaEmCena } from '../arte/corpo-da-pessoa-em-cena';
 import { criarTelaDaPessoa, criarTelaDoBraco, desenharBracoEmCena, desenharMaoQueSegura, desenharPessoaEmCena, emEscalaDeCena, emEscalaDeDesenho } from '../arte/pessoa-em-cena';
@@ -10,6 +11,7 @@ import { TelaColorida } from '../arte/tela-colorida';
 import type { Gesto } from '../conteudo/esquemas';
 import type { Ponto } from '../dominio/deslocamento';
 import { acelerarEFrear } from '../dominio/suavidade';
+import { ViradaDePerfil } from '../dominio/virada-de-perfil';
 import { PROFUNDIDADE } from './ambiente';
 import { Sombra } from './sombra';
 import { pedeMenosMovimento } from '../interface/movimento';
@@ -28,6 +30,7 @@ const DURACAO_DO_GESTO = 900;
 const COR_DA_VOZ = 0xfff3d6;
 const ONDAS_DA_VOZ: Readonly<Partial<Record<GestoEmCena, readonly number[]>>> = { falando: [5, 8], assobiando: [3, 5], gritando: [10, 18, 26] };
 const FOLGA_DOS_PES = 5;
+const GIRO = { duracao: 300, deFrente: 0.74, quadrilEmPe: 43 };
 
 export type PosturaDoCarinho = Extract<GestoEmCena, 'acariciando' | 'sentadoNosPes'>;
 const POSTURAS_DO_CARINHO: readonly GestoEmCena[] = ['acariciando', 'sentadoNosPes'];
@@ -44,6 +47,8 @@ export class PessoaAnimada {
   private readonly voz: Phaser.GameObjects.Graphics;
   private readonly semMovimento = pedeMenosMovimento();
   private readonly corpo: CorpoDaPessoaEmCena;
+  private readonly virada = new ViradaDePerfil(this.semMovimento, GIRO.duracao);
+  private paraDireita = false;
   private fase = 0;
   private xAnterior: number;
   private ultimoQuadro: number;
@@ -93,6 +98,8 @@ export class PessoaAnimada {
     this.esquecerAvanco();
     this.imagem.setX(x);
     this.xAnterior = x;
+    this.paraDireita = false;
+    this.virada.desfazer();
     this.imagem.setFlipX(false);
     this.corpo.assentar(gesto);
   }
@@ -140,7 +147,7 @@ export class PessoaAnimada {
     const rampa = Math.min(0.5, ARRANQUE_MS / duracao);
     this.esquecerAvanco();
     this.assumirGesto('andando');
-    this.imagem.setFlipX(paraDireita);
+    this.paraDireita = paraDireita;
     this.cena.tweens.add({ targets: this.imagem, x: destino, duration: duracao, ease: (avanco: number) => acelerarEFrear(avanco, rampa) });
     await this.esperar(duracao + 20);
     this.assumirGesto('parado');
@@ -153,13 +160,27 @@ export class PessoaAnimada {
     const caminhando = this.andarEmJogo(intervalo);
     this.contarPassos();
     this.corpo.avancar(intervalo, { fase: this.fase, caminhando, pressa: this.ajoelhado ? PRESSA_NO_CARINHO : 1, ajustar: pose => this.estenderBraco(pose) });
-    desenharPessoaEmCena(this.tela, this.telaIluminada, this.corpo.pose, this.corpo.expressao, APARENCIAS_DAS_PESSOAS[this.quem], this.imagem.flipX);
-    this.desenharObjetoNasMaos();
+    if (this.emPe) this.virada.avancar(intervalo, this.paraDireita);
+    this.desenharCorpo();
     this.telaIluminada.desenharEm(this.textura.getContext());
     this.textura.refresh();
     this.sombra.acompanhar(this.imagem);
     this.desenharBracoNaFrente();
     this.desenharVoz(this.semMovimento ? 0 : agora);
+  }
+
+  private get emPe(): boolean {
+    return this.corpo.pose.quadril.y < GIRO.quadrilEmPe;
+  }
+
+  private desenharCorpo(): void {
+    const { largura, espelhado } = this.virada;
+    const { pose, expressao } = this.corpo;
+    const deFrente = largura < GIRO.deFrente;
+    this.imagem.setFlipX(espelhado && !deFrente).setScale(deFrente ? 1 : largura, 1);
+    if (deFrente) return desenharPessoaDeFrente(this.tela, this.telaIluminada, { fase: this.fase, amplitude: this.corpo.gesto === 'andando' ? 1 : 0, folego: 0, piscando: expressao.piscando }, APARENCIAS_DAS_PESSOAS[this.quem]);
+    desenharPessoaEmCena(this.tela, this.telaIluminada, pose, expressao, APARENCIAS_DAS_PESSOAS[this.quem], espelhado);
+    this.desenharObjetoNasMaos();
   }
 
   private desenharObjetoNasMaos(): void {
@@ -182,7 +203,7 @@ export class PessoaAnimada {
   }
 
   private contarPassos(): void {
-    const distancia = (this.xAnterior - this.imagem.x) * (this.imagem.flipX ? -1 : 1);
+    const distancia = (this.xAnterior - this.imagem.x) * (this.paraDireita ? -1 : 1);
     this.fase += (distancia / PIXELS_POR_CICLO) * Math.PI * 2;
     this.xAnterior = this.imagem.x;
   }

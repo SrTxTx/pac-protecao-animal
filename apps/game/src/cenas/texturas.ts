@@ -1,7 +1,8 @@
 import type { Textures } from 'phaser';
 import { pintarCaixaDeTransporte } from '../arte/mapa/caixa-de-transporte';
 import { pintarClarao, pintarPombos, POMBO } from '../arte/mapa/enfeites';
-import { DIRECOES, pintarQuadrosDaPessoa, QUADROS_POR_DIRECAO, TAMANHO_NO_MAPA } from '../arte/mapa/pessoa-no-mapa';
+import { COLUNAS_DA_FOLHA, localizarNaFolha } from '../arte/mapa/folha-de-quadros';
+import { DIRECOES, pintarQuadrosDaPessoa, QUADROS_POR_DIRECAO } from '../arte/mapa/pessoa-no-mapa';
 import type { Direcao } from '../arte/mapa/pessoa-no-mapa';
 import { APARENCIAS_DAS_PESSOAS } from '../arte/pessoa-aparencia';
 import type { AparenciaDaPessoa } from '../arte/pessoa-aparencia';
@@ -71,6 +72,17 @@ export function criarTextura(texturas: Textures.TextureManager, chave: string, l
   return textura;
 }
 
+export function registrarFolha(texturas: Textures.TextureManager, chave: string, tela: TelaColorida, quadros: number): void {
+  const [largura, altura] = [tela.largura / COLUNAS_DA_FOLHA, tela.altura / Math.ceil(quadros / COLUNAS_DA_FOLHA)];
+  const textura = criarTextura(texturas, chave, tela.largura, tela.altura);
+  tela.desenharEm(textura.getContext());
+  for (let quadro = 0; quadro < quadros; quadro++) {
+    const { coluna, linha } = localizarNaFolha(quadro);
+    textura.add(quadro, 0, coluna * largura, linha * altura, largura, altura);
+  }
+  textura.refresh();
+}
+
 export function registrarTela(texturas: Textures.TextureManager, chave: string, tela: TelaColorida, larguraDoQuadro?: number): void {
   const textura = criarTextura(texturas, chave, tela.largura, tela.altura);
   tela.desenharEm(textura.getContext());
@@ -84,7 +96,7 @@ function dividirEmQuadros(textura: Textures.CanvasTexture, largura: number): voi
 }
 
 function registrarPessoa(texturas: Textures.TextureManager, chave: string, aparencia: AparenciaDaPessoa): void {
-  registrarTela(texturas, chave, pintarQuadrosDaPessoa(aparencia), TAMANHO_NO_MAPA.largura);
+  registrarFolha(texturas, chave, pintarQuadrosDaPessoa(aparencia), QUADROS_POR_DIRECAO * DIRECOES.length);
 }
 
 function registrarCoracao(texturas: Textures.TextureManager): void {

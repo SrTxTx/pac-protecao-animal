@@ -70,3 +70,14 @@ describe('ViradaDePerfil', () => {
     expect(virada).toMatchObject({ espelhado: true, largura: 1 });
   });
 });
+
+it('quem vira devagar gasta o tempo pedido para passar de um lado ao outro', () => {
+  const virada = new ViradaDePerfil(false, 320);
+  passar(9, () => virada.avancar(QUADRO, true));
+  expect(virada.espelhado).toBe(false);
+  passar(3, () => virada.avancar(QUADRO, true));
+  expect(virada).toMatchObject({ espelhado: true });
+  expect(virada.largura).toBeLessThan(0.6);
+  passar(10, () => virada.avancar(QUADRO, true));
+  expect(virada.largura).toBe(1);
+});

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Ponto } from '../dominio/deslocamento';
-import { APARENCIAS_DAS_PESSOAS } from './pessoa-aparencia';
-import { criarTelaDoBraco, desenharBracoEmCena } from './pessoa-em-cena';
+import { APARENCIAS_DAS_PESSOAS, tonsDe } from './pessoa-aparencia';
+import { criarTelaDaPessoa, criarTelaDoBraco, desenharBracoEmCena, desenharPerfil, emEscalaDeCena } from './pessoa-em-cena';
 import { buscarPose, PONTA_DO_ACENO } from './pessoa-poses';
 import { TelaColorida } from './tela-colorida';
 import { TOM_VAZIO } from './tela-indexada';
@@ -40,5 +40,14 @@ describe('mão que acena', () => {
 describe('mão no pelo', () => {
   it.each([4, 1, BORDA_ESQUERDA_DA_PESSOA, -3])('não corta os dedos com a mão em x=%s', x => {
     expect(temTintaNaBorda(desenharCarinhoEm({ x, y: 40 }))).toBe(false);
+  });
+
+  it.each([[true, false], [false, true]])('com o braço na frente = %s, o corpo pinta a própria mão = %s', (bracoNaFrente, pintaMao) => {
+    const tela = criarTelaDaPessoa();
+    const pose = { ...buscarPose('acariciando', 0, 0), cotovelo: { x: 14, y: 30 }, mao: { x: 5, y: 34 } };
+    desenharPerfil(tela, pose, { piscando: false, bocaAberta: false, sorrindo: true }, APARENCIAS_DAS_PESSOAS.voluntario, bracoNaFrente);
+    const { x, y } = emEscalaDeCena(pose.mao);
+    const pele: readonly number[] = Object.values(tonsDe('pele'));
+    expect(pele.includes(tela.lerTom(Math.round(x), Math.round(y)))).toBe(pintaMao);
   });
 });

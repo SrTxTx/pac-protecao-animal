@@ -179,7 +179,7 @@ export class PessoaAnimada {
     const deFrente = largura < GIRO.deFrente;
     this.imagem.setFlipX(espelhado && !deFrente).setScale(deFrente ? 1 : largura, 1);
     if (deFrente) return desenharPessoaDeFrente(this.tela, this.telaIluminada, { fase: this.fase, amplitude: this.corpo.gesto === 'andando' ? 1 : 0, folego: 0, piscando: expressao.piscando }, APARENCIAS_DAS_PESSOAS[this.quem]);
-    desenharPessoaEmCena(this.tela, this.telaIluminada, pose, expressao, APARENCIAS_DAS_PESSOAS[this.quem], espelhado);
+    desenharPessoaEmCena(this.tela, this.telaIluminada, pose, expressao, APARENCIAS_DAS_PESSOAS[this.quem], { espelhada: espelhado, bracoNaFrente: this.bracoNaFrente !== undefined && this.ajoelhado });
     this.desenharObjetoNasMaos();
   }
 

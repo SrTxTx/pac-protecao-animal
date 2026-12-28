@@ -10,6 +10,7 @@ import type { TelaColorida } from './tela-colorida';
 import { capsula, TelaIndexada } from './tela-indexada';
 import type { Capsula, TonsDaForma } from './tela-indexada';
 
+const p = (x: number, y: number): Ponto => ({ x, y });
 const ESCALA = 2.5;
 const DESENHO = { largura: 56, altura: 72 };
 export const TAMANHO_EM_CENA = { largura: DESENHO.largura * ESCALA, altura: DESENHO.altura * ESCALA };
@@ -20,10 +21,12 @@ const GIRO_COM_A_SOLA_NO_CHAO = 6;
 const DOBRA = 0.3;
 const MAO_ERGUIDA = 6.3;
 export const FOLGA_DO_BRACO = 14;
-const DEDOS_NO_PELO = [{ desvio: -1.6, alcance: 5.2 }, { desvio: -0.55, alcance: 6.2 }, { desvio: 0.55, alcance: 6 }, { desvio: 1.6, alcance: 5 }] as const;
+const DEDOS_NO_PELO = [
+  { raiz: p(1.2, 1), ponta: p(4.4, 0.5) }, { raiz: p(1.4, 0.3), ponta: p(5, -0.6) }, { raiz: p(1.3, -0.4), ponta: p(4.7, -1.7) }, { raiz: p(1, -1), ponta: p(3.8, -2.6) }
+] as const;
+const RISCO_DO_DEDO = 0.24;
 const CAIMENTO_DOS_DEDOS = { relaxado: 0.32, minimo: 0.4 };
 
-const p = (x: number, y: number): Ponto => ({ x, y });
 const somar = ({ x, y }: Ponto, dx: number, dy: number): Ponto => p(x + dx, y + dy);
 const emPenumbra = ({ sombra }: TonsDaForma): TonsDaForma => ({ sombra, base: sombra, luz: sombra });
 const sempre = (): boolean => true;
@@ -35,6 +38,11 @@ interface PernaDaPessoa {
   readonly giro: number;
 }
 
+interface JeitoDeDesenhar {
+  readonly espelhada?: boolean;
+  readonly bracoNaFrente?: boolean;
+}
+
 export const emEscalaDeDesenho = ({ x, y }: Ponto): Ponto => p(x / ESCALA, y / ESCALA);
 export const emEscalaDeCena = ({ x, y }: Ponto): Ponto => p(x * ESCALA, y * ESCALA);
 export const criarTelaDaPessoa = (): TelaIndexada => new TelaIndexada(DESENHO.largura, DESENHO.altura, ESCALA);
@@ -44,8 +52,8 @@ export function desenharBracoEmCena(tela: TelaIndexada, destino: TelaColorida, {
   tela.limpar();
   destino.limpar();
   const [ombroNaTela, cotoveloNaTela, maoNaTela] = [somar(ombro, FOLGA_DO_BRACO, 0), somar(cotovelo, FOLGA_DO_BRACO, 0), somar(mao, FOLGA_DO_BRACO, 0)];
-  pintarBraco(tela, ombroNaTela, cotoveloNaTela, maoNaTela, false);
   pintarMaoNoPelo(tela, cotoveloNaTela, maoNaTela);
+  pintarManga(tela, ombroNaTela, cotoveloNaTela, maoNaTela, tonsDe('camisa'));
   iluminar(tela, montarPaleta(aparencia), LUZ_SEM_CONTORNO, destino);
 }
 
@@ -56,14 +64,14 @@ export function desenharMaoQueSegura(tela: TelaIndexada, destino: TelaColorida, 
   iluminar(tela, montarPaleta(aparencia), LUZ_A_ESQUERDA, destino);
 }
 
-export function desenharPessoaEmCena(tela: TelaIndexada, destino: TelaColorida, pose: PoseDaPessoa, expressao: ExpressaoDaPessoa, aparencia: AparenciaDaPessoa, espelhada = false): void {
+export function desenharPessoaEmCena(tela: TelaIndexada, destino: TelaColorida, pose: PoseDaPessoa, expressao: ExpressaoDaPessoa, aparencia: AparenciaDaPessoa, { espelhada = false, bracoNaFrente = false }: JeitoDeDesenhar = {}): void {
   tela.limpar();
   destino.limpar();
-  desenharPerfil(tela, pose, expressao, aparencia);
+  desenharPerfil(tela, pose, expressao, aparencia, bracoNaFrente);
   iluminar(tela, montarPaleta(aparencia), espelhada ? LUZ_ESPELHADA : LUZ_A_ESQUERDA, destino);
 }
 
-export function desenharPerfil(tela: TelaIndexada, pose: PoseDaPessoa, expressao: ExpressaoDaPessoa, aparencia: AparenciaDaPessoa): void {
+export function desenharPerfil(tela: TelaIndexada, pose: PoseDaPessoa, expressao: ExpressaoDaPessoa, aparencia: AparenciaDaPessoa, bracoNaFrente = false): void {
   pintarBraco(tela, somar(pose.ombro, -1, 1), pose.cotoveloLonge, pose.maoLonge, true);
   pintarMochila(tela, pose);
   pintarPerna(tela, { quadril: pose.quadril, joelho: pose.joelhos[0], pe: pose.pes[0], giro: pose.girosDosPes[0] }, true);
@@ -72,7 +80,7 @@ export function desenharPerfil(tela: TelaIndexada, pose: PoseDaPessoa, expressao
   pintarPescoco(tela, cabeca, pose.ombro);
   pintarTronco(tela, pose);
   pintarCabeca(tela, cabeca, aparencia, expressao);
-  pintarBraco(tela, pose.ombro, pose.cotovelo, pose.mao, false);
+  if (!bracoNaFrente) pintarBraco(tela, pose.ombro, pose.cotovelo, pose.mao, false);
 }
 
 function pintarPerna(tela: TelaIndexada, { quadril, joelho, pe, giro }: PernaDaPessoa, longe: boolean): void {
@@ -137,9 +145,13 @@ function pintarTronco(tela: TelaIndexada, pose: PoseDaPessoa): void {
 function pintarBraco(tela: TelaIndexada, ombro: Ponto, cotovelo: Ponto, mao: Ponto, longe: boolean): void {
   const camisa = longe ? emPenumbra(tonsDe('camisa')) : tonsDe('camisa');
   const pele = longe ? emPenumbra(tonsDe('pele')) : tonsDe('pele');
-  const punho = p(cotovelo.x + (mao.x - cotovelo.x) * 0.35, cotovelo.y + (mao.y - cotovelo.y) * 0.35);
   pintarMao(tela, cotovelo, mao, pele);
   if (cotovelo.y - mao.y > MAO_ERGUIDA) pintarPalmaAberta(tela, cotovelo, mao, pele);
+  pintarManga(tela, ombro, cotovelo, mao, camisa);
+}
+
+function pintarManga(tela: TelaIndexada, ombro: Ponto, cotovelo: Ponto, mao: Ponto, camisa: TonsDaForma): void {
+  const punho = p(cotovelo.x + (mao.x - cotovelo.x) * 0.35, cotovelo.y + (mao.y - cotovelo.y) * 0.35);
   const manga = tela.pintar([capsula(somar(ombro, 0.6, 1.4), 2.9, cotovelo, 2.3), capsula(cotovelo, 2.3, punho, 2.1)], camisa, sempre);
   tela.manchar(manga, [capsula(somar(cotovelo, 2.2, -1.6), DOBRA, somar(cotovelo, -0.4, -0.6), DOBRA), capsula(somar(cotovelo, 2.2, 0.4), DOBRA, somar(cotovelo, 0, 0.8), DOBRA), capsula(somar(ombro, 2.8, 4), DOBRA, somar(ombro, 1, 4.8), DOBRA)], camisa.sombra);
 }
@@ -161,9 +173,8 @@ function pintarMaoNoPelo(tela: TelaIndexada, cotovelo: Ponto, mao: Ponto): void 
   const queda = Math.atan2(mao.y - cotovelo.y, cotovelo.x - mao.x);
   const angulo = Math.PI - Math.max(CAIMENTO_DOS_DEDOS.minimo, queda + CAIMENTO_DOS_DEDOS.relaxado);
   const naMao = (alcance: number, desvio: number): Ponto => somar(mao, Math.cos(angulo) * alcance - Math.sin(angulo) * desvio, Math.sin(angulo) * alcance + Math.cos(angulo) * desvio);
-  const pele = tonsDe('pele');
-  const dedos = DEDOS_NO_PELO.map(({ desvio, alcance }) => capsula(naMao(1, desvio), 0.8, naMao(alcance, desvio * 1.25), 0.65));
-  const palma = tela.pintar([capsula(naMao(-1.2, 0), 1.6, naMao(1, 0), 2.1), ...dedos], pele);
-  tela.manchar(palma, [-1.1, 0, 1.1].map(desvio => capsula(naMao(2.6, desvio), 0.26, naMao(5.8, desvio * 1.2), 0.26)), pele.sombra);
-  tela.pintar([capsula(naMao(-0.6, 1.4), 0.85, naMao(2, 3), 0.65)], pele, sempre);
+  const pele = semBrilho(tonsDe('pele'));
+  const dedos = DEDOS_NO_PELO.map(({ raiz, ponta }) => capsula(naMao(raiz.x, raiz.y), 0.85, naMao(ponta.x, ponta.y), 0.7));
+  const maoInteira = tela.pintar([capsula(cotovelo, 1.9, naMao(-1, 0), 1.5), capsula(naMao(-1, 0), 1.5, naMao(1, 0), 1.9), ...dedos], pele);
+  tela.manchar(maoInteira, DEDOS_NO_PELO.slice(1).map(({ raiz, ponta }) => capsula(naMao(raiz.x + 1.2, raiz.y + 0.2), RISCO_DO_DEDO, naMao(ponta.x + 0.4, ponta.y + 0.55), RISCO_DO_DEDO)), pele.sombra);
 }

@@ -7,6 +7,14 @@ const nota = (de: number, inicio: number, duracao: number, volume: number): read
   { timbre: 'sine', de: de * 2, inicio, duracao: duracao * 0.6, volume: volume * 0.3 }
 ];
 
+const INTERVALO_DO_FOLEGO = 0.34;
+
+const arfada = (vez: number): readonly Toque[] => [
+  { timbre: 'ruido', de: 1500, para: 850, inicio: vez * INTERVALO_DO_FOLEGO, duracao: 0.17, volume: 0.85, ataque: 0.03 },
+  { timbre: 'sawtooth', de: 170, para: 130, inicio: vez * INTERVALO_DO_FOLEGO, duracao: 0.14, volume: 0.17, ataque: 0.03, filtro: 700 },
+  { timbre: 'ruido', de: 2100, para: 2700, inicio: vez * INTERVALO_DO_FOLEGO + 0.18, duracao: 0.13, volume: 0.42, ataque: 0.05 }
+];
+
 const DA_INTERFACE = {
   botao: [{ timbre: 'triangle', de: 620, para: 760, duracao: 0.06, volume: 0.16 }],
   letra: [{ timbre: 'triangle', de: 430, para: 400, duracao: 0.035, volume: 0.06 }],
@@ -39,8 +47,7 @@ const DOS_DESAFIOS = {
   inspirar: [{ timbre: 'ruido', de: 500, para: 1500, duracao: 1.9, volume: 0.2, ataque: 0.9 }],
   expirar: [{ timbre: 'ruido', de: 1300, para: 380, duracao: 1.9, volume: 0.2, ataque: 0.5 }],
   gota: [{ timbre: 'sine', de: 480, para: 760, duracao: 0.09, volume: 0.16 }, { timbre: 'ruido', de: 1100, duracao: 0.14, volume: 0.09 }],
-  silaba: [{ timbre: 'sawtooth', de: 205, para: 180, duracao: 0.17, volume: 0.16, ataque: 0.03, filtro: 720 }],
-  afago: [{ timbre: 'ruido', de: 1900, para: 900, duracao: 0.4, volume: 0.11, ataque: 0.14 }]
+  silaba: [{ timbre: 'sawtooth', de: 205, para: 180, duracao: 0.17, volume: 0.16, ataque: 0.03, filtro: 720 }]
 } as const satisfies Readonly<Record<string, readonly Toque[]>>;
 
 const DO_MUNDO = {
@@ -80,6 +87,12 @@ const DOS_ANIMAIS = {
   miado: [
     { timbre: 'sawtooth', de: 520, para: 740, duracao: 0.2, volume: 0.13, ataque: 0.06, filtro: 1500 },
     { timbre: 'sawtooth', de: 740, para: 440, inicio: 0.16, duracao: 0.4, volume: 0.13, ataque: 0.04, filtro: 1200 }
+  ],
+  arfar: [0, 1, 2].flatMap(arfada),
+  suspiroFeliz: [
+    { timbre: 'sawtooth', de: 210, para: 290, duracao: 0.3, volume: 0.24, ataque: 0.1, filtro: 900 },
+    { timbre: 'sawtooth', de: 290, para: 150, inicio: 0.22, duracao: 0.62, volume: 0.26, ataque: 0.08, filtro: 800 },
+    { timbre: 'ruido', de: 1000, para: 480, inicio: 0.4, duracao: 0.6, volume: 0.3, ataque: 0.16 }
   ],
   bufo: [{ timbre: 'ruido', de: 4600, para: 3200, duracao: 0.6, volume: 0.24, ataque: 0.06 }],
   ronronar: [

@@ -7,7 +7,8 @@ export interface PedidoDeSom {
   readonly afinacao?: number;
 }
 
-const INTERVALOS = { gota: 130, silaba: 210, afago: 520, ronronar: 1050 };
+const INTERVALOS = { gota: 130, silaba: 210, ronronar: 1050, arfar: 1120, suspiroFeliz: 1250 };
+const SONS_DE_PRAZER = { Gato: ['ronronar'], Cão: ['arfar', 'arfar', 'suspiroFeliz'] } as const;
 const NOTA_DE_CADA_SENTIDO: Readonly<Record<Sentido, number>> = { esquerda: 1, baixo: 1.125, direita: 1.5, cima: 2 };
 const EFEITO_DO_ERRO: Readonly<Partial<Record<Desafio['tipo'], NomeDoEfeito>>> = { folhas: 'folha' };
 const EFEITO_DO_ACERTO: Readonly<Partial<Record<Desafio['tipo'], NomeDoEfeito>>> = { escudo: 'escudo' };
@@ -21,6 +22,7 @@ export class SonsDoDesafio {
   private erros = 0;
   private momento: string | undefined;
   private descanso = 0;
+  private repeticoes = 0;
 
   ouvir(desafio: Desafio, segurando: boolean, intervalo: number): readonly PedidoDeSom[] {
     this.descanso -= intervalo;
@@ -45,9 +47,10 @@ export class SonsDoDesafio {
   }
 
   private ouvirRepeticao(desafio: Desafio, segurando: boolean): readonly PedidoDeSom[] {
-    const pedido = descreverRepeticao(desafio, segurando);
+    const pedido = descreverRepeticao(desafio, segurando, this.repeticoes);
     if (!pedido || this.descanso > 0) return [];
     this.descanso = INTERVALOS[pedido.efeito];
+    this.repeticoes++;
     return [pedido];
   }
 }
@@ -71,10 +74,15 @@ function descreverMomento(desafio: Desafio): (PedidoDeSom & { readonly momento: 
   return undefined;
 }
 
-function descreverRepeticao(desafio: Desafio, segurando: boolean): (PedidoDeSom & { readonly efeito: keyof typeof INTERVALOS }) | undefined {
+function descreverRepeticao(desafio: Desafio, segurando: boolean, repeticoes: number): (PedidoDeSom & { readonly efeito: keyof typeof INTERVALOS }) | undefined {
   if (desafio.concluido) return undefined;
   if (desafio.tipo === 'agua' && desafio.despejando) return { efeito: 'gota', afinacao: 1 + desafio.nivel * 0.8 };
   if (desafio.tipo === 'voz' && segurando) return { efeito: 'silaba', afinacao: 0.85 + desafio.volume * 0.35 };
-  if (desafio.tipo === 'carinho' && desafio.fazendoCarinho) return { efeito: desafio.especie === 'Gato' ? 'ronronar' : 'afago' };
+  if (desafio.tipo === 'carinho' && desafio.fazendoCarinho) return { efeito: escolherSomDePrazer(desafio.especie, repeticoes) };
   return undefined;
+}
+
+function escolherSomDePrazer(especie: keyof typeof SONS_DE_PRAZER, repeticoes: number): keyof typeof INTERVALOS {
+  const sons = SONS_DE_PRAZER[especie];
+  return sons[repeticoes % sons.length] ?? sons[0];
 }

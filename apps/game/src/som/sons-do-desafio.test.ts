@@ -52,9 +52,14 @@ describe('SonsDoDesafio', () => {
     expect(contar(escutar(criarDesafio('agua', 0), 1000, () => SEGURANDO), 'gota')).toBeGreaterThan(5);
   });
 
-  it.each([['Gato', 'ronronar'], ['Cão', 'afago']] as const)('no carinho, %s faz "%s"', (especie, efeito) => {
-    const ouvidos = escutar(criarDesafio('carinho', 0, especie), 3500, tempo => ({ segurando: false, direcao: tempo < 1300 ? VETORES.direita : VETORES.esquerda }));
-    expect(ouvidos).toContain(efeito);
+  it.each([['Gato', ['ronronar']], ['Cão', ['arfar', 'suspiroFeliz']]] as const)('no carinho, %s mostra que gosta com %s', (especie, efeitos) => {
+    const ouvidos = escutar(criarDesafio('carinho', 0, especie), 6500, tempo => ({ segurando: false, direcao: tempo < 1300 ? VETORES.direita : VETORES.esquerda }));
+    efeitos.forEach(efeito => expect(ouvidos).toContain(efeito));
+  });
+
+  it('no carinho, o animal só faz som de prazer enquanto a mão está nele', () => {
+    const ouvidos = escutar(criarDesafio('carinho', 0, 'Cão'), 3500, () => PARADO);
+    expect(ouvidos).not.toContain('arfar');
   });
 
   it('cala a música quando o som do jogador é a música', () => {

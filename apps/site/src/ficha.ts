@@ -1,0 +1,77 @@
+import { criarBotao, criarElemento, obterElemento } from '../../game/src/interface/elementos';
+import { criarRetratoVivo } from '../../game/src/interface/retrato';
+import { buscarAnimal, conferidoEm } from './acervo';
+import type { AnimalParaAdocao } from './acervo';
+import { criarFoto } from './fotos';
+
+const ROTA_DO_ANIMAL = /^#animal\/([a-z0-9-]+)$/;
+const WHATSAPP_DA_FUJAMA = '5547992582618';
+const SEM_ANIMAL = '#animais';
+
+export const lerRota = (rota: string): AnimalParaAdocao | undefined => buscarAnimal(ROTA_DO_ANIMAL.exec(rota)?.[1] ?? '');
+
+export function criarEnderecoDoWhatsApp({ nome, especie }: Pick<AnimalParaAdocao, 'nome' | 'especie'>): string {
+  const mensagem = `Olá! Vi ${nome} (${especie.toLowerCase()}) para adoção e quero saber mais.`;
+  return `https://wa.me/${WHATSAPP_DA_FUJAMA}?text=${encodeURIComponent(mensagem)}`;
+}
+
+export function abrirFichasPeloEndereco(): void {
+  const janela = obterElemento('ficha');
+  if (!(janela instanceof HTMLDialogElement)) throw new Error('#ficha precisa ser um dialog');
+  const acompanharRota = (): void => {
+    const animal = lerRota(window.location.hash);
+    if (!animal) return janela.close();
+    janela.replaceChildren(...criarFicha(animal, () => janela.close()));
+    janela.setAttribute('aria-label', `Ficha de ${animal.nome}`);
+    if (!janela.open) janela.showModal();
+    janela.scrollTop = 0;
+  };
+  janela.addEventListener('close', () => { if (lerRota(window.location.hash)) window.history.replaceState(null, '', SEM_ANIMAL); });
+  janela.addEventListener('click', ({ target }) => { if (target === janela) janela.close(); });
+  window.addEventListener('hashchange', acompanharRota);
+  window.addEventListener('popstate', acompanharRota);
+  acompanharRota();
+}
+
+function criarFicha(animal: AnimalParaAdocao, fechar: () => void): readonly HTMLElement[] {
+  const { nome, temperamento, cuidados } = animal;
+  const desenho = criarElemento('figure', { classe: 'desenho' }, [criarRetratoVivo(animal), criarElemento('figcaption', { texto: `${nome} no jogo` })]);
+  const botaoDeFechar = Object.assign(criarBotao('Fechar', fechar), { className: 'fechar' });
+  return [
+    criarElemento('div', { classe: 'imagens' }, [criarFoto(animal, 'eager'), desenho]),
+    criarElemento('div', { classe: 'dados' }, [
+      criarElemento('h2', { texto: nome }),
+      criarElemento('p', { classe: 'jeito', texto: `${temperamento}.` }),
+      criarMedidas(animal),
+      ...cuidados.map(({ rotulo, texto }) => criarElemento('div', { classe: 'cuidado' }, [criarElemento('h3', { texto: rotulo }), criarElemento('p', { texto })])),
+      criarAcoes(animal),
+      criarElemento('p', { classe: 'nota', texto: `Disponível na página da FUJAMA em ${conferidoEm}. Confirme com a equipe, porque a situação pode mudar.` })
+    ]),
+    botaoDeFechar
+  ];
+}
+
+function criarMedidas({ especie, sexo, idade, peso, porte }: AnimalParaAdocao): HTMLElement {
+  const medidas = [['Espécie', especie], ['Sexo', sexo], ['Idade', idade], ['Peso', `${peso.toLocaleString('pt-BR')} kg`], ['Porte', porte]] as const;
+  return criarElemento('dl', {}, medidas.map(([termo, valor]) => criarElemento('div', {}, [criarElemento('dt', { texto: termo }), criarElemento('dd', { texto: valor })])));
+}
+
+function criarAcoes(animal: AnimalParaAdocao): HTMLElement {
+  const conversa = Object.assign(criarElemento('a', { classe: 'botao', texto: 'Perguntar no WhatsApp' }), { href: criarEnderecoDoWhatsApp(animal), target: '_blank', rel: 'noopener' });
+  const divulgar = criarBotao('Divulgar', () => void divulgarAnimal(animal, divulgar));
+  divulgar.className = 'botao claro';
+  return criarElemento('div', { classe: 'acoes' }, [conversa, divulgar]);
+}
+
+async function divulgarAnimal({ nome }: AnimalParaAdocao, botao: HTMLButtonElement): Promise<void> {
+  const endereco = window.location.href;
+  const convite = { title: nome, text: `${nome} espera uma família na FUJAMA, em Jaraguá do Sul.`, url: endereco };
+  try {
+    if (navigator.share) return await navigator.share(convite);
+    await navigator.clipboard.writeText(`${convite.text} ${endereco}`);
+    botao.textContent = 'Texto copiado';
+  } catch (erro) {
+    if (erro instanceof DOMException && erro.name === 'AbortError') return;
+    botao.textContent = 'Copie o endereço da página';
+  }
+}

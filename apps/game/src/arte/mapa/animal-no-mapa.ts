@@ -7,7 +7,7 @@ import { medirEscala } from '../animal-fisico';
 import type { AnimalVisivel } from '../animal-fisico';
 import type { Pose } from '../animal-poses';
 import { iluminar } from '../iluminacao';
-import { montarPelagem, PELO, TOM } from '../pelagens';
+import { montarPelagem, TOM } from '../pelagens';
 import { TelaColorida } from '../tela-colorida';
 import { capsula, TelaIndexada } from '../tela-indexada';
 import type { TonsDaForma } from '../tela-indexada';
@@ -21,6 +21,7 @@ const ESCALA = 0.42;
 const SUAVIDADE_DO_PORTE = 0.75;
 const LARGURAS_DA_VIRADA = [0.74, 0.46] as const;
 const RECORTE: TonsDaForma = { sombra: TOM.TRACO, base: TOM.TRACO, luz: TOM.TRACO };
+const PELO_CLARO_DA_PATA: TonsDaForma = { sombra: TOM.BASE, base: TOM.CLARO, luz: TOM.CLARO };
 const LIMITE_DO_OLHO_ASSUSTADO = 0.5;
 const LUZ_DO_MAPA = { x: -0.86, y: -0.5, contorno: 1 };
 
@@ -83,10 +84,10 @@ class PintorDeQuadros {
 
   private erguerPataAteAOrelha({ quadril, cabeca }: Pose, sacudida: number): void {
     const coxa = { x: quadril.x + 5, y: quadril.y - 1 };
-    const joelho = { x: quadril.x + 26, y: quadril.y - 6 };
-    const pata = { x: cabeca.x - 5, y: cabeca.y + 6 + sacudida * 2.6 };
+    const joelho = { x: quadril.x + 25 + sacudida, y: quadril.y - 9 - sacudida * 1.6 };
+    const pata = { x: cabeca.x - 8 - sacudida * 1.4, y: cabeca.y + 4 + sacudida * 3.4 };
     const { desenho } = this;
-    desenho.pintar([capsula(coxa, 6, joelho, 6.6), capsula(joelho, 6.6, pata, 5.6)], RECORTE);
-    desenho.pintar([capsula(coxa, 7.4, joelho, 4), capsula(joelho, 4, pata, 3)], PELO, () => true);
+    desenho.pintar([capsula(coxa, 6, joelho, 6.8), capsula(joelho, 6.8, pata, 6)], RECORTE);
+    desenho.pintar([capsula(coxa, 7.4, joelho, 4), capsula(joelho, 4, pata, 3.4)], PELO_CLARO_DA_PATA, () => true);
   }
 }

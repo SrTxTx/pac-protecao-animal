@@ -1,7 +1,7 @@
 import { Animo } from '../dominio/animo';
 import type { Patinhas } from '../dominio/desafios';
 import type { Ponto } from '../dominio/deslocamento';
-import { FeixeDeMolas } from '../dominio/mola';
+import { FeixeDeMolas, Mola } from '../dominio/mola';
 import type { RitmoDaMola } from '../dominio/mola';
 import { PeNoChao, revezarPisadas } from '../dominio/pe-no-chao';
 import { suavizarTrecho } from '../dominio/suavidade';
@@ -32,7 +32,7 @@ const RITMOS = {
   jarra: { rapidez: 13, amortecimento: 0.9 }
 } as const satisfies Record<string, RitmoDaMola>;
 const FOLGA_DOS_PES = 2.4;
-const RESPOSTA_DO_ANDAR = 90;
+const EMBALO_DO_ANDAR: RitmoDaMola = { rapidez: 15, amortecimento: 1 };
 const ANDANDO_DE_FATO = 0.02;
 const SUSTO_QUE_TIRA_O_SORRISO = 0.3;
 const TEMPO_ATE_SE_LEVANTAR = 750;
@@ -54,7 +54,7 @@ export class CorpoDaPessoaEmCena {
   private pes: readonly [PeNoChao, PeNoChao];
   private corpo: CorpoEmCena = {};
   private comemoracao: { readonly patinhas: Patinhas; tempo: number } | undefined;
-  private pesoDoAndar = 0;
+  private embalo = new Mola(0);
   private andandoSoComAsPernas = false;
   private tempo = 0;
   private inclinacaoDaJarra = INCLINACAO_DA_JARRA.guardada;
@@ -69,7 +69,7 @@ export class CorpoDaPessoaEmCena {
     this.gesto = gesto;
     this.soltarObjeto();
     this.molas.soltar();
-    this.pesoDoAndar = 0;
+    this.embalo = new Mola(0);
     this.pose = buscarPose(gesto, 0, 0);
     this.pes = plantarPes(this.pose);
   }
@@ -117,10 +117,10 @@ export class CorpoDaPessoaEmCena {
     const deCorpoInteiro = this.gesto === 'andando';
     const andando = deCorpoInteiro || caminhando;
     if (andando) this.andandoSoComAsPernas = !deCorpoInteiro;
-    this.pesoDoAndar += (Number(andando) - this.pesoDoAndar) * (1 - Math.exp(-intervalo / RESPOSTA_DO_ANDAR));
+    this.embalo.puxar(Number(andando), intervalo, EMBALO_DO_ANDAR);
     const parada = this.conduzir(ajustar(this.posarParada(deCorpoInteiro)), intervalo, pressa);
     const passo = this.andandoSoComAsPernas ? emprestarPernas(parada, buscarPose('andando', 0, fase)) : buscarPose('andando', 0, fase);
-    const misturada = this.pesoDoAndar > ANDANDO_DE_FATO ? interpolarPoseDaPessoa(parada, passo, this.pesoDoAndar) : parada;
+    const misturada = this.embalo.valor > ANDANDO_DE_FATO ? interpolarPoseDaPessoa(parada, passo, this.embalo.valor) : parada;
     this.pose = this.pousarPes(misturada, passo, intervalo, andando);
   }
 
@@ -196,7 +196,7 @@ export class CorpoDaPessoaEmCena {
 
   private pousarPes(pose: PoseDaPessoa, passo: PoseDaPessoa, intervalo: number, andando: boolean): PoseDaPessoa {
     if (andando) {
-      this.pes.forEach((pe, indice) => pe.levarAte(pe.x + ((passo.pes[indice]?.x ?? pe.x) - pe.x) * suavizarTrecho(this.pesoDoAndar * 1.1)));
+      this.pes.forEach((pe, indice) => pe.levarAte(pe.x + ((passo.pes[indice]?.x ?? pe.x) - pe.x) * suavizarTrecho(this.embalo.valor * 1.1)));
       return { ...pose, pes: [{ x: this.pes[0].x, y: pose.pes[0].y }, { x: this.pes[1].x, y: pose.pes[1].y }] };
     }
     revezarPisadas(this.pes, pose.pes.map(({ x }) => x), intervalo, 1);

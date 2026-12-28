@@ -7,18 +7,18 @@ import { desenharPerfil } from '../pessoa-em-cena';
 import { TelaColorida } from '../tela-colorida';
 import { capsula, circulo, TelaIndexada } from '../tela-indexada';
 import type { TonsDaForma } from '../tela-indexada';
-import { desviarOlhar, lerInstante, moverBracoDeFrente, posarDePerfil, QUADROS_POR_DIRECAO } from './gestos-da-pessoa-no-mapa';
-import type { BracoDeFrente, InstanteDaPessoa } from './gestos-da-pessoa-no-mapa';
+import { desviarOlhar, lerInstante, MEIO_DE_FRENTE as MEIO, moverBracoDeFrente, moverPernaDeFrente, posarDePerfil, QUADROS_POR_DIRECAO } from './gestos-da-pessoa-no-mapa';
+import type { BracoDeFrente, InstanteDaPessoa, PernaDeFrente } from './gestos-da-pessoa-no-mapa';
 
 export { QUADROS_POR_DIRECAO };
 export type Direcao = 'baixo' | 'cima' | 'esquerda' | 'direita';
 
 const DESENHO = { largura: 56, altura: 72 };
 const ESCALA = 0.8;
-const MEIO = 28;
 const LUZ: DirecaoDaLuz = { x: -0.86, y: -0.5, contorno: 1 };
 const LUZ_ESPELHADA: DirecaoDaLuz = { ...LUZ, x: 0.86 };
 const LADOS = [-1, 1] as const;
+const BRACO_NA_FRENTE = 0.3;
 
 export const DIRECOES: readonly Direcao[] = ['baixo', 'cima', 'esquerda', 'direita'];
 export const TAMANHO_NO_MAPA = { largura: Math.ceil(DESENHO.largura * ESCALA), altura: Math.ceil(DESENHO.altura * ESCALA) };
@@ -52,23 +52,26 @@ function desenharDirecao(tela: TelaIndexada, direcao: Direcao, instante: Instant
   desenharPerfil(tela, posarDePerfil(instante), { piscando: instante.piscando, bocaAberta: false, sorrindo: true }, aparencia);
 }
 
-function desenharDeFrente(tela: TelaIndexada, deCostas: boolean, { fase, amplitude, folego, piscando, gesto }: InstanteDaPessoa, aparencia: AparenciaDaPessoa): void {
+function desenharDeFrente(tela: TelaIndexada, deCostas: boolean, instante: InstanteDaPessoa, aparencia: AparenciaDaPessoa): void {
+  const { fase, amplitude, folego, piscando, gesto } = instante;
   const passo = Math.sin(fase) * amplitude;
-  const altura = Math.abs(Math.cos(fase)) * amplitude * 1.4 + folego * 0.7;
+  const embaloDosBracos = Math.cos(fase) * amplitude;
+  const altura = Math.abs(passo) * 1.4 + folego * 0.7;
   const meio = MEIO - passo * 0.9;
-  LADOS.forEach(lado => pintarPerna(tela, lado, Math.max(0, passo * lado)));
-  LADOS.forEach(lado => pintarBraco(tela, p(meio + lado * 7.4, 25 - altura), moverBracoDeFrente(meio, lado, altura, -passo * lado, gesto)));
+  const pintarBracoDo = (lado: number): void => pintarBraco(tela, p(meio + lado * 7.4, 25 - altura), moverBracoDeFrente(meio, lado, altura, embaloDosBracos * lado * (deCostas ? -1 : 1), gesto));
+  const passaNaFrente = (lado: number): boolean => !deCostas && embaloDosBracos * lado > BRACO_NA_FRENTE;
+  LADOS.forEach(lado => pintarPerna(tela, lado, moverPernaDeFrente(lado, instante, deCostas)));
+  LADOS.filter(lado => !passaNaFrente(lado)).forEach(pintarBracoDo);
   pintarTronco(tela, meio, altura);
+  LADOS.filter(passaNaFrente).forEach(pintarBracoDo);
   if (deCostas) pintarMochila(tela, meio, altura);
   const olhar = desviarOlhar(gesto) * (deCostas ? -1 : 1);
   pintarCabeca(tela, p(MEIO + passo * 0.4 + olhar * 0.7, 11.6 - altura), { deCostas, piscando, olhar }, aparencia);
 }
 
-function pintarPerna(tela: TelaIndexada, lado: number, elevacao: number): void {
-  const x = MEIO + lado * 3.9;
-  const pe = 66.5 - elevacao * 6.6;
-  tela.pintar([capsula(p(MEIO + lado * 3.4, 41), 3.7, p(x, 53 - elevacao * 2), 3.1), capsula(p(x, 53 - elevacao * 2), 3.1, p(x, pe - 4), 2.6)], tonsDe('calca'), sempre);
-  tela.pintar([capsula(p(x, pe - 3), 2.7, p(x + lado * 0.5, pe), 3)], tonsDe('bota'), sempre);
+function pintarPerna(tela: TelaIndexada, lado: number, { joelho, pe }: PernaDeFrente): void {
+  tela.pintar([capsula(p(MEIO + lado * 3.4, 41), 3.7, joelho, 3.1), capsula(joelho, 3.1, p(pe.x, pe.y - 4), 2.6)], tonsDe('calca'), sempre);
+  tela.pintar([capsula(p(pe.x, pe.y - 3), 2.7, p(pe.x + lado * 0.5, pe.y), 3)], tonsDe('bota'), sempre);
 }
 
 function pintarBraco(tela: TelaIndexada, ombro: Ponto, { cotovelo, mao }: BracoDeFrente): void {

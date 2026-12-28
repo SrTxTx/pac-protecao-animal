@@ -73,7 +73,7 @@ export class AnimacaoDoAnimal {
     const { corpo, cabeca, orelhas, rabo } = RITMOS;
     const numero = (valor: number, ritmo: RitmoDaMola): number => this.molas.puxar(valor, intervalo, ritmo);
     const ponto = ({ x, y }: Ponto, ritmo: RitmoDaMola): Ponto => ({ x: numero(x, ritmo), y: numero(y, ritmo) });
-    const perna = ([raiz, joelho, pata]: Trio): Trio => [ponto(raiz, corpo), ponto(joelho, corpo), pata];
+    const perna = ([raiz, joelho, pata]: Trio): Trio => [ponto(raiz, corpo), ponto(joelho, corpo), ponto(pata, corpo)];
     this.molas.recomecarContagem();
     return {
       quadril: ponto(alvo.quadril, corpo), dorso: ponto(alvo.dorso, corpo), peito: ponto(alvo.peito, corpo),

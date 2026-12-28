@@ -1,4 +1,3 @@
-import { percorrerCiclo } from '../dominio/ciclo-do-passo';
 import type { Ponto } from '../dominio/deslocamento';
 import { montarFisico } from './animal-fisico';
 import type { CorpoDoAnimal, Fisico, Raios } from './animal-fisico';
@@ -6,6 +5,7 @@ import { enfaixarPata, marcarPernas, marcarRabo, marcarTronco, vestir } from './
 import { girar, somar } from './animal-poses';
 import type { Expressao, Pose, Trio } from './animal-poses';
 import { desenharRosto } from './animal-rosto';
+import { medirSubidaDoCorpo, moverPerna } from './passo-do-animal';
 import { PELO, PELO_ESCURO, PELO_LISO, PELO_LONGE, PELO_MANCHADO } from './pelagens';
 import { capsula } from './tela-indexada';
 import type { Capsula, Mascara, TelaIndexada, TonsDaForma } from './tela-indexada';
@@ -36,23 +36,11 @@ export interface Movimento {
 
 type Animado = CorpoDoAnimal & { readonly fisico: Fisico };
 
-interface Passo {
-  readonly pata: NomeDaPata;
-  readonly fase: number;
-}
-
 const RECUO_LONGE = { traseira: 8, dianteira: 7 };
-const APOIO_NO_TROTE = 0.5;
-const ELEVACAO_DO_PASSO = 0.56;
-const ELEVACAO_NO_GALOPE = 0.64;
-const MEIA_VOLTA_ATE_O_APOIO = Math.PI / 2;
 const ALTURA_DO_PEITO_AO_RESPIRAR = 0.55;
 const RAIO_DA_CURVA = 7;
 const SOLA = 91;
 const GIRO_DA_ORELHA_CAIDA = 0.2;
-const TROTE = { traseiraPerto: 0, dianteiraPerto: 2.8, traseiraLonge: Math.PI, dianteiraLonge: Math.PI + 2.8 };
-const GALOPE = { traseiraPerto: 0, dianteiraPerto: 2.6, traseiraLonge: 0.7, dianteiraLonge: 3.3 };
-const BALANCO_DO_PASSO = 0.12;
 const PARADA: Ponto = { x: 0, y: 0 };
 const PATA_ERGUIDA = { joelho: { x: 13, y: 5 }, pata: { x: 18, y: 14 }, alturaMinima: 18 };
 const LIMIAR_RABO_ENCOLHIDO = 0.6;
@@ -85,8 +73,9 @@ function encurtarPescoco(pose: Pose, { pescocoCurto }: Fisico): Pose {
   return { ...pose, cabeca: somar(cabeca, (peito.x - cabeca.x) * pescocoCurto, (peito.y - cabeca.y) * pescocoCurto) };
 }
 
-function posicionarCorpo(pose: Pose, { tremor = 0, respiro = 0, cabeca = PARADA, inclinacao = 0, orelha = 0, corrida = 0, passada = 0 }: Movimento): Pose {
-  const balanco = Math.abs(Math.sin(corrida)) * passada * BALANCO_DO_PASSO;
+function posicionarCorpo(pose: Pose, movimento: Movimento): Pose {
+  const { tremor = 0, respiro = 0, cabeca = PARADA, inclinacao = 0, orelha = 0 } = movimento;
+  const balanco = medirSubidaDoCorpo(movimento);
   const mover = (ponto: Ponto): Ponto => somar(ponto, tremor, -respiro - balanco);
   return {
     ...pose,
@@ -96,18 +85,16 @@ function posicionarCorpo(pose: Pose, { tremor = 0, respiro = 0, cabeca = PARADA,
 }
 
 function pintarPernasDeLonge(tela: TelaIndexada, { traseira, dianteira }: Pose, movimento: Movimento, { fisico, visual }: Animado): void {
-  const fases = movimento.galope ? GALOPE : TROTE;
-  tela.pintar(criarPerna(correr(traseira, { pata: 'traseiraLonge', fase: fases.traseiraLonge }, movimento), fisico.traseira, RECUO_LONGE.traseira), PELO_LONGE);
+  tela.pintar(criarPerna(moverPerna(traseira, 'traseiraLonge', movimento), fisico.traseira, RECUO_LONGE.traseira), PELO_LONGE);
   const apoio = visual.pataErguida ? firmarPata(dianteira) : dianteira;
-  tela.pintar(criarPerna(correr(apoio, { pata: 'dianteiraLonge', fase: fases.dianteiraLonge }, movimento), fisico.dianteira, RECUO_LONGE.dianteira), PELO_LONGE);
+  tela.pintar(criarPerna(moverPerna(apoio, 'dianteiraLonge', movimento), fisico.dianteira, RECUO_LONGE.dianteira), PELO_LONGE);
 }
 
 function pintarPernasDePerto(tela: TelaIndexada, corpo: Pose, movimento: Movimento, { fisico, visual }: Animado): void {
-  const fases = movimento.galope ? GALOPE : TROTE;
-  const traseira = tela.pintar(criarPerna(correr(corpo.traseira, { pata: 'traseiraPerto', fase: fases.traseiraPerto }, movimento), fisico.traseira), PELO_LISO, (_, y) => y > corpo.quadril.y + 3);
+  const traseira = tela.pintar(criarPerna(moverPerna(corpo.traseira, 'traseiraPerto', movimento), fisico.traseira), PELO_LISO, (_, y) => y > corpo.quadril.y + 3);
   marcarPernas(tela, traseira, visual);
   if (visual.tresPatas) return;
-  const passo = visual.pataErguida ? erguerPata(corpo.dianteira) : correr(corpo.dianteira, { pata: 'dianteiraPerto', fase: fases.dianteiraPerto }, movimento);
+  const passo = visual.pataErguida ? erguerPata(corpo.dianteira) : moverPerna(corpo.dianteira, 'dianteiraPerto', movimento);
   const dianteira = tela.pintar(criarPerna(passo, fisico.dianteira), PELO_LISO, (_, y) => y > corpo.peito.y + 6);
   marcarPernas(tela, dianteira, visual);
   if (visual.curativo) enfaixarPata(tela, dianteira);
@@ -121,20 +108,6 @@ function erguerPata(perna: Trio): Trio {
   const [ombro, , pata] = perna;
   if (pata.y - ombro.y < PATA_ERGUIDA.alturaMinima) return perna;
   return [ombro, somar(ombro, PATA_ERGUIDA.joelho.x, PATA_ERGUIDA.joelho.y), somar(ombro, PATA_ERGUIDA.pata.x, PATA_ERGUIDA.pata.y)];
-}
-
-function correr([ombro, joelho, pata]: Trio, { pata: nome, fase }: Passo, movimento: Movimento): Trio {
-  const { x: parado, y: erguido } = movimento.pisadas?.[nome] ?? PARADA;
-  const { x: passo, y: elevacao } = balancarPata(fase, movimento);
-  const desvio = { x: parado + passo, y: erguido - elevacao };
-  return [ombro, somar(joelho, desvio.x / 2, desvio.y * 0.45), somar(pata, desvio.x, desvio.y)];
-}
-
-function balancarPata(fase: number, { corrida, passada = 0, galope }: Movimento): Ponto {
-  if (corrida === undefined) return PARADA;
-  if (galope) return { x: Math.sin(corrida + fase) * passada, y: Math.max(0, Math.cos(corrida + fase)) * passada * ELEVACAO_NO_GALOPE };
-  const { avanco, elevacao } = percorrerCiclo(corrida + fase - MEIA_VOLTA_ATE_O_APOIO, APOIO_NO_TROTE);
-  return { x: avanco * passada, y: elevacao * passada * ELEVACAO_DO_PASSO };
 }
 
 function criarPerna([ombro, joelho, pata]: Trio, [raioOmbro, raioJoelho, raioPata]: Raios, recuo = 0): Capsula[] {

@@ -1,3 +1,4 @@
+import { percorrerCiclo } from '../../dominio/ciclo-do-passo';
 import type { Ponto } from '../../dominio/deslocamento';
 import type { GestoNoMapa } from '../../dominio/gestos-da-pessoa';
 import { PASSOS_DO_CICLO } from '../../dominio/passo-da-pessoa';
@@ -17,6 +18,12 @@ export interface BracoDeFrente {
   readonly mao: Ponto;
 }
 
+export interface PernaDeFrente {
+  readonly joelho: Ponto;
+  readonly pe: Ponto;
+}
+
+export const MEIO_DE_FRENTE = 28;
 export const RESPIROS = 4;
 const MEIOS_PASSOS = 2;
 const GESTOS: readonly GestoNoMapa[] = ['maoErguidaDentro', 'maoErguidaFora', 'olhandoParaUmLado', 'olhandoParaOutro', 'maosNaCintura'];
@@ -25,6 +32,7 @@ const PASSADA = 9;
 const JOELHO_ERGUIDO = 5;
 const GIRO_DO_PE_NO_AR = -16;
 const BALANCO_DO_BRACO = 6.6;
+const DE_FRENTE = { apoio: 0.5, sola: 66.3, passada: 2.2, elevacao: 6.4, fechamento: 0.7 };
 
 export const QUADRO_DA_PESSOA = { passo: 0, meioPasso: PASSOS_DO_CICLO, parado: PASSOS_DO_CICLO + MEIOS_PASSOS, piscando: PASSOS_DO_CICLO + MEIOS_PASSOS + RESPIROS, gesto: PASSOS_DO_CICLO + MEIOS_PASSOS + RESPIROS + 1 } as const;
 export const QUADROS_POR_DIRECAO = QUADRO_DA_PESSOA.gesto + GESTOS.length;
@@ -74,11 +82,19 @@ function moverPerna(fase: number, amplitude: number): readonly [Ponto, Ponto] {
   return [p(32.4 - avanco * 0.5 - elevacao * 0.9, 52.8 - elevacao * 0.7), p(33.4 - avanco + elevacao * 0.5, 67.5 - elevacao)];
 }
 
+export function moverPernaDeFrente(lado: number, { fase, amplitude }: InstanteDaPessoa, deCostas: boolean): PernaDeFrente {
+  const { avanco, elevacao } = percorrerCiclo(lado > 0 ? fase + Math.PI : fase, DE_FRENTE.apoio);
+  const [passo, subida] = [avanco * amplitude * (deCostas ? -1 : 1), elevacao * amplitude];
+  const pe = p(MEIO_DE_FRENTE + lado * (3.9 - (1 - elevacao) * amplitude * DE_FRENTE.fechamento), DE_FRENTE.sola + passo * DE_FRENTE.passada - subida * DE_FRENTE.elevacao);
+  return { joelho: p(MEIO_DE_FRENTE + lado * (3.9 + subida * 0.8), 53 + passo * 0.8 - subida * 3.4), pe };
+}
+
 export function moverBracoDeFrente(meio: number, lado: number, altura: number, balanco: number, gesto: GestoNoMapa | undefined): BracoDeFrente {
   if (gesto === 'maosNaCintura') return { cotovelo: p(meio + lado * 13, 32 - altura), mao: p(meio + lado * 8, 38.5 - altura) };
   if (lado > 0 && gesto === 'maoErguidaDentro') return { cotovelo: p(meio + 13, 25 - altura), mao: p(meio + 11.5, 14.5 - altura) };
   if (lado > 0 && gesto === 'maoErguidaFora') return { cotovelo: p(meio + 13.5, 25 - altura), mao: p(meio + 18, 15 - altura) };
-  return { cotovelo: p(meio + lado * 9.6, 33 - altura - balanco * 1.6), mao: p(meio + lado * (9 - Math.abs(balanco) * 2), 41 - altura - balanco * 4.4) };
+  const paraDentro = Math.max(0, balanco) * 3.4;
+  return { cotovelo: p(meio + lado * (9.8 + Math.abs(balanco) * 0.6), 33 - altura - balanco * 2), mao: p(meio + lado * (9 - paraDentro), 41 - altura - balanco * 6) };
 }
 
 export function desviarOlhar(gesto: GestoNoMapa | undefined): number {

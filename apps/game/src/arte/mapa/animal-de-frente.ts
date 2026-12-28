@@ -39,7 +39,7 @@ const GINGADO: Readonly<Record<PassoDaVista, number>> = { parado: 0, andando: 1.
 const SOLA = { perto: 88, longe: 79 };
 const ALTURAS: Readonly<Record<VistaDesenhada, { readonly cabeca: number; readonly peito: number; readonly quadril: number }>> = { frente: { cabeca: 45, peito: 63, quadril: 49 }, costas: { cabeca: 34, peito: 49, quadril: 63 } };
 const RABO = { centro: 13, ponta: 12, espiandoDeLado: 9, contorno: 1.8 };
-const RECORTE: TonsDaForma = { sombra: TOM.ESCURO, base: TOM.ESCURO, luz: TOM.ESCURO };
+const RECORTE: TonsDaForma = { sombra: TOM.TRACO, base: TOM.TRACO, luz: TOM.TRACO };
 const PELO_CLARO: TonsDaForma = { sombra: TOM.BASE, base: TOM.CLARO, luz: TOM.CLARO };
 
 const p = (x: number, y: number): Ponto => ({ x, y });

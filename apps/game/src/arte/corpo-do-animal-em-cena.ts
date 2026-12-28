@@ -138,7 +138,7 @@ export class CorpoDoAnimalEmCena {
     const destino = pose ?? (andando ? undefined : this.comemoracao?.posar(animacao.aparencia.pose)) ?? posarComAnimo(animacao.aparencia.pose, animo, this.animal.especie, this.escolherOlhar(curiosidade));
     animacao.avancar(intervalo, destino, 1 - animo.soltura * ANDAMENTO.descansoNaSoltura + animo.susto * ANDAMENTO.pressaNoSusto);
     this.trocarPeso(andando);
-    this.patas.avancar(intervalo, animacao.pose, andando);
+    this.patas.avancar(intervalo, destino, andando);
     this.movimentoAtual = this.mover(intervalo, andando);
   }
 

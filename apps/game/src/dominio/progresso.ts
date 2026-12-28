@@ -81,6 +81,10 @@ export class Progresso {
     this.fichas.set(casoId, 'completa');
   }
 
+  jaRespondeu(resposta: Resposta): boolean {
+    return this.respostas.has(identificarResposta(resposta));
+  }
+
   registrarResposta(resposta: Resposta, acertou: boolean): void {
     const chave = identificarResposta(resposta);
     if (!this.respostas.has(chave)) this.respostas.set(chave, acertou);

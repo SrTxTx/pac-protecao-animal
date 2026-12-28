@@ -24,6 +24,7 @@ const catalogoDeCasos = esquemaCasos.parse(casosJson);
 export const acoesDeCuidado = esquemaAcoes.parse(acoesJson);
 export const zonas: readonly Zona[] = [centroJson, beiraJson, industrialJson, bairroJson].map(json => esquemaZona.parse(json));
 export const moradores = { ...acervo, animais: acervo.animais.filter(({ id }) => !escalados.has(id)) };
+export const { versaoConteudo } = catalogoDeCasos;
 export const totalDeCasosPrevistos = catalogoDeCasos.totalPrevisto;
 export const casosDisponiveis: readonly Caso[] = catalogoDeCasos.casos;
 

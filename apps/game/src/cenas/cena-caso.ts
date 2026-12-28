@@ -8,6 +8,7 @@ import { acaoDisponivel, avaliarAcao, beberAgua, chamarApoio, executarAcao, cont
 import type { EstadoDoCaso, RegrasDoCaso, ResultadoDaAcao } from '../dominio/cuidado-a-distancia';
 import type { Patinhas } from '../dominio/desafios';
 import { acaoAoFalar, acaoAoSeAproximar } from '../dominio/distancia';
+import type { RespostaJulgada } from '../dominio/estatisticas-da-partida';
 import type { Tema } from '../dominio/relatorio';
 import { RodizioDeDesafios } from '../dominio/rodizio-de-desafios';
 import type { DesafioEscolhido } from '../dominio/rodizio-de-desafios';
@@ -19,6 +20,7 @@ import { Passadas } from '../som/passadas';
 import { descreverGanho, resumirPatinhas, SENTIMENTOS, TEXTOS } from '../textos';
 import { Ambiente, PROFUNDIDADE } from './ambiente';
 import { AnimalAnimado, POSICAO as POSICAO_DO_CACHORRO } from './animal-animado';
+import { anotarResposta } from './anotar-resposta';
 import { Enquadramento } from './enquadramento';
 import { mostrarConclusao } from './conclusao';
 import { CENA } from './contexto';
@@ -58,6 +60,7 @@ export class CenaCaso extends Phaser.Scene {
   private ambiente!: Ambiente;
   private enquadramento!: Enquadramento;
   private agindo = false;
+  private inicioDoCuidado = 0;
   private readonly rodizio = new RodizioDeDesafios();
   private readonly passadas = new Passadas(PASSO_DO_VOLUNTARIO);
 
@@ -71,6 +74,7 @@ export class CenaCaso extends Phaser.Scene {
     this.estado = iniciarCaso(this.regras);
     this.partida = undefined;
     this.agindo = false;
+    this.inicioDoCuidado = performance.now();
   }
 
   create(): void {
@@ -166,17 +170,21 @@ export class CenaCaso extends Phaser.Scene {
   private async observar(): Promise<void> {
     if (this.estado.sinalLido) return this.mostrar(TEXTOS.comoAgir);
     this.cachorro.voltarAoSinal();
-    await observarSinal(this.contexto, this.sinal, sentimento => {
+    const sinalId = this.sinal.id;
+    await observarSinal(this.contexto, this.sinal, (sentimento, tempoMs) => {
       this.estado = identificarSentimento(this.regras, this.estado, sentimento);
-      this.anotar('sinais', this.sinal.id, this.estado.sinalLido);
+      this.anotar('sinais', sinalId, { escolha: sentimento, acertou: this.estado.sinalLido, tempoMs });
       return this.estado.sinalLido;
     });
     this.mostrar(this.orientarAposObservar());
   }
 
-  private anotar(tema: Tema, item: string, acertou: boolean): void {
-    this.contexto.som.tocar(acertou ? 'certo' : 'repensar');
-    this.contexto.progresso.registrarResposta({ tema, casoId: this.caso.id, item }, acertou);
+  private anotar(tema: Tema, item: string, julgada: RespostaJulgada): void {
+    anotarResposta(this.contexto, { tema, casoId: this.caso.id, item }, julgada);
+  }
+
+  private anotarCuidado(escolha: string, acertou: boolean): void {
+    this.anotar('calma', 'cuidado', { escolha, acertou, tempoMs: performance.now() - this.inicioDoCuidado });
   }
 
   private orientarAposObservar(): string {
@@ -263,7 +271,7 @@ export class CenaCaso extends Phaser.Scene {
 
   private async encerrarNoLimite(acaoId: string): Promise<void> {
     const mensagem = this.caso.avancou ?? buscarAcao(acaoId).mensagem;
-    this.anotar('calma', 'cuidado', false);
+    this.anotarCuidado(acaoId, false);
     this.mostrar(mensagem);
     this.contexto.legenda.esconder();
     this.painelDoCaso.bloquear(true);
@@ -290,6 +298,7 @@ export class CenaCaso extends Phaser.Scene {
     this.voluntario.recomecar();
     this.painelDoCaso.bloquear(false);
     this.agindo = false;
+    this.inicioDoCuidado = performance.now();
     this.mostrar(this.caso.abertura);
   }
 
@@ -298,7 +307,7 @@ export class CenaCaso extends Phaser.Scene {
     this.painelDoCaso.bloquear(true);
     this.cachorro.mostrarSinal('relaxado');
     this.contexto.progresso.registrarPatinhas(this.caso.id, contarPatinhas(this.estado));
-    this.anotar('calma', 'cuidado', true);
+    this.anotarCuidado('chamarApoio', true);
     const caso = buscarCaso(this.caso.id);
     if (caso.tipo === 1) await this.encerrarComResgate(caso);
     else await this.seguirParaODesfecho();

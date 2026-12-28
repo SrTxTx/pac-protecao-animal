@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { CHAO } from '../arte/entardecer/composicao';
 import { buscarAnimal, buscarCasoDeRisco, buscarSinal } from '../conteudo/biblioteca';
 import type { Animal, CasoDeRisco, Sinal } from '../conteudo/esquemas';
+import type { RespostaJulgada } from '../dominio/estatisticas-da-partida';
 import { RecuoSeguro } from '../dominio/recuo-seguro';
 import type { AtencaoDoAnimal } from '../dominio/recuo-seguro';
 import type { Tema } from '../dominio/relatorio';
@@ -10,6 +11,7 @@ import { Passadas } from '../som/passadas';
 import { descreverAtencao, resumirCalma, TEXTOS } from '../textos';
 import { Ambiente } from './ambiente';
 import { AnimalAnimado, POSICAO } from './animal-animado';
+import { anotarResposta } from './anotar-resposta';
 import { mostrarConclusao } from './conclusao';
 import { CENA } from './contexto';
 import type { ContextoDoJogo } from './contexto';
@@ -95,9 +97,8 @@ export class CenaRisco extends Phaser.Scene {
     this.scene.start(await mostrarConclusao(this.contexto, this.caso));
   }
 
-  private anotar(tema: Tema, item: string, acertou: boolean): void {
-    this.contexto.som.tocar(acertou ? 'certo' : 'repensar');
-    this.contexto.progresso.registrarResposta({ tema, casoId: this.caso.id, item }, acertou);
+  private anotar(tema: Tema, item: string, julgada: RespostaJulgada): void {
+    anotarResposta(this.contexto, { tema, casoId: this.caso.id, item }, julgada);
   }
 
   private async lerCorpo(): Promise<void> {
@@ -114,16 +115,16 @@ export class CenaRisco extends Phaser.Scene {
     const sinal = { ...lido, pistas: { ...pistas, ...this.caso.pistas } };
     let entendeu = false;
     while (!entendeu)
-      await observarSinal(this.contexto, sinal, sentimento => {
+      await observarSinal(this.contexto, sinal, (sentimento, tempoMs) => {
         entendeu = sentimento === sinal.sentimento;
-        this.anotar('sinais', sinalId, entendeu);
+        this.anotar('sinais', sinalId, { escolha: sentimento, acertou: entendeu, tempoMs });
         return entendeu;
       });
   }
 
   private async escolher(escolha: Escolha, item: string): Promise<void> {
     const { painel } = this.contexto;
-    const certa = await decidir(painel, escolha, acertou => this.anotar('decisao', item, acertou));
+    const certa = await decidir(painel, escolha, julgada => this.anotar('decisao', item, julgada));
     if (certa) await painel.conversar(certa.rotulo, [certa.mensagem]);
   }
 
@@ -132,9 +133,10 @@ export class CenaRisco extends Phaser.Scene {
     const recuo = new RecuoSeguro(this.caso.distracoes);
     while (!recuo.concluido) {
       this.recuo = recuo;
+      const inicio = performance.now();
       painel.exibir(this.painelDeRecuo.elemento);
       await new Promise<void>(resolver => { this.aoTerminarDeRecuar = resolver; });
-      this.anotar('calma', 'recuo', !recuo.provocado);
+      this.anotar('calma', 'recuo', { escolha: recuo.provocado ? 'provocou' : 'recuou', acertou: !recuo.provocado, tempoMs: performance.now() - inicio });
       if (recuo.provocado) await this.tentarDeNovo(recuo);
     }
     legenda.esconder();

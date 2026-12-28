@@ -10,6 +10,7 @@ import { perguntar } from '../interface/painel-de-perguntas';
 import { contarCartoes, contarPontos, TEXTOS } from '../textos';
 import { Ambiente } from './ambiente';
 import { AnimalAnimado, POSICAO } from './animal-animado';
+import { anotarResposta } from './anotar-resposta';
 import { mostrarConclusao } from './conclusao';
 import { CENA } from './contexto';
 import type { ContextoDoJogo } from './contexto';
@@ -93,11 +94,7 @@ export class CenaDecisao extends Phaser.Scene {
   }
 
   private anotarEm(tema: Tema, item: string): AnotarResposta {
-    const { progresso, som } = this.contexto;
-    return acertou => {
-      som.tocar(acertou ? 'certo' : 'repensar');
-      progresso.registrarResposta({ tema, casoId: this.caso.id, item }, acertou);
-    };
+    return julgada => anotarResposta(this.contexto, { tema, casoId: this.caso.id, item }, julgada);
   }
 
   private async examinarPontos({ pontos }: CasoDeMausTratos): Promise<void> {

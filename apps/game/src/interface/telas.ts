@@ -15,14 +15,22 @@ export { criarFicha } from './fichas-dos-casos';
 
 const ANIMAL_DA_CAPA = buscarAnimal('a_001');
 
-export function criarTelaDeAbertura(guardaPartida: boolean, resumo?: string): HTMLElement {
+interface ConteudoDaAbertura {
+  readonly guardaPartida: boolean;
+  readonly resumo?: string;
+  readonly escolhaDeEstatisticas?: HTMLElement;
+}
+
+export function criarTelaDeAbertura({ guardaPartida, resumo, escolhaDeEstatisticas }: ConteudoDaAbertura): HTMLElement {
   return criarElemento('div', { classe: 'abertura' }, [
     criarRetrato(ANIMAL_DA_CAPA),
     criarElemento('h1', { texto: TEXTOS.titulo }),
     criarElemento('p', { classe: 'subtitulo', texto: TEXTOS.subtitulo }),
     ...(resumo ? [criarElemento('p', { classe: 'partida', texto: resumo })] : []),
+    ...(escolhaDeEstatisticas ? [escolhaDeEstatisticas] : []),
     criarElemento('p', { texto: TEXTOS.avisoConteudo }),
     criarElemento('p', { texto: guardaPartida ? TEXTOS.avisoPrivacidade : TEXTOS.avisoSemGuarda }),
+    ...(escolhaDeEstatisticas ? [] : [criarElemento('p', { texto: TEXTOS.nadaEnviado })]),
     criarElemento('p', { texto: TEXTOS.avisoFiccao })
   ]);
 }

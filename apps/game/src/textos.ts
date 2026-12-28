@@ -6,13 +6,18 @@ import type { Sentido } from './dominio/comando';
 import type { ZonaDeDistancia } from './dominio/distancia';
 import type { Preferencias } from './dominio/preferencias';
 import type { AtencaoDoAnimal } from './dominio/recuo-seguro';
+import type { FaixaEtaria } from '../../../packages/shared/src/evento-de-aprendizagem';
 import type { ResumoDoTema, Tema } from './dominio/relatorio';
 
 export const TEXTOS = {
   titulo: 'Proteção animal em Jaraguá do Sul',
   subtitulo: 'Título do jogo em votação',
   avisoConteudo: 'Este jogo fala de animais assustados e em perigo. Não há imagens de violência e nenhum animal morre.',
-  avisoPrivacidade: 'Sem conta e sem cadastro. A partida fica guardada só neste navegador, sem nenhum dado seu, e nada é enviado.',
+  avisoPrivacidade: 'Sem conta e sem cadastro. A partida fica guardada só neste navegador, sem nenhum dado seu.',
+  nadaEnviado: 'Nada do que você faz aqui é enviado.',
+  avisoEstatisticas: 'O jogo pode enviar as suas respostas, sem dizer quem você é, para mostrar o que as pessoas mais erram.',
+  oQueVai: 'Vão só a resposta, o tempo que você levou e a idade, se você contar. Nome e e-mail o jogo nem pergunta.',
+  suaIdade: 'Sua idade (só se quiser)',
   avisoSemGuarda: 'Sem conta e sem cadastro. Este navegador não deixa guardar a partida: ao fechar a página, ela se perde.',
   avisoDeRecomeco: 'A partida guardada neste navegador será apagada: fichas, patinhas, resgates, famílias e relatório. Não dá para desfazer.',
   comecarDeNovo: 'Começar de novo',
@@ -141,14 +146,18 @@ export const resumirAndamento = (zona: string, fichas: number, resgatados: numbe
 export const resumirPartida = (zona: string, fichas: number, resgatados: number): string => `Partida guardada: ${resumirAndamento(zona, fichas, resgatados)}`;
 
 export const TITULOS_DAS_OPCOES: Readonly<Record<keyof Preferencias, string>> = {
-  tamanhoDoTexto: 'Tamanho do texto', velocidadeDoTexto: 'Velocidade das falas', movimento: 'Movimento na tela', som: 'Som'
+  tamanhoDoTexto: 'Tamanho do texto', velocidadeDoTexto: 'Velocidade das falas', movimento: 'Movimento na tela', som: 'Som', estatisticas: 'Ajudar com as suas respostas'
 };
 export const ROTULOS_DAS_OPCOES: { readonly [Nome in keyof Preferencias]: Readonly<Record<Preferencias[Nome], string>> } = {
   tamanhoDoTexto: { normal: 'Normal', grande: 'Grande', enorme: 'Muito grande' },
   velocidadeDoTexto: { devagar: 'Devagar', normal: 'Normal', naHora: 'Na hora' },
   movimento: { aparelho: 'Como no aparelho', reduzido: 'Menos movimento' },
-  som: { ligado: 'Ligado', semMusica: 'Sem música', desligado: 'Sem som' }
+  som: { ligado: 'Ligado', semMusica: 'Sem música', desligado: 'Sem som' },
+  estatisticas: { enviar: 'Enviar', naoEnviar: 'Não enviar' }
 };
+export const IDADES: readonly { readonly valor: FaixaEtaria | null; readonly rotulo: string }[] = [
+  { valor: null, rotulo: 'Não dizer' }, { valor: 'de12a14', rotulo: '12 a 14' }, { valor: 'de15a17', rotulo: '15 a 17' }, { valor: 'adulto', rotulo: '18 ou mais' }
+];
 export const contarCartoes = (atual: number, total: number): string => `Caderno de campo: cartão ${atual} de ${total}`;
 export const contarPontos = (examinados: number, total: number): string => `Pontos examinados: ${examinados} de ${total}`;
 export const TEMAS_DO_RELATORIO: Readonly<Record<Tema, { nome: string; lembrete: string }>> = {

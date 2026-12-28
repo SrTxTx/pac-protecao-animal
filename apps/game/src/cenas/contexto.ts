@@ -1,6 +1,8 @@
+import type { EstatisticasDaPartida } from '../dominio/estatisticas-da-partida';
 import type { Progresso } from '../dominio/progresso';
 import type { Binoculo } from '../interface/binoculo';
 import type { Controles } from '../interface/controles';
+import type { EnvioDeEstatisticas } from '../interface/envio-de-estatisticas';
 import type { FaixaDaArea } from '../interface/faixa-da-area';
 import type { GuardaDaPartida } from '../interface/guarda-da-partida';
 import type { GuardaDasPreferencias } from '../interface/guarda-das-preferencias';
@@ -17,6 +19,8 @@ export interface ContextoDoJogo {
   readonly progresso: Progresso;
   readonly guarda: GuardaDaPartida;
   readonly preferencias: GuardaDasPreferencias;
+  readonly estatisticas: EstatisticasDaPartida;
+  readonly envio: EnvioDeEstatisticas;
   readonly som: SomDoJogo;
   readonly painel: Painel;
   readonly palco: Palco;

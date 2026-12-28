@@ -8,7 +8,8 @@ import { CenaFinal } from './cenas/cena-final';
 import { CenaMundo } from './cenas/cena-mundo';
 import { PausaDoJogo } from './cenas/pausa-do-jogo';
 import type { ContextoDoJogo } from './cenas/contexto';
-import { moradores, totalDeCasosPrevistos } from './conteudo/biblioteca';
+import { moradores, totalDeCasosPrevistos, versaoConteudo } from './conteudo/biblioteca';
+import { EstatisticasDaPartida } from './dominio/estatisticas-da-partida';
 import { LETRAS_POR_SEGUNDO } from './dominio/preferencias';
 import { Progresso } from './dominio/progresso';
 import { aplicarPreferencias } from './interface/aplicar-preferencias';
@@ -23,6 +24,7 @@ import './interface/estilos-da-decisao.css';
 import './interface/estilos-do-final.css';
 import './interface/estilos-da-pausa.css';
 import './interface/estilos-das-fichas.css';
+import { criarEntregaPelaRede, EnvioDeEstatisticas } from './interface/envio-de-estatisticas';
 import { FaixaDaArea } from './interface/faixa-da-area';
 import { GuardaDaPartida } from './interface/guarda-da-partida';
 import { GuardaDasPreferencias } from './interface/guarda-das-preferencias';
@@ -41,9 +43,12 @@ import { contarFamilias, contarResgates } from './textos-dos-moradores';
 const progresso = new Progresso();
 const guarda = new GuardaDaPartida(progresso, () => window.localStorage);
 const som = new SomDoJogo(() => new AudioContext());
+const envio = new EnvioDeEstatisticas(criarEntregaPelaRede(import.meta.env.VITE_ENDERECO_DOS_DADOS));
+const estatisticas = new EstatisticasDaPartida(versaoConteudo, evento => envio.guardar(evento));
 const preferencias = new GuardaDasPreferencias(() => window.localStorage, escolhidas => {
   aplicarPreferencias(escolhidas);
   som.usar(escolhidas.som);
+  envio.permitir(escolhidas.estatisticas === 'enviar');
 });
 const painel = new Painel(obterElemento('painel'), () => LETRAS_POR_SEGUNDO[preferencias.atuais.velocidadeDoTexto], {
   aoConversar: autor => { if (autor === TEXTOS.radio) som.tocar('radio'); },
@@ -64,7 +69,7 @@ const palco = new Palco(
 );
 
 const contexto: ContextoDoJogo = {
-  progresso, guarda, preferencias, som, painel, palco, janela, faixa, lembrete, legenda, binoculo, pontos, quadro, controles,
+  progresso, guarda, preferencias, estatisticas, envio, som, painel, palco, janela, faixa, lembrete, legenda, binoculo, pontos, quadro, controles,
   atualizarTopo(zona) {
     obterElemento('zona').textContent = zona;
     obterElemento('contador').textContent = contarFichas(progresso.contarCompletas(), totalDeCasosPrevistos);
@@ -81,6 +86,7 @@ ligarSomDaPagina(som);
 preferencias.recuperar();
 guarda.recuperar();
 guarda.guardarSempre();
+envio.enviarSempre();
 controles.montarToque(obterElemento('toque'));
 obterElemento('botao-mapa').addEventListener('click', () => controles.acionar('mapa'));
 obterElemento('botao-pausa').addEventListener('mousedown', evento => evento.preventDefault());
@@ -98,4 +104,4 @@ const jogo = new Phaser.Game({
   scene: [new CenaMundo(contexto), new CenaCaso(contexto), new CenaDecisao(contexto), new CenaRisco(contexto), new CenaCarinho(contexto), new CenaFinal(contexto)]
 });
 
-const menuDePausa = new MenuDePausa(janela, progresso, preferencias, new PausaDoJogo(jogo, contexto));
+const menuDePausa = new MenuDePausa(janela, progresso, preferencias, new PausaDoJogo(jogo, contexto), envio.configurado);

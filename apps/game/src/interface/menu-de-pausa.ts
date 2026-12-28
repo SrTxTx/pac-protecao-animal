@@ -15,7 +15,7 @@ export interface JogoPausavel {
 }
 
 export class MenuDePausa {
-  constructor(private readonly janela: Janela, private readonly progresso: Progresso, private readonly preferencias: GuardaDasPreferencias, private readonly jogo: JogoPausavel) {}
+  constructor(private readonly janela: Janela, private readonly progresso: Progresso, private readonly preferencias: GuardaDasPreferencias, private readonly jogo: JogoPausavel, private readonly enviaEstatisticas = false) {}
 
   async abrir(): Promise<void> {
     if (this.janela.aberta) return;
@@ -41,7 +41,7 @@ export class MenuDePausa {
     if (escolha === TEXTOS.catalogo) await abrirCatalogo(this.janela, this.progresso, TEXTOS.voltarAoMenu);
     if (escolha === TEXTOS.relatorio) await this.janela.abrir(criarRelatorio(this.progresso), TEXTOS.voltarAoMenu);
     if (escolha === TEXTOS.comoAjudar) await this.janela.abrir(criarTelaDeAjuda(encerramento), TEXTOS.voltarAoMenu);
-    if (escolha === TEXTOS.opcoes) await mostrarOpcoes(this.janela, this.preferencias);
+    if (escolha === TEXTOS.opcoes) await mostrarOpcoes(this.janela, this.preferencias, this.enviaEstatisticas);
   }
 
   private async confirmarSaida(): Promise<boolean> {

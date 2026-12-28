@@ -1,11 +1,12 @@
 import type { Decisao } from '../conteudo/esquemas';
+import type { RespostaJulgada } from '../dominio/estatisticas-da-partida';
 import { iniciarJulgamento, jaAcertou, julgar } from '../dominio/julgamento';
 import type { ItemDeJulgamento, Julgamento } from '../dominio/julgamento';
 import type { Painel } from '../interface/painel';
 import { perguntar } from '../interface/painel-de-perguntas';
 import { TEXTOS } from '../textos';
 
-export type AnotarResposta = (acertou: boolean) => void;
+export type AnotarResposta = (julgada: RespostaJulgada) => void;
 
 export interface Escolha {
   readonly pergunta: string;
@@ -15,8 +16,10 @@ export interface Escolha {
 export async function repetirAteAcertar(inicial: Julgamento, item: ItemDeJulgamento, responder: (errou: boolean) => Promise<string>, anotar: AnotarResposta): Promise<Julgamento> {
   let julgamento = inicial;
   while (!jaAcertou(julgamento, item.id)) {
-    julgamento = julgar(julgamento, item, await responder(julgamento.tentativa > inicial.tentativa));
-    anotar(jaAcertou(julgamento, item.id));
+    const inicio = performance.now();
+    const escolha = await responder(julgamento.tentativa > inicial.tentativa);
+    julgamento = julgar(julgamento, item, escolha);
+    anotar({ escolha, acertou: jaAcertou(julgamento, item.id), tempoMs: performance.now() - inicio });
   }
   return julgamento;
 }

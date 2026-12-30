@@ -20,6 +20,7 @@ import { ClienteDoGitHub, REPOSITORIO, lerArquivoPublico } from './github';
 import { criarTabela } from './tabela';
 import type { AnimalListado } from './tabela';
 import { criarEntrada, criarTopo } from './telas';
+import type { ModoDeEntrada } from './telas';
 
 type Concluir = (deuCerto: boolean) => void;
 
@@ -44,9 +45,8 @@ const avisos = criarElemento('div');
 const avisar = (texto: string, tom: 'info' | 'sucesso' | 'perigo'): void => avisos.replaceChildren(criarAlerta(texto, tom));
 const descreverErro = (erro: unknown): string => (erro instanceof Error ? erro.message : 'Não deu para falar com o GitHub');
 
-function mostrarEntrada(erro?: string): void {
-  pagina.replaceChildren(criarEntrada({ aoEntrarComSenha: entrarComSenha, aoEntrarComChave: entrarComChave }));
-  if (erro) pagina.querySelector('form')?.append(criarAlerta(erro, 'perigo'));
+function mostrarEntrada(erro?: string, modo: ModoDeEntrada = 'senha'): void {
+  pagina.replaceChildren(criarEntrada({ modo, erro, aoEntrarComSenha: entrarComSenha, aoEntrarComChave: entrarComChave }));
 }
 
 async function entrarComSenha(login: string, senha: string): Promise<void> {
@@ -54,16 +54,22 @@ async function entrarComSenha(login: string, senha: string): Promise<void> {
     const arquivo = await lerArquivoPublico(CAMINHO_DA_EQUIPE);
     const acesso = buscarAcesso(arquivo ? lerEquipe(arquivo.texto) : EQUIPE_VAZIA, login);
     const token = acesso && (await destrancar(acesso.cofre, senha));
-    if (!token) return mostrarEntrada('Login ou senha não conferem.');
-    await entrarComChave(token, 'Esse login guarda uma chave do GitHub que não vale mais. Peça para alguém da equipe recriar seu acesso.');
+    if (!token) return mostrarEntrada('Usuário ou senha não conferem.');
+    if (!(await conferirChave(token))) return mostrarEntrada('Esse login guarda uma chave do GitHub que não vale mais. Peça para alguém da equipe recriar seu acesso.');
+    await guardarEEntrar(token);
   } catch (erro) {
     mostrarEntrada(descreverErro(erro));
   }
 }
 
-async function entrarComChave(token: string, aviso = 'O GitHub não aceitou essa chave. Confira se ela vale para este repositório.'): Promise<void> {
-  const cliente = new ClienteDoGitHub(token);
-  if (!token || !(await cliente.conferirAcesso().catch(() => false))) return mostrarEntrada(aviso);
+async function entrarComChave(token: string): Promise<void> {
+  if (!(await conferirChave(token))) return mostrarEntrada('O GitHub não aceitou essa chave. Confira se ela vale para este repositório.', 'chave');
+  await guardarEEntrar(token);
+}
+
+const conferirChave = (token: string): Promise<boolean> => (token ? new ClienteDoGitHub(token).conferirAcesso().catch(() => false) : Promise.resolve(false));
+
+async function guardarEEntrar(token: string): Promise<void> {
   sessionStorage.setItem(CHAVE_DO_TOKEN, token);
   await carregar(token);
 }

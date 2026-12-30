@@ -1,35 +1,30 @@
 import { criarElemento } from '../../../game/src/interface/elementos';
-import { criarAcao, criarCampo, criarSegredo, criarTexto } from './componentes';
+import { criarAcao, criarSegredo, criarTexto } from './componentes';
 
 const ENDERECO_DOS_TOKENS = 'https://github.com/settings/personal-access-tokens/new';
 
-export interface AcoesDaEntrada {
+export type ModoDeEntrada = 'senha' | 'chave';
+
+export interface OpcoesDaEntrada {
+  readonly modo?: ModoDeEntrada;
+  readonly erro?: string;
   readonly aoEntrarComSenha: (login: string, senha: string) => Promise<void>;
   readonly aoEntrarComChave: (token: string) => Promise<void>;
 }
 
-type Modo = 'senha' | 'chave';
-
-export function criarEntrada({ aoEntrarComSenha, aoEntrarComChave }: AcoesDaEntrada): HTMLElement {
-  let modo: Modo = 'senha';
+export function criarEntrada({ modo: modoInicial = 'senha', erro, aoEntrarComSenha, aoEntrarComChave }: OpcoesDaEntrada): HTMLElement {
+  let modo = modoInicial;
   const campos = criarElemento('div', { classe: 'campos' });
-  const entrar = criarAcao('Entrar', { tipo: 'submit' });
+  const entrar = criarAcao('Entrar na Área da equipe', { tipo: 'submit' });
   const alternar = Object.assign(criarElemento('button', { classe: 'alternativa' }), { type: 'button' });
-  const mostrar = (novoModo: Modo): void => {
+  const mostrar = (novoModo: ModoDeEntrada, mensagem?: string): void => {
     modo = novoModo;
-    campos.replaceChildren(...(modo === 'senha' ? criarCamposDeSenha() : criarCamposDaChave()));
-    alternar.textContent = modo === 'senha' ? 'Primeiro acesso? Entrar com a chave do GitHub' : 'Voltar para login e senha';
+    campos.replaceChildren(...(modo === 'senha' ? criarCamposDeSenha(mensagem) : criarCamposDaChave(mensagem)));
+    alternar.textContent = modo === 'senha' ? 'Primeiro acesso? Entrar com a chave do GitHub' : '← Voltar para login e senha';
   };
   alternar.addEventListener('click', () => mostrar(modo === 'senha' ? 'chave' : 'senha'));
-  mostrar('senha');
-  const formulario = criarElemento('form', {}, [
-    criarElemento('p', { classe: 'marca', texto: 'Adote em Jaraguá' }),
-    criarElemento('h1', { texto: 'Área da equipe' }),
-    criarElemento('p', { classe: 'ajuda', texto: 'Aqui a equipe cadastra, edita e retira animais do site.' }),
-    campos,
-    entrar,
-    alternar
-  ]);
+  mostrar(modo, erro);
+  const formulario = criarElemento('form', {}, [campos, entrar, criarElemento('div', { classe: 'enfeite-do-rodape' }), alternar]);
   formulario.addEventListener('submit', evento => {
     evento.preventDefault();
     const dados = new FormData(formulario);
@@ -37,20 +32,39 @@ export function criarEntrada({ aoEntrarComSenha, aoEntrarComChave }: AcoesDaEntr
     entrar.disabled = true;
     entrar.textContent = 'Conferindo…';
     const entrada = modo === 'senha' ? aoEntrarComSenha(ler('login'), String(dados.get('senha') ?? '')) : aoEntrarComChave(ler('token'));
-    void entrada.finally(() => { entrar.disabled = false; entrar.textContent = 'Entrar'; });
+    void entrada.finally(() => { entrar.disabled = false; entrar.textContent = 'Entrar na Área da equipe'; });
   });
-  return criarElemento('div', { classe: 'entrada' }, [formulario]);
+  return criarElemento('div', { classe: 'entrada' }, [
+    criarElemento('div', { classe: 'mancha alta' }),
+    criarElemento('div', { classe: 'mancha baixa' }),
+    criarElemento('div', { classe: 'coluna' }, [criarCabecalhoDaEntrada(), formulario, criarElemento('p', { classe: 'assinatura', texto: `© ${new Date().getFullYear()} Adote em Jaraguá · PAC III · Católica de Santa Catarina` })])
+  ]);
 }
 
-function criarCamposDeSenha(): readonly HTMLElement[] {
-  const login = Object.assign(criarTexto('login', 'seu.nome'), { autocomplete: 'username', autocapitalize: 'none' });
-  const senha = Object.assign(criarSegredo('senha', 'Senha'), { autocomplete: 'current-password' });
-  return [criarCampo('Login', login), criarCampo('Senha', senha)];
+function criarCabecalhoDaEntrada(): HTMLElement {
+  const filete = criarElemento('div', { classe: 'filete' }, [criarElemento('span'), criarElemento('i'), criarElemento('span')]);
+  return criarElemento('div', { classe: 'cabecalho' }, [
+    criarElemento('p', { classe: 'marca', texto: 'Área da equipe' }),
+    criarElemento('h1', { texto: 'Adote em Jaraguá' }),
+    filete
+  ]);
 }
 
-function criarCamposDaChave(): readonly HTMLElement[] {
+function criarCampoDaEntrada(rotulo: string, controle: HTMLElement, mensagem?: string): HTMLElement {
+  const linha = criarElemento('p', { classe: mensagem ? 'linha-de-ajuda erro' : 'linha-de-ajuda', texto: mensagem ?? '' });
+  if (mensagem) { linha.setAttribute('role', 'alert'); controle.setAttribute('aria-invalid', 'true'); }
+  return criarElemento('label', { classe: 'campo' }, [criarElemento('span', { texto: rotulo }), controle, linha]);
+}
+
+function criarCamposDeSenha(mensagem?: string): readonly HTMLElement[] {
+  const login = Object.assign(criarTexto('login', 'nome.sobrenome'), { autocomplete: 'username', autocapitalize: 'none', spellcheck: false });
+  const senha = Object.assign(criarSegredo('senha', 'Senha'), { autocomplete: 'current-password', placeholder: '••••••••' });
+  return [criarCampoDaEntrada('Usuário', login), criarCampoDaEntrada('Senha', senha, mensagem)];
+}
+
+function criarCamposDaChave(mensagem?: string): readonly HTMLElement[] {
   const campo = Object.assign(criarSegredo('token', 'Chave de acesso do GitHub'), { placeholder: 'github_pat_…' });
-  return [criarCampo('Chave de acesso do GitHub', campo), criarAjudaDaChave()];
+  return [criarCampoDaEntrada('Chave de acesso do GitHub', campo, mensagem), criarAjudaDaChave()];
 }
 
 function criarAjudaDaChave(): HTMLElement {

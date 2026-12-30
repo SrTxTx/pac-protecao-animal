@@ -93,15 +93,30 @@ td.acoes .botao + .botao { margin-left: 8px; }
 .alerta button { padding: 4px 8px; border: 0; border-radius: 8px; color: inherit; background: transparent; cursor: pointer; }
 .alerta button:hover { background: rgba(0, 0, 0, 0.05); }
 
-.entrada { display: grid; place-items: center; min-height: 100vh; padding: 24px; }
-.entrada form { display: grid; gap: 16px; width: min(100%, 420px); padding: 28px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--sombra-dialogo); }
-.entrada .marca { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-strong); }
-.entrada h1 { font-size: 26px; font-weight: 600; line-height: 1.25; }
-.entrada .ajuda { font-size: 13px; color: var(--fg-muted); }
-.entrada .botao { width: 100%; }
-.entrada .campos { display: grid; gap: 12px; }
-.entrada .alternativa { justify-self: center; padding: 4px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--accent-strong); text-decoration: underline; cursor: pointer; }
+.entrada { position: relative; display: grid; place-items: center; min-height: 100vh; padding: 24px 16px; overflow: hidden; }
+.entrada .mancha { position: absolute; border-radius: 50%; filter: blur(64px); pointer-events: none; }
+.entrada .mancha.alta { top: -96px; right: -96px; width: 320px; height: 320px; background: rgba(138, 100, 53, 0.2); }
+.entrada .mancha.baixa { bottom: -96px; left: -96px; width: 256px; height: 256px; background: rgba(218, 178, 129, 0.2); }
+.entrada .coluna { position: relative; width: min(100%, 420px); }
+.entrada .cabecalho { margin-bottom: 32px; text-align: center; }
+.entrada .marca { margin-bottom: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-strong); }
+.entrada h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.entrada .filete { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.entrada .filete span { flex: 1; height: 1px; background: var(--border); }
+.entrada .filete i { width: 6px; height: 6px; transform: rotate(45deg); background: var(--accent); }
+.entrada form { display: grid; gap: 20px; padding: 32px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); box-shadow: 0 4px 24px rgba(27, 37, 75, 0.08), 0 1px 4px rgba(27, 37, 75, 0.04); }
+.entrada .campos { display: grid; gap: 16px; }
+.entrada .campo > span { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); }
+.entrada .linha-de-ajuda { min-height: 16px; margin-top: 2px; font-size: 12px; color: var(--fg-muted); }
+.entrada .linha-de-ajuda.erro { color: var(--danger-fg); }
+.entrada input[aria-invalid='true'] { border-color: var(--danger-borda); }
+.entrada .ajuda { font-size: 13px; color: var(--fg-muted); overflow-wrap: anywhere; }
+.entrada .coluna, .entrada form { min-width: 0; }
+.entrada .botao { width: 100%; height: 44px; margin-top: 4px; letter-spacing: 0.02em; }
+.entrada .enfeite-do-rodape { width: 32px; height: 1px; margin: 4px auto 0; background: var(--accent-strong); }
+.entrada .alternativa { justify-self: center; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 600; color: var(--fg-muted); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .entrada .alternativa:hover { color: var(--fg); }
+.entrada .assinatura { margin-top: 24px; text-align: center; font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-subtle); }
 dialog .ajuda { font-size: 13px; color: var(--fg-muted); }
 
 .campo { display: grid; gap: 4px; }

@@ -1,6 +1,7 @@
 import type { Morador } from '../../game/src/conteudo/esquemas';
 import { descreverFoto } from '../../game/src/textos-dos-moradores';
 import { criarElemento } from '../../game/src/interface/elementos';
+import { marcarQuandoCarregar } from './movimento';
 
 type AnimalComFoto = Pick<Morador, 'nome' | 'especie' | 'sexo' | 'foto'>;
 
@@ -11,5 +12,5 @@ export const buscarFoto = (arquivo: string): string | undefined => daEquipe[`../
 
 export function criarFoto(animal: AnimalComFoto, carregamento: 'lazy' | 'eager'): HTMLImageElement {
   const foto = criarElemento('img');
-  return Object.assign(foto, { alt: descreverFoto(animal), loading: carregamento, decoding: 'async', src: buscarFoto(animal.foto ?? '') ?? '' });
+  return marcarQuandoCarregar(Object.assign(foto, { alt: descreverFoto(animal), loading: carregamento, decoding: 'async', src: buscarFoto(animal.foto ?? '') ?? '' }));
 }

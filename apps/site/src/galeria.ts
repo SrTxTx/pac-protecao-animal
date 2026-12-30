@@ -3,6 +3,7 @@ import { criarElemento, obterElemento } from '../../game/src/interface/elementos
 import { ordenarParaODia, passaNoFiltro, SEM_FILTRO } from './acervo';
 import type { AnimalParaAdocao, Filtro } from './acervo';
 import { criarFoto } from './fotos';
+import { pulsar } from './movimento';
 
 const PRIMEIRAS_FOTOS = 4;
 
@@ -14,7 +15,9 @@ export function montarGaleria(): void {
     const filtro = lerFiltro(new FormData(formulario));
     itens.forEach(({ animal, elemento }) => { elemento.hidden = !passaNoFiltro(animal, filtro); });
     const quantos = itens.filter(({ elemento }) => !elemento.hidden).length;
-    obterElemento('contagem').textContent = contarAnimais(quantos);
+    const contagem = obterElemento('contagem');
+    if (contagem.textContent !== contarAnimais(quantos)) pulsar(contagem);
+    contagem.textContent = contarAnimais(quantos);
     obterElemento('ninguem').hidden = quantos > 0;
   };
   obterElemento('galeria').append(...itens.map(({ elemento }) => elemento));

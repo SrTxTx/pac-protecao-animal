@@ -1,11 +1,19 @@
+import type { CorpoDoAnimal } from '../../game/src/arte/animal-fisico';
 import type { Morador } from '../../game/src/conteudo/esquemas';
 import { esquemaMoradores } from '../../game/src/conteudo/esquemas';
 import moradoresJson from '../../game/src/conteudo/moradores.json';
+import cadastroJson from '../cadastro.json';
+import { esquemaCadastro } from './cadastro/esquema';
+import type { Cadastro } from './cadastro/esquema';
 
 export type Fase = 'filhote' | 'adulto' | 'idoso';
 
-export interface AnimalParaAdocao extends Morador {
+type DadosDaFicha = Pick<Morador, 'id' | 'nome' | 'especie' | 'sexo' | 'idade' | 'peso' | 'porte' | 'temperamento' | 'cuidados' | 'foto'>;
+
+export interface AnimalParaAdocao extends DadosDaFicha {
   readonly fase: Fase;
+  readonly corpo?: CorpoDoAnimal;
+  readonly cadastradoEm?: string;
 }
 
 export interface Filtro {
@@ -21,10 +29,16 @@ const MS_POR_DIA = 86_400_000;
 const acervo = esquemaMoradores.parse(moradoresJson);
 
 export const conferidoEm = acervo.consultadaEm;
+export const moradoresDaFujama: readonly Morador[] = acervo.animais;
 export const SEM_FILTRO: Filtro = { especie: 'todas', porte: 'todos', fase: 'todas', soCuidados: false };
-export const animais: readonly AnimalParaAdocao[] = acervo.animais.map(morador => ({
-  ...morador, fase: descobrirFase(morador.idade)
-}));
+export const animais: readonly AnimalParaAdocao[] = montarAcervo(moradoresDaFujama, esquemaCadastro.parse(cadastroJson));
+
+export function montarAcervo(moradores: readonly Morador[], { retirados, novos }: Cadastro): readonly AnimalParaAdocao[] {
+  const foraDoSite = new Set(retirados.map(({ id }) => id));
+  const daFujama = moradores.filter(({ id }) => !foraDoSite.has(id)).map(morador => ({ ...morador, fase: descobrirFase(morador.idade), corpo: morador }));
+  const daEquipe = novos.filter(({ id }) => !foraDoSite.has(id)).map(novo => ({ ...novo, fase: descobrirFase(novo.idade) }));
+  return [...daFujama, ...daEquipe];
+}
 
 export function descobrirFase(idade: string): Fase {
   if (idade.includes('mes')) return 'filhote';

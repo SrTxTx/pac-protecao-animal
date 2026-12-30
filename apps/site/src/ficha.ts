@@ -36,21 +36,28 @@ export function abrirFichasPeloEndereco(): void {
 
 function criarFicha(animal: AnimalParaAdocao, fechar: () => void): readonly HTMLElement[] {
   const { nome, temperamento } = animal;
-  const desenho = criarElemento('figure', { classe: 'desenho' }, [criarRetratoVivo(animal), criarElemento('figcaption', { texto: `${nome} no jogo` })]);
   const botaoDeFechar = Object.assign(criarBotao('Fechar', fechar), { className: 'fechar' });
   return [
-    criarElemento('div', { classe: 'imagens' }, [criarFoto(animal, 'eager'), desenho]),
+    criarElemento('div', { classe: 'imagens' }, [criarFoto(animal, 'eager'), ...criarDesenho(animal)]),
     criarElemento('div', { classe: 'dados' }, [
       criarElemento('h2', { texto: nome }),
       criarElemento('p', { classe: 'jeito', texto: `${temperamento}.` }),
       criarMedidas(animal),
       ...criarCuidado(animal),
       criarAcoes(animal),
-      criarElemento('p', { classe: 'nota', texto: `Disponível na página da FUJAMA em ${conferidoEm}. Confirme com a equipe, porque a situação pode mudar.` })
+      criarElemento('p', { classe: 'nota', texto: `${descreverOrigem(animal)} Confirme com a equipe, porque a situação pode mudar.` })
     ]),
     botaoDeFechar
   ];
 }
+
+function criarDesenho({ nome, corpo }: AnimalParaAdocao): readonly HTMLElement[] {
+  if (!corpo) return [];
+  return [criarElemento('figure', { classe: 'desenho' }, [criarRetratoVivo(corpo), criarElemento('figcaption', { texto: `${nome} no jogo` })])];
+}
+
+const descreverOrigem = ({ cadastradoEm }: AnimalParaAdocao): string =>
+  (cadastradoEm ? `Cadastrado pela equipe em ${cadastradoEm}.` : `Disponível na página da FUJAMA em ${conferidoEm}.`);
 
 function criarCuidado(animal: AnimalParaAdocao): readonly HTMLElement[] {
   const cuidados = listarCuidados(animal);

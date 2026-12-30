@@ -16,7 +16,7 @@ export const LUGARES_NA_CAPA: readonly LugarNaCapa[] = [
 
 export function porAnimaisDePe(): void {
   document.querySelectorAll<HTMLElement>('[data-animais]').forEach(lugar => {
-    const reunidos = (lugar.dataset.animais ?? '').split(' ').flatMap(id => buscarAnimal(id) ?? []);
+    const reunidos = (lugar.dataset.animais ?? '').split(' ').flatMap(id => buscarAnimal(id)?.corpo ?? []);
     lugar.append(...reunidos.map(criarRetrato));
     lugar.setAttribute('aria-hidden', 'true');
   });
@@ -28,8 +28,8 @@ export function reunirAnimaisNaCapa(): void {
 
 function criarAnimalNaCapa({ id, esquerda, chao, viradoParaEsquerda }: LugarNaCapa): readonly HTMLElement[] {
   const animal = buscarAnimal(id);
-  if (!animal) return [];
-  const ligacao = criarElemento('a', {}, [criarRetratoVivo(animal), criarElemento('span', { texto: animal.nome })]);
+  if (!animal?.corpo) return [];
+  const ligacao = criarElemento('a', {}, [criarRetratoVivo(animal.corpo), criarElemento('span', { texto: animal.nome })]);
   ligacao.classList.toggle('virado', viradoParaEsquerda === true);
   ligacao.classList.toggle('gato', animal.especie === 'Gato');
   ligacao.href = `#animal/${id}`;

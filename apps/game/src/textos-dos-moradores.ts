@@ -149,7 +149,7 @@ export function explicarProximoPasso(morador: Morador, progresso: Progresso): st
 }
 
 const NOME_DA_ESPECIE = { Cão: { fêmea: 'cadela', macho: 'cão' }, Gato: { fêmea: 'gata', macho: 'gato' } } as const;
-export const descreverFoto = ({ nome, especie, sexo }: Morador): string => `Foto de ${nome}, ${NOME_DA_ESPECIE[especie][sexo]}`;
+export const descreverFoto = ({ nome, especie, sexo }: Pick<Morador, 'nome' | 'especie' | 'sexo'>): string => `Foto de ${nome}, ${NOME_DA_ESPECIE[especie][sexo]}`;
 export const apresentarAnimalDeVerdade = (morador: Morador): string =>
   `${chamar(morador)} existe de verdade: é ${morador.temperamento.toLowerCase().replace(' e com ', ' e tem ')}. ${artigo(morador) === 'A' ? 'Ela' : 'Ele'} procura uma família na página de adoção da FUJAMA.`;
 export const convidarAConhecer = (morador: Morador): string =>

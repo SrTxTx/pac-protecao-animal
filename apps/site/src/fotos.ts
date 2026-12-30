@@ -2,11 +2,14 @@ import type { Morador } from '../../game/src/conteudo/esquemas';
 import { descreverFoto } from '../../game/src/textos-dos-moradores';
 import { criarElemento } from '../../game/src/interface/elementos';
 
-const enderecos = import.meta.glob<string>('../../game/public/fotos/*.jpg', { eager: true, query: '?url', import: 'default' });
+type AnimalComFoto = Pick<Morador, 'nome' | 'especie' | 'sexo' | 'foto'>;
 
-export const buscarFoto = (arquivo: string): string | undefined => enderecos[`../../game/public/fotos/${arquivo}`];
+const daFujama = import.meta.glob<string>('../../game/public/fotos/*.jpg', { eager: true, query: '?url', import: 'default' });
+const daEquipe = import.meta.glob<string>('../fotos/*.jpg', { eager: true, query: '?url', import: 'default' });
 
-export function criarFoto(morador: Morador, carregamento: 'lazy' | 'eager'): HTMLImageElement {
+export const buscarFoto = (arquivo: string): string | undefined => daFujama[`../../game/public/fotos/${arquivo}`] ?? daEquipe[`../fotos/${arquivo}`];
+
+export function criarFoto(animal: AnimalComFoto, carregamento: 'lazy' | 'eager'): HTMLImageElement {
   const foto = criarElemento('img');
-  return Object.assign(foto, { alt: descreverFoto(morador), loading: carregamento, decoding: 'async', src: buscarFoto(morador.foto ?? '') ?? '' });
+  return Object.assign(foto, { alt: descreverFoto(animal), loading: carregamento, decoding: 'async', src: buscarFoto(animal.foto ?? '') ?? '' });
 }

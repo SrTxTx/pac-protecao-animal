@@ -178,7 +178,7 @@ export const esquemaAnimais = z.array(
   })
 );
 
-const codigoDoCuidado = z.enum(['felv', 'fiv', 'tresPatas', 'visao', 'umOlho', 'locomocao', 'especial']);
+export const codigoDoCuidado = z.enum(['felv', 'fiv', 'tresPatas', 'visao', 'umOlho', 'locomocao', 'especial']);
 
 export const esquemaCuidadosDeSaude = z.record(codigoDoCuidado, z.object({ rotulo: z.string().min(1), texto: z.string().min(1) }));
 

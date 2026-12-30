@@ -1,18 +1,11 @@
 import type { Morador } from '../../game/src/conteudo/esquemas';
 import { esquemaMoradores } from '../../game/src/conteudo/esquemas';
 import moradoresJson from '../../game/src/conteudo/moradores.json';
-import saude from './saude.json';
 
 export type Fase = 'filhote' | 'adulto' | 'idoso';
 
-export interface Cuidado {
-  readonly rotulo: string;
-  readonly texto: string;
-}
-
 export interface AnimalParaAdocao extends Morador {
   readonly fase: Fase;
-  readonly cuidados: readonly Cuidado[];
 }
 
 export interface Filtro {
@@ -25,13 +18,12 @@ export interface Filtro {
 const IDADE_DO_IDOSO = 8;
 const PASSO_DA_RODA = 23;
 const MS_POR_DIA = 86_400_000;
-const cuidadosPorAnimal: Readonly<Record<string, readonly string[]>> = saude.animais;
-const explicacoes: Readonly<Record<string, Cuidado>> = saude.explicacoes;
+const acervo = esquemaMoradores.parse(moradoresJson);
 
-export const conferidoEm = saude.conferidoEm;
+export const conferidoEm = acervo.consultadaEm;
 export const SEM_FILTRO: Filtro = { especie: 'todas', porte: 'todos', fase: 'todas', soCuidados: false };
-export const animais: readonly AnimalParaAdocao[] = esquemaMoradores.parse(moradoresJson).animais.map(morador => ({
-  ...morador, fase: descobrirFase(morador.idade), cuidados: listarCuidados(morador.id)
+export const animais: readonly AnimalParaAdocao[] = acervo.animais.map(morador => ({
+  ...morador, fase: descobrirFase(morador.idade)
 }));
 
 export function descobrirFase(idade: string): Fase {
@@ -51,8 +43,4 @@ export function passaNoFiltro({ especie, porte, fase, cuidados }: AnimalParaAdoc
 export function ordenarParaODia(hoje: Date): readonly AnimalParaAdocao[] {
   const dia = Math.floor(hoje.getTime() / MS_POR_DIA);
   return animais.map((_, posicao) => animais[(dia * PASSO_DA_RODA + posicao * PASSO_DA_RODA) % animais.length]).filter(animal => animal !== undefined);
-}
-
-function listarCuidados(id: string): readonly Cuidado[] {
-  return (cuidadosPorAnimal[id] ?? []).flatMap(codigo => explicacoes[codigo] ?? []);
 }

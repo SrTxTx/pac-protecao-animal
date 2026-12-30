@@ -1,0 +1,9 @@
+{
+  "felv": {"rotulo":"FeLV+","texto":"Tem o vírus da leucemia felina. Ele passa de gato para gato, mas não para pessoas nem para cães. Precisa viver dentro de casa, sem gatos que não tenham o vírus, e ir ao veterinário com frequência. Com esses cuidados, pode viver bem."},
+  "fiv": {"rotulo":"FIV+","texto":"Tem o vírus da imunodeficiência felina. Ele passa entre gatos, quase sempre por mordida, mas não para pessoas nem para cães. Precisa viver dentro de casa e ir ao veterinário com frequência. Com esses cuidados, pode viver bem."},
+  "tresPatas": {"rotulo":"Três patinhas","texto":"Vive com três patinhas. Pergunte à FUJAMA o que ajuda no dia a dia."},
+  "visao": {"rotulo":"Enxerga pouco","texto":"Tem dificuldade para enxergar. Pergunte à FUJAMA como preparar a casa."},
+  "umOlho": {"rotulo":"Vive com um olho","texto":"Vive sem um dos olhos. Pergunte à FUJAMA se precisa de algum cuidado."},
+  "locomocao": {"rotulo":"Dificuldade para andar","texto":"Tem dificuldade para se locomover. Pergunte à FUJAMA como preparar a casa."},
+  "especial": {"rotulo":"Necessidades especiais","texto":"A FUJAMA informa que tem necessidades especiais. Pergunte quais são antes de decidir."}
+}

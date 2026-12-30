@@ -1,3 +1,4 @@
+import { listarCuidados } from '../../game/src/conteudo/cuidados-de-saude';
 import { criarBotao, criarElemento, obterElemento } from '../../game/src/interface/elementos';
 import { criarRetratoVivo } from '../../game/src/interface/retrato';
 import { buscarAnimal, conferidoEm } from './acervo';
@@ -34,7 +35,7 @@ export function abrirFichasPeloEndereco(): void {
 }
 
 function criarFicha(animal: AnimalParaAdocao, fechar: () => void): readonly HTMLElement[] {
-  const { nome, temperamento, cuidados } = animal;
+  const { nome, temperamento } = animal;
   const desenho = criarElemento('figure', { classe: 'desenho' }, [criarRetratoVivo(animal), criarElemento('figcaption', { texto: `${nome} no jogo` })]);
   const botaoDeFechar = Object.assign(criarBotao('Fechar', fechar), { className: 'fechar' });
   return [
@@ -43,7 +44,7 @@ function criarFicha(animal: AnimalParaAdocao, fechar: () => void): readonly HTML
       criarElemento('h2', { texto: nome }),
       criarElemento('p', { classe: 'jeito', texto: `${temperamento}.` }),
       criarMedidas(animal),
-      ...cuidados.map(({ rotulo, texto }) => criarElemento('div', { classe: 'cuidado' }, [criarElemento('h3', { texto: rotulo }), criarElemento('p', { texto })])),
+      ...listarCuidados(animal).map(({ rotulo, texto }) => criarElemento('div', { classe: 'cuidado' }, [criarElemento('h3', { texto: rotulo }), criarElemento('p', { texto })])),
       criarAcoes(animal),
       criarElemento('p', { classe: 'nota', texto: `Disponível na página da FUJAMA em ${conferidoEm}. Confirme com a equipe, porque a situação pode mudar.` })
     ]),

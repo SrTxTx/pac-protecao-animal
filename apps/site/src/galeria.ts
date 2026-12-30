@@ -1,3 +1,4 @@
+import { listarCuidados } from '../../game/src/conteudo/cuidados-de-saude';
 import { criarElemento, obterElemento } from '../../game/src/interface/elementos';
 import { ordenarParaODia, passaNoFiltro, SEM_FILTRO } from './acervo';
 import type { AnimalParaAdocao, Filtro } from './acervo';
@@ -38,7 +39,8 @@ export function lerFiltro(campos: FormData): Filtro {
 const escolher = <Valor extends string>(lido: string, aceitos: readonly Valor[], padrao: Valor): Valor => aceitos.find(aceito => aceito === lido) ?? padrao;
 
 function criarItem(animal: AnimalParaAdocao, carregamento: 'lazy' | 'eager'): HTMLElement {
-  const { nome, sexo, idade, porte, cuidados } = animal;
+  const { nome, sexo, idade, porte } = animal;
+  const cuidados = listarCuidados(animal);
   const ligacao = criarElemento('a', {}, [
     criarFoto(animal, carregamento),
     criarElemento('strong', { texto: nome }),

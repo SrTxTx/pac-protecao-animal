@@ -41,8 +41,6 @@ export const TEXTOS_DOS_MORADORES = {
   naFeira: 'Aqui a equipe acompanha tudo. Pergunte sempre antes de tocar.'
 } as const;
 
-const DOENCAS_DE_GATO = 'FIV e FeLV são doenças que só passam de gato para gato. Pessoas e cães não pegam. Com cuidado e uma casa segura, dá para viver bem.';
-
 const na = ({ sexo }: Nomeado): string => (sexo === 'fêmea' ? 'na' : 'no');
 const pronome = ({ sexo }: Nomeado): string => (sexo === 'fêmea' ? 'ela' : 'ele');
 const artigo = ({ sexo }: Nomeado): string => (sexo === 'fêmea' ? 'A' : 'O');
@@ -74,7 +72,6 @@ const NA_FEIRA: Readonly<Record<Convivio, (morador: Morador) => string>> = {
 };
 
 export const aconselhar = (morador: Morador, naFeira: boolean): string => (naFeira ? NA_FEIRA : NA_RUA)[morador.convivio](morador);
-export const explicarCuidado = ({ cuidado }: Morador): string | undefined => (cuidado && /FIV|FeLV/.test(cuidado) ? DOENCAS_DE_GATO : undefined);
 export const descreverMorador = ({ especie, sexo, idade, peso, porte }: Morador): string => `${especie} · ${sexo} · ${idade} · ${peso.toLocaleString('pt-BR')} kg · porte ${porte}`;
 export const contarConhecidos = (conhecidos: number, total: number): string => `Encontrados ${conhecidos}/${total}`;
 export const creditarFonte = (fonte: string, data: string): string => `Fotos, nomes e características: ${fonte}, consulta em ${data}. Os desenhos do jogo foram feitos a partir das fotos da FUJAMA. A situação de cada animal pode mudar.`;
@@ -169,7 +166,7 @@ const GUARDA_RESPONSAVEL = {
   Cão: 'Guarda responsável: cão precisa de um lugar seguro, sem acesso à rua, passeio com guia, vacina, castração e companhia todos os dias.'
 } as const;
 
-export function ensinarGuardaResponsavel({ especie, cuidado, convivio, visual }: Pick<Morador, 'especie' | 'visual'> & Partial<Pick<Morador, 'cuidado' | 'convivio'>>): string {
-  if (cuidado || convivio === 'especial') return GUARDA_RESPONSAVEL.especial;
+export function ensinarGuardaResponsavel({ especie, cuidados, visual }: Pick<Morador, 'especie' | 'cuidados' | 'visual'>): string {
+  if (cuidados.length > 0) return GUARDA_RESPONSAVEL.especial;
   return GUARDA_RESPONSAVEL[visual.filhote ? 'filhote' : especie];
 }

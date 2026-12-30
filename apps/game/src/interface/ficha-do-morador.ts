@@ -1,7 +1,8 @@
 import { moradores } from '../conteudo/biblioteca';
 import type { Morador } from '../conteudo/esquemas';
 import type { Progresso } from '../dominio/progresso';
-import { aconselhar, contarConhecidos, contarFamilias, contarOndeEsta, contarResgates, creditarFonte, descreverMorador, descreverSituacao, ensinarGuardaResponsavel, explicarCuidado, explicarProximoPasso, TEXTOS_DOS_MORADORES } from '../textos-dos-moradores';
+import { aconselhar, contarConhecidos, contarFamilias, contarOndeEsta, contarResgates, creditarFonte, descreverMorador, descreverSituacao, ensinarGuardaResponsavel, explicarProximoPasso, TEXTOS_DOS_MORADORES } from '../textos-dos-moradores';
+import { criarCuidados } from './cuidados-do-morador';
 import { criarElemento } from './elementos';
 import { criarImagensDoMorador } from './imagens-do-morador';
 import { criarItemDoCatalogo, criarItemOculto } from './item-do-catalogo';
@@ -14,13 +15,15 @@ export function criarFichaDoMorador(morador: Morador, progresso: Progresso): HTM
   return criarElemento('div', { classe: 'ficha morador' }, [
     ...apresentarMorador(morador, naFeira),
     criarElemento('p', { classe: 'proximo-passo', texto: explicarProximoPasso(morador, progresso) }),
-    criarElemento('p', { classe: 'subtitulo', texto: naFeira ? TEXTOS_DOS_MORADORES.naFeira : TEXTOS_DOS_MORADORES.naRua })
+    criarElemento('p', { classe: 'subtitulo', texto: naFeira ? TEXTOS_DOS_MORADORES.naFeira : TEXTOS_DOS_MORADORES.naRua }),
+    ...criarCuidados(morador)
   ]);
 }
 
 export function criarFichaDeConsulta(morador: Morador, progresso: Progresso): HTMLElement {
   return criarElemento('div', { classe: 'ficha morador' }, [
     ...apresentarMorador(morador, progresso.foiResgatado(morador.id)),
+    ...criarCuidados(morador),
     criarElemento('p', { classe: 'proximo-passo', texto: contarOndeEsta(morador, progresso) }),
     criarElemento('p', { classe: 'guarda-responsavel', texto: ensinarGuardaResponsavel(morador) })
   ]);
@@ -37,15 +40,13 @@ export function criarListaDeMoradores(progresso: Progresso, abrirFicha: AbrirFic
 }
 
 function apresentarMorador(morador: Morador, naFeira: boolean): HTMLElement[] {
-  const { nome, temperamento, cuidado } = morador;
-  const explicacao = explicarCuidado(morador);
+  const { nome, temperamento } = morador;
   return [
     criarElemento('h2', { texto: nome }),
     criarElemento('p', { classe: 'subtitulo', texto: descreverMorador(morador) }),
     criarImagensDoMorador(morador),
-    criarElemento('p', { classe: 'temperamento', texto: `${temperamento}${cuidado ? ` · ${cuidado}` : ''}` }),
-    criarElemento('p', { texto: aconselhar(morador, naFeira) }),
-    ...(explicacao ? [criarElemento('p', { texto: explicacao })] : [])
+    criarElemento('p', { classe: 'temperamento', texto: temperamento }),
+    criarElemento('p', { texto: aconselhar(morador, naFeira) })
   ];
 }
 

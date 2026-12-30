@@ -2,7 +2,8 @@ import { buscarAnimal, buscarMorador, buscarZona } from '../conteudo/biblioteca'
 import type { Animal, Caso } from '../conteudo/esquemas';
 import type { Progresso } from '../dominio/progresso';
 import { TEXTOS } from '../textos';
-import { apresentarAnimalDeVerdade, descreverMorador, ensinarGuardaResponsavel, explicarCuidado, TEXTOS_DOS_MORADORES } from '../textos-dos-moradores';
+import { apresentarAnimalDeVerdade, descreverMorador, ensinarGuardaResponsavel, TEXTOS_DOS_MORADORES } from '../textos-dos-moradores';
+import { criarCuidados } from './cuidados-do-morador';
 import { criarElemento } from './elementos';
 import { criarImagensDoMorador } from './imagens-do-morador';
 import { criarItemDoCatalogo } from './item-do-catalogo';
@@ -48,12 +49,11 @@ function montarFicha({ id, titulo }: Caso, animal: Animal, campos: readonly HTML
 
 function apresentarAnimalReal(animal: Animal): HTMLElement[] {
   const morador = buscarMorador(animal.moradorId);
-  const cuidado = explicarCuidado(morador);
   return [
     criarImagensDoMorador(morador, { animal, legenda: TEXTOS_DOS_MORADORES.noJogo }),
     criarElemento('p', { classe: 'animal-de-verdade', texto: apresentarAnimalDeVerdade(morador) }),
-    criarElemento('p', { classe: 'subtitulo', texto: [descreverMorador(morador), ...(morador.cuidado ? [morador.cuidado] : [])].join(' · ') }),
-    ...(cuidado ? [criarElemento('p', { texto: cuidado })] : [])
+    criarElemento('p', { classe: 'subtitulo', texto: descreverMorador(morador) }),
+    ...criarCuidados(morador)
   ];
 }
 

@@ -177,6 +177,10 @@ export const esquemaAnimais = z.array(
   })
 );
 
+const codigoDoCuidado = z.enum(['felv', 'fiv', 'tresPatas', 'visao', 'umOlho', 'locomocao', 'especial']);
+
+export const esquemaCuidadosDeSaude = z.record(codigoDoCuidado, z.object({ rotulo: z.string().min(1), texto: z.string().min(1) }));
+
 export const esquemaMoradores = z.object({
   fonte: z.string(),
   consultadaEm: z.string(),
@@ -192,7 +196,7 @@ export const esquemaMoradores = z.object({
       condicao,
       temperamento: z.string(),
       convivio: z.enum(['carinho', 'desconfiado', 'assustado', 'temperamental', 'semContato', 'especial', 'dormindo', 'conhecendo']),
-      cuidado: z.string().optional(),
+      cuidados: z.array(codigoDoCuidado).default([]),
       foto: z.string().regex(/^[a-z0-9-]+\.jpg$/).optional(),
       visual: visualDoAnimal
     })

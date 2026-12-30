@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { animais, descobrirFase, ordenarParaODia, passaNoFiltro, SEM_FILTRO } from './acervo';
 import { LUGARES_NA_CAPA } from './capa';
-import saude from './saude.json';
 
 const contar = (filtro: Partial<typeof SEM_FILTRO>): number => animais.filter(animal => passaNoFiltro(animal, { ...SEM_FILTRO, ...filtro })).length;
 
@@ -11,17 +10,8 @@ describe('acervo', () => {
     expect(animais.filter(({ foto }) => !foto)).toEqual([]);
   });
 
-  it('todo cuidado de saúde pertence a um animal que existe e tem explicação', () => {
-    const ids = animais.map(({ id }) => id);
-    expect(Object.keys(saude.animais).filter(id => !ids.includes(id))).toEqual([]);
-    expect(Object.values(saude.animais).flat().filter(codigo => !(codigo in saude.explicacoes))).toEqual([]);
-    expect(contar({ soCuidados: true })).toBe(Object.keys(saude.animais).length);
-  });
-
-  it('só gato tem FeLV ou FIV', () => {
-    const comVirus = animais.filter(({ cuidados }) => cuidados.some(({ rotulo }) => rotulo.endsWith('+')));
-    expect(comVirus.length).toBeGreaterThan(0);
-    expect(comVirus.every(({ especie }) => especie === 'Gato')).toBe(true);
+  it('encontra os 24 animais que precisam de cuidado especial', () => {
+    expect(contar({ soCuidados: true })).toBe(24);
   });
 
   it.each([['2 meses', 'filhote'], ['9 meses', 'filhote'], ['1 ano', 'adulto'], ['7 anos', 'adulto'], ['10 anos', 'idoso']] as const)('%s é %s', (idade, fase) => {

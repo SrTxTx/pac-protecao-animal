@@ -12,6 +12,8 @@
 }
 .imagens-do-morador .retrato { width: var(--largura-do-desenho); height: auto; aspect-ratio: 6 / 5; }
 .animal-de-verdade { padding: 8px 12px; color: var(--noite-funda); background: var(--creme); border-left: 4px solid var(--ouro); }
+.cuidado-de-saude { display: grid; gap: 2px; padding: 8px 12px; color: var(--noite-funda); background: #ffd9b8; text-align: left; }
+.cuidado-de-saude strong { font-size: calc(24px * var(--texto)); font-weight: 400; line-height: 1; color: #8f3325; }
 .guarda-responsavel { padding: 8px 12px; background: var(--roxo); border-left: 4px solid var(--ouro); text-align: left; }
 .catalogo .com-ficha { display: block; min-height: 0; padding: 0; background: none; border: 0; }
 .com-ficha button {
@@ -21,7 +23,7 @@
 .com-familia button { border-color: #ff7f96; }
 .com-ficha button:focus-visible { outline-width: 4px; background: var(--roxo-claro); }
 .folha:has(> .catalogo) { scroll-padding-block: 12px 80px; }
-.catalogo + .escolhas, .ficha + .escolhas { position: sticky; z-index: 1; bottom: -24px; padding: 8px 0; background: var(--noite); }
+.catalogo + .escolhas, .ficha + .escolhas { position: sticky; z-index: 1; bottom: -24px; padding: 8px 0; background: var(--noite); box-shadow: 0 0 0 3px var(--noite); }
 @media (max-width: 600px) {
   .catalogo + .escolhas, .ficha + .escolhas { bottom: -20px; }
   .imagens-do-morador { --altura-da-foto: min(180px, 40vw); --largura-da-foto: min(220px, 42vw); --largura-do-desenho: min(150px, 28vw); gap: 8px; }

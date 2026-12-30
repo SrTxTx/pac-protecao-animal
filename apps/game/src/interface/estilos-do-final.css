@@ -1,24 +1,38 @@
 .conquistas { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .conquistas li { padding: 6px 12px; color: var(--ouro); background: var(--roxo); border: 3px solid var(--noite-funda); }
-.relatorio ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.relatorio li { display: grid; grid-template-columns: 1fr fit-content(50%); gap: 3px 12px; }
+.total-do-relatorio { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+.total-do-relatorio strong { font-size: calc(46px * var(--texto)); font-weight: 400; line-height: 1; color: var(--ouro); }
+.relatorio ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.relatorio li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 12px; padding: 10px 12px; background: var(--roxo); border: 3px solid var(--noite-funda); }
 .relatorio li strong { font-weight: 400; color: var(--ouro); }
+.relatorio li span { font-size: calc(20px * var(--texto)); color: var(--creme-suave); text-align: right; }
 .relatorio li .trilho, .relatorio li p { grid-column: 1 / -1; }
 .relatorio li p { margin: 0; color: var(--creme-suave); font-size: calc(20px * var(--texto)); }
 .ajuda dl { margin: 0; }
 .ajuda dt { color: var(--ouro); }
 .ajuda dd { margin: 0; }
-.ajuda dd + dd { color: var(--creme-suave); font-size: calc(20px * var(--texto)); }
-.ajuda dd + dt { margin-top: 10px; }
-.ajuda h3 { margin: 16px 0 6px; font-size: calc(27px * var(--texto)); font-weight: 400; color: var(--ouro); }
+.ajuda .canais { display: grid; gap: 8px; }
+.ajuda .canais div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 14px; padding: 8px 12px; background: var(--roxo); border: 3px solid var(--noite-funda); }
+.ajuda .canais dt { font-size: calc(19px * var(--texto)); line-height: 1.1; }
+.ajuda .contato { grid-row: 1 / span 2; margin: 0; font-size: calc(24px * var(--texto)); line-height: 1.1; text-align: right; }
+.ajuda .contato a { color: var(--agua); white-space: nowrap; }
+.ajuda .canais dd + dd { font-size: calc(18px * var(--texto)); line-height: 1.15; color: var(--creme-suave); }
+.ajuda .formas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.ajuda .formas dd { font-size: calc(20px * var(--texto)); line-height: 1.15; color: var(--creme-suave); }
+.ajuda h3 { margin: 12px 0 2px; font-size: calc(27px * var(--texto)); font-weight: 400; color: var(--ouro); }
 .ajuda .aviso { padding: 8px 12px; background: var(--roxo); border-left: 6px solid var(--ouro); }
-.ajuda .pagina { display: flex; align-items: center; gap: 18px; margin: 16px 0 8px; }
-.ajuda .codigo-qr { flex: none; width: 164px; height: 164px; }
-.ajuda a { display: flex; align-items: center; min-height: 44px; color: var(--agua); }
+.ajuda .pagina { display: flex; align-items: center; gap: 18px; margin: 8px 0; padding: 10px 12px; background: var(--noite-funda); border: 3px solid var(--roxo); }
+.ajuda .codigo-qr { flex: none; width: 148px; height: 148px; }
+.ajuda a { color: var(--agua); }
+.ajuda .pagina a { display: flex; align-items: center; min-height: 44px; }
 .ajuda a:focus-visible { outline: 3px solid var(--ouro); }
 .relatorio + .escolhas, .ajuda + .escolhas { position: sticky; bottom: -24px; padding: 8px 0; background: var(--noite); }
 @media (max-width: 600px) {
   .relatorio li { grid-template-columns: 1fr; }
+  .relatorio li span { text-align: left; }
+  .ajuda .canais div { grid-template-columns: 1fr; }
+  .ajuda .contato { grid-row: auto; text-align: left; }
+  .ajuda .formas { grid-template-columns: 1fr; }
   .ajuda .pagina { flex-direction: column; align-items: flex-start; gap: 8px; }
   .relatorio + .escolhas, .ajuda + .escolhas { bottom: -20px; }
 }

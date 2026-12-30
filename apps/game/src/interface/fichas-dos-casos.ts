@@ -19,6 +19,7 @@ export function criarItemDoCaso(caso: Caso, progresso: Progresso, abrirFicha: Ab
   const item = {
     animal: buscarAnimal(caso.animalId),
     situacao: completa ? TEXTOS.fichaCompleta : TEXTOS.fichaDescoberta,
+    ...(completa ? { realce: 'completa' as const } : {}),
     criarFicha: () => (completa ? criarFichaConcluida(caso) : criarFichaEmAberto(caso))
   };
   return criarItemDoCatalogo(item, abrirFicha);

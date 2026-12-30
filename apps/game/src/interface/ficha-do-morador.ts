@@ -5,7 +5,7 @@ import { aconselhar, contarConhecidos, contarFamilias, contarOndeEsta, contarRes
 import { criarCuidados, explicarCuidados } from './cuidados-do-morador';
 import { criarElemento } from './elementos';
 import { criarImagensDoMorador } from './imagens-do-morador';
-import { criarItemDoCatalogo, criarItemOculto } from './item-do-catalogo';
+import { criarCabecalhoDaColecao, criarFaltantes, criarItemDoCatalogo } from './item-do-catalogo';
 import type { AbrirFicha } from './item-do-catalogo';
 
 const total = moradores.animais.length;
@@ -30,10 +30,12 @@ export function criarFichaDeConsulta(morador: Morador, progresso: Progresso): HT
 }
 
 export function criarListaDeMoradores(progresso: Progresso, abrirFicha: AbrirFicha): HTMLElement {
-  return criarElemento('section', { classe: 'moradores' }, [
-    criarElemento('h2', { texto: TEXTOS_DOS_MORADORES.titulo }),
-    criarElemento('p', { classe: 'subtitulo', texto: `${contarConhecidos(progresso.contarConhecidos(), total)}. ${contarResgates(progresso.contarResgatados(), total)}. ${contarFamilias(progresso.contarAdotados())}. ${TEXTOS_DOS_MORADORES.convite}` }),
-    criarElemento('ul', {}, moradores.animais.map(morador => criarItemDoMorador(morador, progresso, abrirFicha))),
+  const conhecidos = moradores.animais.filter(({ id }) => progresso.conhece(id));
+  return criarElemento('section', { classe: 'moradores colecao' }, [
+    criarCabecalhoDaColecao(TEXTOS_DOS_MORADORES.titulo, contarConhecidos(conhecidos.length, total), conhecidos.length / total),
+    criarElemento('p', { classe: 'subtitulo', texto: `${contarResgates(progresso.contarResgatados(), total)}. ${contarFamilias(progresso.contarAdotados())}. ${TEXTOS_DOS_MORADORES.convite}` }),
+    criarElemento('ul', {}, conhecidos.map(morador => criarItemDoMorador(morador, progresso, abrirFicha))),
+    ...criarFaltantes(total - conhecidos.length, TEXTOS_DOS_MORADORES.comoDescobrir),
     criarElemento('p', { texto: `${TEXTOS_DOS_MORADORES.naVidaReal} ${TEXTOS_DOS_MORADORES.adotar}` }),
     explicarCuidados(),
     criarElemento('p', { classe: 'subtitulo', texto: creditarFonte(moradores.fonte, moradores.consultadaEm) })
@@ -52,11 +54,10 @@ function apresentarMorador(morador: Morador, naFeira: boolean): HTMLElement[] {
 }
 
 function criarItemDoMorador(morador: Morador, progresso: Progresso, abrirFicha: AbrirFicha): HTMLElement {
-  if (!progresso.conhece(morador.id)) return criarItemOculto(TEXTOS_DOS_MORADORES.comoDescobrir);
   const item = {
     animal: morador,
     situacao: descreverSituacao(morador, progresso),
-    comFamilia: progresso.temFamilia(morador.id),
+    ...(progresso.temFamilia(morador.id) ? { realce: 'familia' as const } : {}),
     criarFicha: () => criarFichaDeConsulta(morador, progresso)
   };
   return criarItemDoCatalogo(item, abrirFicha);

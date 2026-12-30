@@ -9,6 +9,7 @@ export class ElementoDeTeste {
   children: ElementoDeTeste[] = [];
   parentElement: ElementoDeTeste | null = null;
   readonly dataset: Record<string, string> = {};
+  readonly style: Record<string, string> = {};
   readonly atributos = new Map<string, string>();
   private readonly ouvintes = new Map<string, Ouvinte>();
 

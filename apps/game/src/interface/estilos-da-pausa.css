@@ -1,6 +1,16 @@
-.pausa { text-align: center; }
-.pausa + .escolhas { flex-direction: column; align-items: center; }
-.pausa + .escolhas button { width: min(340px, 100%); }
+.pausa, .aviso-de-saida { text-align: center; }
+.pausa .andamento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0 0; }
+.pausa .andamento div { padding: 8px 6px; background: var(--roxo); border: 3px solid var(--noite-funda); }
+.pausa .andamento dt { font-size: calc(17px * var(--texto)); line-height: 1.1; color: var(--creme-suave); }
+.pausa .andamento dd { margin: 2px 0 0; font-size: calc(27px * var(--texto)); line-height: 1; color: var(--ouro); }
+.pausa + .escolhas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pausa + .escolhas button { min-width: 0; }
+.pausa + .escolhas [data-cancelar] { grid-column: 1 / -1; color: #2a1a22; background: var(--ouro); box-shadow: inset 0 3px 0 #ffe9a9, inset 0 -4px 0 #c98a3c; }
+.pausa + .escolhas [data-cancelar]:hover { background: #ffd67c; }
+.pausa + .escolhas [data-cancelar]:focus-visible { outline-color: var(--creme); }
+.descrito { display: grid; justify-items: start; gap: 3px; padding: 10px 14px; text-align: left; line-height: 1.1; }
+.descrito strong { font-weight: 400; color: var(--ouro); }
+.descrito small { font-size: calc(17px * var(--texto)); color: var(--creme-suave); }
 .opcoes-do-jogo + .escolhas { position: sticky; bottom: -24px; padding: 8px 0; background: var(--noite); }
 .grupo-de-opcoes h3 { margin: 14px 0 6px; font-size: calc(24px * var(--texto)); font-weight: 400; color: var(--ouro); }
 .fileira-de-opcoes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
@@ -11,6 +21,8 @@
 .por-escrever { color: transparent; }
 .so-leitor-de-tela { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 600px) {
+  .pausa .andamento { grid-template-columns: 1fr 1fr; }
+  .pausa + .escolhas { grid-template-columns: 1fr; }
   .opcoes-do-jogo + .escolhas { bottom: -20px; }
   .escolha-de-estatisticas .fileira-de-opcoes { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
 }

@@ -10,6 +10,7 @@ export const TEXTOS_DOS_MORADORES = {
   naVidaReal: 'Na vida real, estes animais já foram resgatados e esperam uma família na FUJAMA.',
   adotar: 'Para adotar: Fujama, (47) 3409-0290 ou WhatsApp (47) 99258-2618.',
   naoConhecido: 'Ainda não encontrado',
+  marcaDeOculto: '?',
   comoDescobrir: 'Procure pela cidade',
   comoDescobrirCaso: 'Siga o rádio',
   comoAbrir: 'Escolha um animal para abrir a ficha dele.',
@@ -76,6 +77,7 @@ const NA_FEIRA: Readonly<Record<Convivio, (morador: Morador) => string>> = {
 export const aconselhar = (morador: Morador, naFeira: boolean): string => (naFeira ? NA_FEIRA : NA_RUA)[morador.convivio](morador);
 export const descreverMorador = ({ especie, sexo, idade, peso, porte }: Morador): string => `${especie} · ${sexo} · ${idade} · ${peso.toLocaleString('pt-BR')} kg · porte ${porte}`;
 export const contarConhecidos = (conhecidos: number, total: number): string => `Encontrados ${conhecidos}/${total}`;
+export const contarFaltantes = (quantos: number, comoDescobrir: string): string => `${quantos === 1 ? 'Falta 1' : `Faltam ${quantos}`}. ${comoDescobrir}.`;
 export const creditarFonte = (fonte: string, data: string): string => `Fotos, nomes e características: ${fonte}, consulta em ${data}. Os desenhos do jogo foram feitos a partir das fotos da FUJAMA. A situação de cada animal pode mudar.`;
 export const ROTULO_DA_APROXIMACAO: Readonly<Record<Aproximacao, string>> = {
   voz: 'Falar baixo', respiracao: 'Esperar com calma', agua: 'Dar água', escudo: 'Proteger o sono', melodia: 'Assobiar baixinho', folhas: 'Levar água sem barulho'

@@ -71,7 +71,8 @@ export const TEXTOS = {
   todosResgatados: 'Todos os animais perdidos já foram resgatados!',
   relatorio: 'O que você aprendeu',
   comoLerORelatorio: 'Aqui aparece quantas vezes você acertou de primeira. Errar também ensina: você tentou de novo até achar a resposta segura.',
-  semRespostas: 'Sem respostas guardadas nesta partida',
+  semRespostas: 'Ainda sem respostas',
+  casos: 'Casos',
   comoAjudar: 'Como ajudar de verdade',
   animaisDeVerdade: 'Os 12 animais dos casos existem de verdade. Eles estão em segurança com a FUJAMA e podem estar esperando uma família. O que você viu aqui só aconteceu no jogo.',
   avisoDoCanal: 'O jogo não recebe denúncias. Peça a um adulto para fazer o contato.',
@@ -168,6 +169,15 @@ export const TEMAS_DO_RELATORIO: Readonly<Record<Tema, { nome: string; lembrete:
   decisao: { nome: 'Escolher o que fazer', lembrete: 'Não confronte e não publique. Avise o canal oficial, com um adulto.' }
 };
 export const contarAcertos = ({ dePrimeira, total }: ResumoDoTema): string => (total ? `${dePrimeira} de ${total} de primeira` : TEXTOS.semRespostas);
+export const descreverTotalDoRelatorio = (total: number): string => `de ${contar(total, 'resposta', 'respostas')} de primeira`;
+export const DESCRICOES_DO_MENU: Readonly<Record<string, string>> = {
+  [TEXTOS.catalogo]: 'Fichas dos casos e dos animais que você encontrou',
+  [TEXTOS.relatorio]: 'Seus acertos de primeira, tema por tema',
+  [TEXTOS.opcoes]: 'Som, tamanho do texto e movimento',
+  [TEXTOS.comoAjudar]: 'Telefones e contatos da FUJAMA',
+  [TEXTOS.voltarAoMapa]: 'Sair desta cena e voltar à cidade'
+};
+export const ROTULOS_DO_ANDAMENTO = { zona: 'Área', fichas: 'Fichas completas', patinhas: 'Patinhas', resgatados: 'Resgatados' } as const;
 export const avisarConferencia = (data: string): string => `Contatos conferidos no site da prefeitura em ${data}. Eles podem mudar: confira na página antes de usar.`;
 export const contarConquistas = (casos: number, patinhas: number, resgatados: number, comFamilia: number): readonly string[] => [
   contar(casos, 'caso concluído', 'casos concluídos'), contar(patinhas, 'patinha', 'patinhas'), contar(resgatados, 'animal resgatado', 'animais resgatados'), `${comFamilia} com família`

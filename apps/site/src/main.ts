@@ -1,5 +1,8 @@
 import '@fontsource/vt323/latin-400.css';
+import '@fontsource/pixelify-sans/latin-600.css';
+import '@fontsource/pixelify-sans/latin-700.css';
 import './estilos.css';
+import './secoes.css';
 import { listarTodosOsCuidados } from '../../game/src/conteudo/cuidados-de-saude';
 import { criarElemento, obterElemento } from '../../game/src/interface/elementos';
 import { animais, conferidoEm } from './acervo';
@@ -13,4 +16,4 @@ reunirAnimaisNaCapa();
 porAnimaisDePe();
 montarGaleria();
 abrirFichasPeloEndereco();
-obterElemento('explicacoes').append(...listarTodosOsCuidados().flatMap(({ rotulo, texto }) => [criarElemento('dt', { texto: rotulo }), criarElemento('dd', { texto })]));
+obterElemento('explicacoes').append(...listarTodosOsCuidados().map(({ rotulo, texto }) => criarElemento('div', {}, [criarElemento('dt', { texto: rotulo }), criarElemento('dd', { texto })])));

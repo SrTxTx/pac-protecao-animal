@@ -39,13 +39,13 @@ export function lerFiltro(campos: FormData): Filtro {
 const escolher = <Valor extends string>(lido: string, aceitos: readonly Valor[], padrao: Valor): Valor => aceitos.find(aceito => aceito === lido) ?? padrao;
 
 function criarItem(animal: AnimalParaAdocao, carregamento: 'lazy' | 'eager'): HTMLElement {
-  const { nome, sexo, idade, porte } = animal;
+  const { nome, especie, sexo, idade, porte } = animal;
   const cuidados = listarCuidados(animal);
   const ligacao = criarElemento('a', {}, [
-    criarFoto(animal, carregamento),
-    criarElemento('strong', { texto: nome }),
-    criarElemento('span', { texto: `${sexo}, ${idade}, porte ${porte}` }),
-    ...(cuidados.length ? [criarElemento('em', { texto: cuidados.map(({ rotulo }) => rotulo).join(', ') })] : [])
+    criarElemento('span', { classe: 'foto' }, [criarFoto(animal, carregamento), criarElemento('span', { classe: 'especie', texto: especie })]),
+    criarElemento('strong', { classe: 'nome', texto: nome }),
+    criarElemento('span', { classe: 'resumo', texto: `${sexo}, ${idade}, porte ${porte}` }),
+    ...(cuidados.length ? [criarElemento('em', { classe: 'alerta', texto: cuidados.map(({ rotulo }) => rotulo).join(', ') })] : [])
   ]);
   ligacao.href = `#animal/${animal.id}`;
   return criarElemento('li', {}, [ligacao]);

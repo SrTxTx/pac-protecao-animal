@@ -1,5 +1,14 @@
 import { criarBotao, criarElemento } from './elementos';
 
+export interface OpcaoDescrita {
+  readonly rotulo: string;
+  readonly descricao: string;
+}
+
+export type Opcao = string | OpcaoDescrita;
+
+const lerRotulo = (opcao: Opcao): string => (typeof opcao === 'string' ? opcao : opcao.rotulo);
+
 export class Janela {
   constructor(private readonly container: HTMLElement) {}
 
@@ -11,10 +20,11 @@ export class Janela {
     await this.escolher(conteudo, [rotulo]);
   }
 
-  escolher(conteudo: HTMLElement, rotulos: readonly string[], aoCancelar = rotulos.length === 1 ? rotulos[0] : undefined): Promise<string> {
+  escolher(conteudo: HTMLElement, opcoes: readonly Opcao[], aoCancelar = opcoes.length === 1 ? opcoes.map(lerRotulo)[0] : undefined): Promise<string> {
     return new Promise(resolver => {
-      const botoes = rotulos.map(rotulo => {
-        const botao = criarBotao(rotulo, () => {
+      const botoes = opcoes.map(opcao => {
+        const rotulo = lerRotulo(opcao);
+        const botao = criarBotaoDaOpcao(opcao, () => {
           this.fechar();
           resolver(rotulo);
         });
@@ -57,4 +67,12 @@ export class Janela {
       if (vizinho instanceof HTMLElement && vizinho !== this.container) vizinho.inert = travado;
     });
   }
+}
+
+function criarBotaoDaOpcao(opcao: Opcao, aoClicar: () => void): HTMLButtonElement {
+  if (typeof opcao === 'string') return criarBotao(opcao, aoClicar);
+  const botao = criarBotao('', aoClicar);
+  botao.className = 'descrito';
+  botao.append(criarElemento('strong', { texto: opcao.rotulo }), criarElemento('small', { texto: opcao.descricao }));
+  return botao;
 }

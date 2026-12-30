@@ -3,10 +3,12 @@ import type { Encerramento } from '../conteudo/encerramento';
 import type { Progresso } from '../dominio/progresso';
 import { resumirPorTema } from '../dominio/relatorio';
 import type { ResumoDoTema } from '../dominio/relatorio';
-import { avisarConferencia, contarAcertos, contarConquistas, TEMAS_DO_RELATORIO, TEXTOS } from '../textos';
+import { avisarConferencia, contarAcertos, contarConquistas, descreverTotalDoRelatorio, TEMAS_DO_RELATORIO, TEXTOS } from '../textos';
 import { criarElemento } from './elementos';
 import { desenharCodigoQr } from './imagem-do-qr';
 import { desenharSelo } from './selo';
+
+const TELEFONE = /(\(\d{2}\) \d{4,5}-\d{4})/;
 
 export function criarTelaDoSeloFinal(progresso: Progresso): HTMLElement {
   const resgatados = progresso.contarResgatados();
@@ -21,11 +23,20 @@ export function criarTelaDoSeloFinal(progresso: Progresso): HTMLElement {
 }
 
 export function criarRelatorio(progresso: Progresso): HTMLElement {
+  const resumos = resumirPorTema(progresso.listarPrimeirasRespostas());
   return criarElemento('div', { classe: 'relatorio' }, [
     criarElemento('h2', { texto: TEXTOS.relatorio }),
     criarElemento('p', { classe: 'subtitulo', texto: TEXTOS.comoLerORelatorio }),
-    criarElemento('ul', {}, resumirPorTema(progresso.listarPrimeirasRespostas()).map(criarLinhaDoTema))
+    ...criarTotalDoRelatorio(resumos),
+    criarElemento('ul', {}, resumos.map(criarLinhaDoTema))
   ]);
+}
+
+function criarTotalDoRelatorio(resumos: readonly ResumoDoTema[]): HTMLElement[] {
+  const dePrimeira = resumos.reduce((soma, resumo) => soma + resumo.dePrimeira, 0);
+  const total = resumos.reduce((soma, resumo) => soma + resumo.total, 0);
+  if (total === 0) return [];
+  return [criarElemento('p', { classe: 'total-do-relatorio' }, [criarElemento('strong', { texto: String(dePrimeira) }), criarElemento('span', { texto: descreverTotalDoRelatorio(total) })])];
 }
 
 function criarLinhaDoTema(resumo: ResumoDoTema): HTMLElement {
@@ -44,7 +55,7 @@ export function criarTelaDeAjuda({ canais, formasDeAjudar, pagina, conferidoEm }
   return criarElemento('div', { classe: 'ajuda' }, [
     criarElemento('h2', { texto: TEXTOS.comoAjudar }),
     criarElemento('p', { classe: 'aviso', texto: TEXTOS.avisoDoCanal }),
-    criarElemento('dl', {}, canais.flatMap(({ assunto, contato, detalhe }) => criarItem(assunto, contato, detalhe))),
+    criarElemento('dl', { classe: 'canais' }, canais.map(({ assunto, contato, detalhe }) => criarItem(assunto, [criarContato(contato), criarElemento('dd', { texto: detalhe })]))),
     criarElemento('p', { classe: 'aviso', texto: TEXTOS.animaisDeVerdade }),
     criarElemento('div', { classe: 'pagina' }, [
       desenharCodigoQr(pagina.endereco, pagina.rotulo),
@@ -52,12 +63,23 @@ export function criarTelaDeAjuda({ canais, formasDeAjudar, pagina, conferidoEm }
     ]),
     criarElemento('p', { classe: 'subtitulo', texto: avisarConferencia(conferidoEm) }),
     criarElemento('h3', { texto: TEXTOS.outrasFormas }),
-    criarElemento('dl', {}, formasDeAjudar.flatMap(({ nome, texto }) => criarItem(nome, texto)))
+    criarElemento('dl', { classe: 'formas' }, formasDeAjudar.map(({ nome, texto }) => criarItem(nome, [criarElemento('dd', { texto })])))
   ]);
 }
 
-function criarItem(termo: string, ...descricoes: readonly string[]): HTMLElement[] {
-  return [criarElemento('dt', { texto: termo }), ...descricoes.map(texto => criarElemento('dd', { texto }))];
+function criarItem(termo: string, descricoes: readonly HTMLElement[]): HTMLElement {
+  return criarElemento('div', {}, [criarElemento('dt', { texto: termo }), ...descricoes]);
+}
+
+function criarContato(contato: string): HTMLElement {
+  const partes = contato.split(TELEFONE).map(parte => (TELEFONE.test(parte) ? criarLigacao(parte) : document.createTextNode(parte)));
+  return criarElemento('dd', { classe: 'contato' }, partes);
+}
+
+function criarLigacao(telefone: string): HTMLAnchorElement {
+  const ligacao = criarElemento('a', { texto: telefone });
+  ligacao.href = `tel:+55${telefone.replace(/\D/g, '')}`;
+  return ligacao;
 }
 
 function criarLink({ rotulo, endereco }: Encerramento['pagina']): HTMLAnchorElement {

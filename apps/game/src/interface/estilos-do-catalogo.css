@@ -1,0 +1,28 @@
+.catalogo { display: grid; gap: 10px; }
+.colecao { display: grid; gap: 10px; padding-top: 10px; border-top: 3px solid var(--roxo); }
+.cabecalho-da-colecao { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 12px; }
+.cabecalho-da-colecao h3 { margin: 0; font-size: calc(28px * var(--texto)); font-weight: 400; line-height: 1.1; color: var(--ouro); }
+.cabecalho-da-colecao span { font-size: calc(20px * var(--texto)); color: var(--creme-suave); }
+.cabecalho-da-colecao .trilho { grid-column: 1 / -1; }
+.catalogo ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.catalogo ul:empty { display: none; }
+.com-ficha button {
+  display: grid; place-items: center; align-content: center; gap: 3px; width: 100%; height: 100%; min-height: 134px; padding: 6px 6px 8px;
+  font-size: calc(19px * var(--texto)); line-height: 1.1; text-align: center;
+}
+.com-ficha button:focus-visible { outline-width: 4px; background: var(--roxo-claro); }
+.com-ficha .retrato { width: 96px; height: 80px; }
+.com-ficha strong { font-weight: 400; }
+.com-ficha .situacao { padding: 1px 8px; font-size: calc(16px * var(--texto)); color: var(--noite-funda); background: var(--creme-suave); }
+.realce-completa .situacao { background: var(--ouro); }
+.realce-familia .situacao { background: #ff7f96; }
+.realce-familia button { border-color: #ff7f96; }
+.faltam { margin: 0; font-size: calc(20px * var(--texto)); color: var(--creme-suave); }
+.catalogo .ocultos { display: flex; flex-wrap: wrap; gap: 6px; }
+.catalogo .oculta { display: grid; place-items: center; width: 40px; height: 40px; color: var(--roxo-claro); border: 2px dashed var(--roxo-claro); }
+.catalogo .oculta strong { font-size: calc(26px * var(--texto)); font-weight: 400; line-height: 1; }
+.folha:has(> .catalogo) { scroll-padding-block: 12px 80px; }
+@media (max-width: 600px) {
+  .catalogo ul { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .com-ficha .retrato { width: 84px; height: 70px; }
+}

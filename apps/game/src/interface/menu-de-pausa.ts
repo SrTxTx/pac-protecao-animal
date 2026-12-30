@@ -4,7 +4,7 @@ import { TEXTOS } from '../textos';
 import { abrirCatalogo } from './catalogo-aberto';
 import type { GuardaDasPreferencias } from './guarda-das-preferencias';
 import type { Janela } from './janela';
-import { criarAvisoDeSaida, criarTelaDePausa, mostrarOpcoes } from './telas-de-pausa';
+import { criarAvisoDeSaida, criarTelaDePausa, descreverOpcaoDoMenu, mostrarOpcoes } from './telas-de-pausa';
 import { criarRelatorio, criarTelaDeAjuda } from './telas-do-final';
 
 export interface JogoPausavel {
@@ -29,8 +29,8 @@ export class MenuDePausa {
 
   private async percorrer(): Promise<boolean> {
     const saida = this.jogo.foraDoMapa ? [TEXTOS.voltarAoMapa] : [];
-    const rotulos = [TEXTOS.voltarAoJogo, TEXTOS.catalogo, TEXTOS.relatorio, TEXTOS.opcoes, TEXTOS.comoAjudar, ...saida];
-    const escolha = await this.janela.escolher(criarTelaDePausa(this.progresso), rotulos, TEXTOS.voltarAoJogo);
+    const telas = [TEXTOS.catalogo, TEXTOS.relatorio, TEXTOS.opcoes, TEXTOS.comoAjudar, ...saida].map(descreverOpcaoDoMenu);
+    const escolha = await this.janela.escolher(criarTelaDePausa(this.progresso), [TEXTOS.voltarAoJogo, ...telas], TEXTOS.voltarAoJogo);
     if (escolha === TEXTOS.voltarAoJogo) return false;
     if (escolha === TEXTOS.voltarAoMapa && (await this.confirmarSaida())) return true;
     await this.mostrarTela(escolha);

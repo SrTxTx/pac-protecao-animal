@@ -61,7 +61,7 @@ function criarCuidado(animal: AnimalParaAdocao): readonly HTMLElement[] {
 
 function criarMedidas({ especie, sexo, idade, peso, porte }: AnimalParaAdocao): HTMLElement {
   const medidas = [['Espécie', especie], ['Sexo', sexo], ['Idade', idade], ['Peso', `${peso.toLocaleString('pt-BR')} kg`], ['Porte', porte]] as const;
-  return criarElemento('dl', {}, medidas.map(([termo, valor]) => criarElemento('div', {}, [criarElemento('dt', { texto: termo }), criarElemento('dd', { texto: valor })])));
+  return criarElemento('dl', { classe: 'medidas' }, medidas.map(([termo, valor]) => criarElemento('div', {}, [criarElemento('dt', { texto: termo }), criarElemento('dd', { texto: valor })])));
 }
 
 function criarAcoes(animal: AnimalParaAdocao): HTMLElement {

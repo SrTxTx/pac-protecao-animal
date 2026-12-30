@@ -24,6 +24,7 @@ import './interface/estilos-da-decisao.css';
 import './interface/estilos-do-final.css';
 import './interface/estilos-da-pausa.css';
 import './interface/estilos-das-fichas.css';
+import './interface/estilos-do-catalogo.css';
 import { criarEntregaPelaRede, EnvioDeEstatisticas } from './interface/envio-de-estatisticas';
 import { FaixaDaArea } from './interface/faixa-da-area';
 import { GuardaDaPartida } from './interface/guarda-da-partida';

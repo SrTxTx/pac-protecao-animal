@@ -85,11 +85,6 @@ button:focus-visible { outline: 3px solid var(--ouro); outline-offset: 0; }
 .ficha dl { margin: 10px 0 0; }
 .ficha dt { color: var(--ouro); }
 .ficha dd { margin: 0 0 8px; }
-.catalogo ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
-.catalogo li { display: grid; place-items: center; align-content: center; min-height: 128px; padding: 6px; font-size: calc(18px * var(--texto)); text-align: center; background: var(--roxo); border: 3px solid var(--noite-funda); }
-.catalogo .oculta { color: var(--creme-suave); background: transparent; border: 2px dashed var(--roxo-claro); }
-.catalogo .oculta strong { font-size: calc(39px * var(--texto)); }
-.catalogo .retrato { width: 96px; height: 80px; }
 @media (pointer: coarse) { .toque { display: flex; } }
 @media (max-width: 600px) {
   .painel { font-size: calc(21px * var(--texto)); padding: 12px 14px; }

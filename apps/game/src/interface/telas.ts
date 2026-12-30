@@ -6,8 +6,9 @@ import { TEXTOS_DOS_MORADORES } from '../textos-dos-moradores';
 import { criarElemento } from './elementos';
 import { criarListaDeMoradores } from './ficha-do-morador';
 import { criarItemDoCaso } from './fichas-dos-casos';
-import { criarItemOculto } from './item-do-catalogo';
+import { criarCabecalhoDaColecao, criarFaltantes } from './item-do-catalogo';
 import type { AbrirFicha } from './item-do-catalogo';
+import type { Caso } from '../conteudo/esquemas';
 import { criarRetrato } from './retrato';
 import { desenharSelo } from './selo';
 
@@ -44,15 +45,22 @@ export function criarAvisoDeRecomeco(): HTMLElement {
 
 export function criarCatalogo(progresso: Progresso, abrirFicha: AbrirFicha): HTMLElement {
   const encontrados = casosDisponiveis.filter(({ id }) => progresso.estadoDaFicha(id) !== 'desconhecida');
-  const ocultos = Array.from({ length: totalDeCasosPrevistos - encontrados.length }, () => criarItemOculto(TEXTOS_DOS_MORADORES.comoDescobrirCaso));
   const temFicha = encontrados.length + progresso.contarConhecidos() > 0;
   return criarElemento('div', { classe: 'catalogo' }, [
     criarElemento('h2', { texto: TEXTOS.catalogo }),
-    criarElemento('p', { classe: 'subtitulo', texto: contarFichas(progresso.contarCompletas(), totalDeCasosPrevistos) }),
     ...(temFicha ? [criarElemento('p', { classe: 'subtitulo', texto: TEXTOS_DOS_MORADORES.comoAbrir })] : []),
     ...criarSelosGanhos(progresso),
-    criarElemento('ul', {}, [...encontrados.map(caso => criarItemDoCaso(caso, progresso, abrirFicha)), ...ocultos]),
+    criarColecaoDeCasos(encontrados, progresso, abrirFicha),
     criarListaDeMoradores(progresso, abrirFicha)
+  ]);
+}
+
+function criarColecaoDeCasos(encontrados: readonly Caso[], progresso: Progresso, abrirFicha: AbrirFicha): HTMLElement {
+  const completas = progresso.contarCompletas();
+  return criarElemento('section', { classe: 'colecao' }, [
+    criarCabecalhoDaColecao(TEXTOS.casos, contarFichas(completas, totalDeCasosPrevistos), completas / totalDeCasosPrevistos),
+    criarElemento('ul', {}, encontrados.map(caso => criarItemDoCaso(caso, progresso, abrirFicha))),
+    ...criarFaltantes(totalDeCasosPrevistos - encontrados.length, TEXTOS_DOS_MORADORES.comoDescobrirCaso)
   ]);
 }
 

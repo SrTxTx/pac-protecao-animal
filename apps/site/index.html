@@ -5,23 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Animais da FUJAMA para adoção em Jaraguá do Sul</title>
     <meta name="description" content="Conheça os cães e gatos que esperam uma família na FUJAMA, em Jaraguá do Sul. Veja como adotar, como ajudar e o que fazer ao encontrar um animal em perigo." />
-    <meta name="theme-color" content="#2b3f70" />
+    <meta name="theme-color" content="#1d1530" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%232b3f70' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23f7c65b' d='M5 2h2v4H5zM9 2h2v4H9zM2 5h2v3H2zM12 5h2v3h-2zM5 8h6v2H5zM4 10h8v3H4z'/%3E%3C/svg%3E" />
   </head>
   <body>
     <a class="pular" href="#animais">Ir para os animais</a>
-    <header class="capa">
-      <nav aria-label="Partes do site">
+    <nav class="barra" aria-label="Partes do site">
+      <a class="marca" href="#inicio">
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="26" height="26" shape-rendering="crispEdges"><path fill="currentColor" d="M5 2h2v4H5zM9 2h2v4H9zM2 5h2v3H2zM12 5h2v3h-2zM5 8h6v2H5zM4 10h8v3H4z"/></svg>
+        <span>Adote em Jaraguá</span>
+      </a>
+      <div class="elos">
         <a href="#animais">Animais</a>
-        <a href="#adotar">Adotar</a>
-        <a href="#perigo">Emergência</a>
+        <a href="#adotar">Como adotar</a>
         <a href="#ajudar">Ajudar</a>
         <a href="#jogo">O jogo</a>
-      </nav>
+      </div>
+      <a class="botao urgente" href="#perigo">Animal em perigo</a>
+    </nav>
+    <header id="inicio" class="capa">
       <div class="titulo">
-        <h1><span id="quantos">63</span> cães e gatos esperam uma família em Jaraguá do Sul</h1>
-        <p>Todos foram recolhidos das ruas pela FUJAMA e já receberam cuidado veterinário.</p>
-        <a class="botao" href="#animais">Conhecer os animais</a>
+        <p class="rotulo">FUJAMA · Jaraguá do Sul</p>
+        <h1><span id="quantos">63</span> cães e gatos esperam uma família</h1>
+        <p class="chamada">Todos foram recolhidos das ruas pela FUJAMA e já receberam cuidado veterinário. Conheça cada um e fale com a equipe.</p>
+        <div class="acoes">
+          <a class="botao" href="#animais">Conhecer os animais</a>
+          <a class="botao vazado" href="#adotar">Como adotar</a>
+        </div>
       </div>
       <div class="cena">
         <img src="./capa.png" width="720" height="470" alt="Entardecer em Jaraguá do Sul em pixel art, com um ipê amarelo, os morros e a igreja de duas torres" />
@@ -30,11 +40,25 @@
     </header>
 
     <main>
+      <section class="garantias" aria-labelledby="garantias-titulo">
+        <p id="garantias-titulo" class="rotulo">Segundo a FUJAMA, todos já receberam</p>
+        <ul>
+          <li><strong>Castração</strong><span>Cirurgia já feita</span></li>
+          <li><strong>Microchip</strong><span>Para identificar o animal</span></li>
+          <li><strong>Vacina contra a raiva</strong><span>Dose já aplicada</span></li>
+        </ul>
+        <p class="nota">No caso dos filhotes, pergunte o que já foi feito.</p>
+      </section>
+
       <section id="animais" class="animais">
-        <h2>Quem está para adoção</h2>
+        <div class="cabecalho">
+          <p class="rotulo">Para adoção</p>
+          <h2>Quem está para adoção</h2>
+          <p class="chamada">Filtre por espécie, porte e idade. Toque em um animal para ver a ficha e falar com a FUJAMA.</p>
+        </div>
         <form id="filtros">
           <fieldset>
-            <legend>Espécie</legend>
+            <legend class="so-leitura">Espécie</legend>
             <label><input type="radio" name="especie" value="todas" checked /><span>Todos</span></label>
             <label><input type="radio" name="especie" value="Cão" /><span>Cães</span></label>
             <label><input type="radio" name="especie" value="Gato" /><span>Gatos</span></label>
@@ -57,25 +81,34 @@
       </section>
 
       <section id="cuidados" class="cuidados">
-        <h2>O que significam os cuidados de saúde</h2>
-        <p>Alguns animais trazem um aviso na ficha. Veja o que cada um quer dizer e pergunte à FUJAMA o que mais precisa saber antes de decidir.</p>
+        <div class="cabecalho">
+          <p class="rotulo">Cuidados de saúde</p>
+          <h2>O que significam os avisos da ficha</h2>
+          <p class="chamada">Alguns animais trazem um aviso na ficha. Veja o que cada um quer dizer e pergunte à FUJAMA o que mais precisa saber antes de decidir.</p>
+        </div>
         <dl id="explicacoes"></dl>
       </section>
 
       <section id="adotar" class="adotar">
-        <h2>Como adotar</h2>
+        <div class="cabecalho">
+          <p class="rotulo">Passo a passo</p>
+          <h2>Como adotar</h2>
+          <p class="chamada">Três passos simples. A equipe da FUJAMA acompanha tudo e tira as dúvidas.</p>
+        </div>
         <ol>
           <li><h3>Converse em casa</h3><p>Todos precisam querer. Um cão ou gato vive muitos anos e precisa de comida, veterinário, passeio e companhia, também nas férias.</p></li>
           <li><h3>Prepare o lugar</h3><p>Veja se o muro e o portão estão fechados. Em apartamento ou casa com gato, coloque tela nas janelas.</p></li>
           <li><h3>Fale com a FUJAMA</h3><p>Ligue para <a href="tel:+554734090290">(47) 3409-0290</a> ou chame no <a href="https://wa.me/5547992582618">WhatsApp (47) 99258-2618</a>. Pergunte quais documentos levar e quando dá para conhecer o animal.</p></li>
         </ol>
-        <p class="ganha">Segundo a FUJAMA, o cuidado que eles já receberam inclui <strong>castração</strong>, <strong>chip</strong> e <strong>vacina contra a raiva</strong>. No caso dos filhotes, pergunte o que já foi feito.</p>
         <div class="de-pe" data-animais="albino-samurai blipi"></div>
       </section>
 
       <section id="perigo" class="perigo">
-        <h2>Viu um animal em perigo?</h2>
-        <p class="regra">Não tente pegar nem levar o animal. Fique por perto, a uma distância segura, até a equipe avaliar.</p>
+        <div class="cabecalho">
+          <p class="rotulo">Emergência</p>
+          <h2>Viu um animal em perigo?</h2>
+          <p class="regra">Não tente pegar nem levar o animal. Fique por perto, a uma distância segura, até a equipe avaliar.</p>
+        </div>
         <dl>
           <div><dt>Ferido ou em risco, em horário de expediente</dt><dd><a href="tel:+554734090290">(47) 3409-0290</a></dd><dd>FUJAMA, por telefone</dd></div>
           <div><dt>Noite, fim de semana e feriado</dt><dd><a href="tel:+5547991837306">(47) 99183-7306</a></dd><dd>Plantão do resgate, só ligação</dd></div>
@@ -85,7 +118,11 @@
       </section>
 
       <section id="ajudar" class="ajudar">
-        <h2>Não pode adotar agora?</h2>
+        <div class="cabecalho">
+          <p class="rotulo">Outras formas de ajudar</p>
+          <h2>Não pode adotar agora?</h2>
+          <p class="chamada">Dá para ajudar mesmo sem levar um animal para casa.</p>
+        </div>
         <ul>
           <li><h3>Seja lar temporário</h3><p>Você oferece a casa e o carinho. A FUJAMA fornece a comida, o veterinário e a castração. <a href="https://www.jaraguadosul.sc.gov.br/fujama/lar-temporario">Ver como se cadastrar</a></p></li>
           <li><h3>Divulgue um animal</h3><p>Abra a ficha de um deles e toque em Divulgar. A família certa pode estar entre os seus contatos.</p></li>
@@ -95,9 +132,10 @@
       </section>
 
       <section id="jogo" class="jogo">
-        <div>
+        <div class="cabecalho">
+          <p class="rotulo">O jogo</p>
           <h2>Aprenda a ajudar jogando</h2>
-          <p>Você é um voluntário em Jaraguá do Sul. Observe o corpo do animal, descubra se ele sente medo ou calma e escolha a ajuda certa, sem se arriscar. Todos os animais do jogo existem e estão neste site.</p>
+          <p class="chamada">Você é um voluntário em Jaraguá do Sul. Observe o corpo do animal, descubra se ele sente medo ou calma e escolha a ajuda certa, sem se arriscar. Todos os animais do jogo existem e estão neste site.</p>
           <a class="botao" href="%VITE_ENDERECO_DO_JOGO%">Jogar no navegador</a>
           <p class="nota">Gratuito, sem cadastro e sem instalar nada. No jogo não há violência e nenhum animal morre.</p>
         </div>
@@ -106,8 +144,22 @@
     </main>
 
     <footer>
-      <p>Site feito por estudantes da Católica de Santa Catarina, no projeto PAC III. Não é o site oficial da FUJAMA nem da Prefeitura de Jaraguá do Sul.</p>
-      <p>Fotos dos animais: FUJAMA. Desenhos feitos para o jogo.</p>
+      <div class="colunas">
+        <div>
+          <p class="marca-do-rodape">Adote em Jaraguá</p>
+          <p>Site feito por estudantes da Católica de Santa Catarina, no projeto PAC III. Não é o site oficial da FUJAMA nem da Prefeitura de Jaraguá do Sul.</p>
+        </div>
+        <div>
+          <h3>FUJAMA</h3>
+          <p><a href="tel:+554734090290">(47) 3409-0290</a></p>
+          <p><a href="https://wa.me/5547992582618">WhatsApp (47) 99258-2618</a></p>
+          <p><a href="https://www.jaraguadosul.sc.gov.br/fujama/adote-um-amigo">Página oficial de adoção</a></p>
+        </div>
+        <div>
+          <h3>Créditos</h3>
+          <p>Fotos dos animais: FUJAMA. Desenhos feitos para o jogo.</p>
+        </div>
+      </div>
     </footer>
     <dialog id="ficha"></dialog>
     <script type="module" src="/src/main.ts"></script>

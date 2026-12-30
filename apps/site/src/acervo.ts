@@ -3,6 +3,7 @@ import type { Morador } from '../../game/src/conteudo/esquemas';
 import { esquemaMoradores } from '../../game/src/conteudo/esquemas';
 import moradoresJson from '../../game/src/conteudo/moradores.json';
 import cadastroJson from '../cadastro.json';
+import { contarAdotados } from './cadastro/alteracoes';
 import { esquemaCadastro } from './cadastro/esquema';
 import type { Cadastro } from './cadastro/esquema';
 
@@ -27,17 +28,19 @@ const IDADE_DO_IDOSO = 8;
 const PASSO_DA_RODA = 23;
 const MS_POR_DIA = 86_400_000;
 const acervo = esquemaMoradores.parse(moradoresJson);
+const cadastroDaEquipe = esquemaCadastro.parse(cadastroJson);
 
 export const conferidoEm = acervo.consultadaEm;
 export const moradoresDaFujama: readonly Morador[] = acervo.animais;
 export const SEM_FILTRO: Filtro = { especie: 'todas', porte: 'todos', fase: 'todas', soCuidados: false };
-export const animais: readonly AnimalParaAdocao[] = montarAcervo(moradoresDaFujama, esquemaCadastro.parse(cadastroJson));
+export const animais: readonly AnimalParaAdocao[] = montarAcervo(moradoresDaFujama, cadastroDaEquipe);
+export const totalDeAdotados = contarAdotados(cadastroDaEquipe);
 
-export function montarAcervo(moradores: readonly Morador[], { retirados, novos }: Cadastro): readonly AnimalParaAdocao[] {
+export function montarAcervo(moradores: readonly Morador[], { retirados, novos, edicoes }: Cadastro): readonly AnimalParaAdocao[] {
   const foraDoSite = new Set(retirados.map(({ id }) => id));
-  const daFujama = moradores.filter(({ id }) => !foraDoSite.has(id)).map(morador => ({ ...morador, fase: descobrirFase(morador.idade), corpo: morador }));
-  const daEquipe = novos.filter(({ id }) => !foraDoSite.has(id)).map(novo => ({ ...novo, fase: descobrirFase(novo.idade) }));
-  return [...daFujama, ...daEquipe];
+  const daFujama = moradores.filter(({ id }) => !foraDoSite.has(id)).map(morador => ({ ...morador, ...edicoes[morador.id], corpo: morador }));
+  const daEquipe = novos.filter(({ id }) => !foraDoSite.has(id)).map(novo => ({ ...novo, ...edicoes[novo.id] }));
+  return [...daFujama, ...daEquipe].map(animal => ({ ...animal, fase: descobrirFase(animal.idade) }));
 }
 
 export function descobrirFase(idade: string): Fase {

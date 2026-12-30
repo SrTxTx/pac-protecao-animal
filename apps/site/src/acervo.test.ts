@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { animais, descobrirFase, montarAcervo, moradoresDaFujama, ordenarParaODia, passaNoFiltro, SEM_FILTRO } from './acervo';
 import { LUGARES_NA_CAPA } from './capa';
-import type { NovoAnimal } from './cadastro/esquema';
+import type { Edicao, NovoAnimal } from './cadastro/esquema';
 
 const contar = (filtro: Partial<typeof SEM_FILTRO>): number => animais.filter(animal => passaNoFiltro(animal, { ...SEM_FILTRO, ...filtro })).length;
 
@@ -56,7 +56,7 @@ describe('cadastro da equipe', () => {
   const luna: NovoAnimal = { id: 'luna', nome: 'Luna', especie: 'Gato', sexo: 'fêmea', idade: '3 anos', peso: 4.5, porte: 'pequeno', temperamento: 'Dócil', cuidados: [], foto: 'luna.jpg', cadastradoEm: '30/12/2026' };
 
   it('tira do site quem foi adotado e põe quem a equipe cadastrou', () => {
-    const acervo = montarAcervo(moradoresDaFujama, { retirados: [{ id: 'chawli', em: '30/12/2026' }], novos: [luna] });
+    const acervo = montarAcervo(moradoresDaFujama, { retirados: [{ id: 'chawli', em: '30/12/2026', motivo: 'adotado' }], novos: [luna], edicoes: {} });
     expect(acervo).toHaveLength(moradoresDaFujama.length);
     expect(acervo.some(({ id }) => id === 'chawli')).toBe(false);
     expect(acervo.at(-1)).toMatchObject({ id: 'luna', fase: 'adulto', cadastradoEm: '30/12/2026' });
@@ -64,8 +64,15 @@ describe('cadastro da equipe', () => {
   });
 
   it('também retira um animal cadastrado pela equipe', () => {
-    const acervo = montarAcervo(moradoresDaFujama, { retirados: [{ id: 'luna', em: '31/12/2026' }], novos: [luna] });
+    const acervo = montarAcervo(moradoresDaFujama, { retirados: [{ id: 'luna', em: '31/12/2026', motivo: 'outro' }], novos: [luna], edicoes: {} });
     expect(acervo.some(({ id }) => id === 'luna')).toBe(false);
+  });
+
+  it('aplica a edição da equipe por cima da ficha da FUJAMA', () => {
+    const edicao: Edicao = { nome: 'Chawli Maria', especie: 'Cão', sexo: 'fêmea', idade: '9 anos', peso: 18, porte: 'médio', temperamento: 'Calma', cuidados: ['visao'] };
+    const acervo = montarAcervo(moradoresDaFujama, { retirados: [], novos: [], edicoes: { chawli: edicao } });
+    expect(acervo.find(({ id }) => id === 'chawli')).toMatchObject({ nome: 'Chawli Maria', idade: '9 anos', fase: 'idoso', cuidados: ['visao'], foto: 'chawli.jpg' });
+    expect(acervo.find(({ id }) => id === 'chawli')?.corpo).toBeDefined();
   });
 
   it('os animais da FUJAMA continuam com o desenho do jogo', () => {

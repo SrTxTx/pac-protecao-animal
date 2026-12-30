@@ -1,5 +1,6 @@
 import { criarElemento } from '../../../game/src/interface/elementos';
-import { criarAcao } from './componentes';
+import { criarAcao, criarCampo, criarSelecao } from './componentes';
+import type { MotivoDaRetirada } from './esquema';
 
 export interface Dialogo {
   readonly janela: HTMLDialogElement;
@@ -38,5 +39,21 @@ export function confirmar({ pergunta, detalhe, verbo }: Confirmacao): Promise<bo
     cancelar.addEventListener('click', () => { fechar(); resolver(false); });
     seguir.addEventListener('click', () => { fechar(); resolver(true); });
     seguir.focus();
+  });
+}
+
+export function perguntarRetirada(nome: string): Promise<MotivoDaRetirada | undefined> {
+  return new Promise(resolver => {
+    const motivo = criarSelecao('motivo', ['Foi adotado', 'Outro motivo']);
+    const corpo = criarElemento('div', { classe: 'grade' }, [
+      criarElemento('p', { classe: 'largo', texto: `${nome} some da lista pública em cerca de dois minutos. Dá para devolver depois, nesta mesma tela.` }),
+      criarCampo('Por quê?', motivo, true)
+    ]);
+    const cancelar = criarAcao('Cancelar', { variante: 'contorno' });
+    const seguir = criarAcao('Retirar', { variante: 'solido-perigo' });
+    const { fechar } = abrirDialogo(`Retirar ${nome} do site?`, corpo, [cancelar, seguir], true);
+    cancelar.addEventListener('click', () => { fechar(); resolver(undefined); });
+    seguir.addEventListener('click', () => { fechar(); resolver(motivo.value === 'Foi adotado' ? 'adotado' : 'outro'); });
+    motivo.focus();
   });
 }

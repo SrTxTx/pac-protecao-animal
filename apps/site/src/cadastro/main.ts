@@ -4,18 +4,20 @@ import type { Morador } from '../../../game/src/conteudo/esquemas';
 import { criarElemento, obterElemento } from '../../../game/src/interface/elementos';
 import { moradoresDaFujama } from '../acervo';
 import { buscarFoto } from '../fotos';
-import { acrescentar, buscarRetirada, devolver, formatarData, montarNovo, retirar } from './alteracoes';
+import { acrescentar, buscarRetirada, devolver, editar, formatarData, montarEdicao, montarNovo, retirar, trouxeFoto } from './alteracoes';
 import { codificarTexto } from './base64';
 import { criarAcao, criarAlerta, criarEstado } from './componentes';
-import { confirmar } from './dialogos';
+import { perguntarRetirada } from './dialogos';
 import { CADASTRO_VAZIO, escreverCadastro, lerCadastro } from './esquema';
-import type { Cadastro } from './esquema';
-import { abrirFormularioDeNovo } from './formulario';
+import type { Cadastro, Ficha } from './esquema';
+import { abrirFormulario } from './formulario';
 import { prepararFoto } from './foto';
 import { ClienteDoGitHub, REPOSITORIO } from './github';
 import { criarTabela } from './tabela';
 import type { AnimalListado } from './tabela';
 import { criarEntrada, criarTopo } from './telas';
+
+type Concluir = (deuCerto: boolean) => void;
 
 const CHAVE_DO_TOKEN = 'chave-do-cadastro';
 const CAMINHO_DO_CADASTRO = 'apps/site/cadastro.json';
@@ -64,45 +66,83 @@ function montarPagina(...conteudo: readonly HTMLElement[]): void {
 
 function mostrar(estado: Estado): void {
   const listados = listarTodos(estado.cadastro);
-  const acoes = { retirar: (animal: AnimalListado) => void retirarComConfirmacao(estado, animal), devolver: (animal: AnimalListado) => void gravar(estado, devolver(estado.cadastro, animal.id), `Devolve ${animal.nome} ao site`) };
-  const cadastrar = criarAcao('Cadastrar animal', { pequeno: true }, () => abrirFormularioDeNovo((campos, concluir) => void cadastrarAnimal(estado, campos, concluir)));
+  const acoes = {
+    editar: (animal: AnimalListado) => abrirEdicao(estado, animal),
+    retirar: (animal: AnimalListado) => void retirarComMotivo(estado, animal),
+    devolver: (animal: AnimalListado) => void gravar(estado, devolver(estado.cadastro, animal.id), `Devolve ${animal.nome} ao site`)
+  };
+  const cadastrar = criarAcao('Cadastrar animal', { pequeno: true }, () => abrirFormulario({ titulo: 'Cadastrar um animal', verbo: 'Cadastrar no site' }, (campos, concluir) => void cadastrarAnimal(estado, campos, concluir)));
   montarPagina(
     criarTabela({ titulo: 'No site', animais: listados.filter(({ retirada }) => !retirada), acoes, ferramentas: [cadastrar], vazio: 'Nenhum animal no site' }),
-    criarTabela({ titulo: 'Retirados', animais: listados.filter(({ retirada }) => retirada), acoes, vazio: 'Ninguém foi retirado ainda' })
+    criarTabela({ titulo: 'Adotados e retirados', animais: listados.filter(({ retirada }) => retirada), acoes, vazio: 'Ninguém foi adotado ou retirado ainda' })
   );
 }
 
-async function retirarComConfirmacao(estado: Estado, animal: AnimalListado): Promise<void> {
-  const detalhe = `${animal.nome} some da lista pública em cerca de dois minutos. Dá para devolver depois, nesta mesma tela.`;
-  if (!(await confirmar({ pergunta: `Retirar ${animal.nome} do site?`, detalhe, verbo: 'Retirar' }))) return;
-  await gravar(estado, retirar(estado.cadastro, animal.id, formatarData(new Date())), `Retira ${animal.nome} do site`);
-}
-
 function listarTodos(cadastro: Cadastro): readonly AnimalListado[] {
-  const daFujama = moradoresDaFujama.map(morador => ({ ...resumir(morador), foto: buscarFoto(morador.foto ?? '') ?? '', daEquipe: false }));
-  const daEquipe = cadastro.novos.map(novo => ({ ...resumir(novo), foto: buscarFoto(novo.foto) ?? enderecoNoGitHub(novo.foto), daEquipe: true }));
+  const daFujama = moradoresDaFujama.map(morador => ({ ...resumir({ ...morador, ...cadastro.edicoes[morador.id] }), foto: buscarFotoAtual(cadastro, morador.id, morador.foto ?? ''), daEquipe: false }));
+  const daEquipe = cadastro.novos.map(novo => ({ ...resumir({ ...novo, ...cadastro.edicoes[novo.id] }), foto: buscarFotoAtual(cadastro, novo.id, novo.foto), daEquipe: true }));
   return [...daFujama, ...daEquipe].map(animal => ({ ...animal, retirada: buscarRetirada(cadastro, animal.id) }));
 }
 
 const resumir = ({ id, nome, especie, idade, cuidados }: Pick<Morador, 'id' | 'nome' | 'especie' | 'idade' | 'cuidados'>): Pick<AnimalListado, 'id' | 'nome' | 'especie' | 'idade' | 'cuidados'> =>
   ({ id, nome, especie, idade, cuidados: listarCuidados({ cuidados }).map(({ rotulo }) => rotulo) });
 
-const enderecoNoGitHub = (foto: string): string => `https://raw.githubusercontent.com/${REPOSITORIO}/main/${PASTA_DAS_FOTOS}/${foto}`;
+function buscarFotoAtual({ edicoes }: Cadastro, id: string, fotoDeOrigem: string): string {
+  const arquivo = edicoes[id]?.foto ?? fotoDeOrigem;
+  return buscarFoto(arquivo) ?? `https://raw.githubusercontent.com/${REPOSITORIO}/main/${PASTA_DAS_FOTOS}/${arquivo}`;
+}
 
-async function cadastrarAnimal(estado: Estado, campos: FormData, concluir: (deuCerto: boolean) => void): Promise<void> {
-  const resultado = montarNovo(campos, listarTodos(estado.cadastro).map(({ id }) => id), formatarData(new Date()));
-  const foto = campos.get('foto');
+async function retirarComMotivo(estado: Estado, animal: AnimalListado): Promise<void> {
+  const motivo = await perguntarRetirada(animal.nome);
+  if (!motivo) return;
+  const mensagem = motivo === 'adotado' ? `Registra a adoção de ${animal.nome}` : `Retira ${animal.nome} do site`;
+  await gravar(estado, retirar(estado.cadastro, animal.id, formatarData(new Date()), motivo), mensagem);
+}
+
+function abrirEdicao(estado: Estado, animal: AnimalListado): void {
+  const valores = buscarFicha(estado.cadastro, animal.id);
+  if (!valores) return;
+  abrirFormulario({ titulo: `Editar ${animal.nome}`, verbo: 'Salvar', valores, fotoAtual: animal.foto }, (campos, concluir) => void salvarEdicao(estado, animal, campos, concluir));
+}
+
+function buscarFicha({ novos, edicoes }: Cadastro, id: string): Ficha | undefined {
+  const base = edicoes[id] ?? novos.find(novo => novo.id === id) ?? moradoresDaFujama.find(morador => morador.id === id);
+  if (!base) return undefined;
+  const { nome, especie, sexo, idade, peso, porte, temperamento, cuidados } = base;
+  return { nome, especie, sexo, idade, peso, porte, temperamento, cuidados };
+}
+
+async function salvarEdicao(estado: Estado, animal: AnimalListado, campos: FormData, concluir: Concluir): Promise<void> {
+  const resultado = montarEdicao(campos, animal.id);
   if (!resultado.ok) return avisarNoFormulario(resultado.erro, concluir);
-  if (!(foto instanceof File) || foto.size === 0) return avisarNoFormulario('Escolha uma foto', concluir);
   try {
-    await estado.cliente.gravar(`${PASTA_DAS_FOTOS}/${resultado.animal.foto}`, await prepararFoto(foto), `Cadastra a foto de ${resultado.animal.nome}`);
-    concluir(await gravar(estado, acrescentar(estado.cadastro, resultado.animal), `Cadastra ${resultado.animal.nome} no site`));
+    if (trouxeFoto(campos)) await enviarFoto(estado, campos, animal.id, resultado.valor.nome);
+    concluir(await gravar(estado, editar(estado.cadastro, animal.id, resultado.valor), `Edita a ficha de ${resultado.valor.nome}`));
   } catch (erro) {
     avisarNoFormulario(descreverErro(erro), concluir);
   }
 }
 
-function avisarNoFormulario(erro: string, concluir: (deuCerto: boolean) => void): void {
+async function cadastrarAnimal(estado: Estado, campos: FormData, concluir: Concluir): Promise<void> {
+  const resultado = montarNovo(campos, listarTodos(estado.cadastro).map(({ id }) => id), formatarData(new Date()));
+  if (!resultado.ok) return avisarNoFormulario(resultado.erro, concluir);
+  try {
+    await enviarFoto(estado, campos, resultado.valor.id, resultado.valor.nome);
+    concluir(await gravar(estado, acrescentar(estado.cadastro, resultado.valor), `Cadastra ${resultado.valor.nome} no site`));
+  } catch (erro) {
+    avisarNoFormulario(descreverErro(erro), concluir);
+  }
+}
+
+async function enviarFoto(estado: Estado, campos: FormData, id: string, nome: string): Promise<void> {
+  const foto = campos.get('foto');
+  if (!(foto instanceof File)) throw new Error('Escolha uma foto');
+  const caminho = `${PASTA_DAS_FOTOS}/${id}.jpg`;
+  const atual = await estado.cliente.ler(caminho);
+  await estado.cliente.gravar(caminho, await prepararFoto(foto), `Envia a foto de ${nome}`, atual?.sha);
+}
+
+function avisarNoFormulario(erro: string, concluir: Concluir): void {
   const corpo = document.querySelector('dialog[open] > .corpo');
   corpo?.querySelector('.alerta')?.remove();
   corpo?.prepend(criarAlerta(erro, 'perigo'));

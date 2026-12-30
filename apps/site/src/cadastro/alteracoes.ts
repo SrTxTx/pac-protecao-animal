@@ -1,7 +1,7 @@
-import { esquemaNovoAnimal } from './esquema';
-import type { Cadastro, NovoAnimal, Retirada } from './esquema';
+import { esquemaFicha } from './esquema';
+import type { Cadastro, Edicao, Ficha, MotivoDaRetirada, NovoAnimal, Retirada } from './esquema';
 
-export type ResultadoDoNovo = { readonly ok: true; readonly animal: NovoAnimal } | { readonly ok: false; readonly erro: string };
+export type Resultado<Valor> = { readonly ok: true; readonly valor: Valor } | { readonly ok: false; readonly erro: string };
 
 export const formatarData = (dia: Date): string => dia.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
@@ -16,20 +16,42 @@ export function criarId(nome: string, usados: readonly string[]): string {
 
 export const buscarRetirada = ({ retirados }: Cadastro, id: string): Retirada | undefined => retirados.find(retirada => retirada.id === id);
 
-export const retirar = (cadastro: Cadastro, id: string, em: string): Cadastro => ({
-  ...cadastro, retirados: [...cadastro.retirados.filter(retirada => retirada.id !== id), { id, em }]
+export const retirar = (cadastro: Cadastro, id: string, em: string, motivo: MotivoDaRetirada = 'outro'): Cadastro => ({
+  ...cadastro, retirados: [...cadastro.retirados.filter(retirada => retirada.id !== id), { id, em, motivo }]
 });
 
 export const devolver = (cadastro: Cadastro, id: string): Cadastro => ({ ...cadastro, retirados: cadastro.retirados.filter(retirada => retirada.id !== id) });
 
 export const acrescentar = (cadastro: Cadastro, animal: NovoAnimal): Cadastro => ({ ...cadastro, novos: [...cadastro.novos, animal] });
 
-export function montarNovo(campos: FormData, usados: readonly string[], cadastradoEm: string): ResultadoDoNovo {
+export const editar = (cadastro: Cadastro, id: string, edicao: Edicao): Cadastro => ({ ...cadastro, edicoes: { ...cadastro.edicoes, [id]: edicao } });
+
+export const contarAdotados = ({ retirados }: Cadastro): number => retirados.filter(({ motivo }) => motivo === 'adotado').length;
+
+export function lerFicha(campos: FormData): Resultado<Ficha> {
   const ler = (nome: string): string => String(campos.get(nome) ?? '');
-  const id = criarId(ler('nome'), usados);
-  const lido = esquemaNovoAnimal.safeParse({
-    id, nome: ler('nome'), especie: ler('especie'), sexo: ler('sexo'), idade: ler('idade'), peso: lerPeso(ler('peso')), porte: ler('porte'),
-    temperamento: ler('temperamento'), cuidados: campos.getAll('cuidados').map(String), foto: ler('foto') ? `${id}.jpg` : '', cadastradoEm
+  const lido = esquemaFicha.safeParse({
+    nome: ler('nome'), especie: ler('especie'), sexo: ler('sexo'), idade: ler('idade'), peso: lerPeso(ler('peso')), porte: ler('porte'),
+    temperamento: ler('temperamento'), cuidados: campos.getAll('cuidados').map(String)
   });
-  return lido.success ? { ok: true, animal: lido.data } : { ok: false, erro: lido.error.issues[0]?.message ?? 'Confira os campos' };
+  return lido.success ? { ok: true, valor: lido.data } : { ok: false, erro: lido.error.issues[0]?.message ?? 'Confira os campos' };
+}
+
+export const trouxeFoto = (campos: FormData): boolean => {
+  const foto = campos.get('foto');
+  return foto instanceof File && foto.size > 0;
+};
+
+export function montarNovo(campos: FormData, usados: readonly string[], cadastradoEm: string): Resultado<NovoAnimal> {
+  const ficha = lerFicha(campos);
+  if (!ficha.ok) return ficha;
+  if (!trouxeFoto(campos)) return { ok: false, erro: 'Escolha uma foto' };
+  const id = criarId(ficha.valor.nome, usados);
+  return { ok: true, valor: { ...ficha.valor, id, foto: `${id}.jpg`, cadastradoEm } };
+}
+
+export function montarEdicao(campos: FormData, id: string): Resultado<Edicao> {
+  const ficha = lerFicha(campos);
+  if (!ficha.ok) return ficha;
+  return { ok: true, valor: trouxeFoto(campos) ? { ...ficha.valor, foto: `${id}.jpg` } : ficha.valor };
 }

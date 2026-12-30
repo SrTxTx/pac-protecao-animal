@@ -14,6 +14,7 @@ export interface AnimalListado {
 }
 
 export interface AcoesDaTabela {
+  readonly editar: (animal: AnimalListado) => void;
   readonly retirar: (animal: AnimalListado) => void;
   readonly devolver: (animal: AnimalListado) => void;
 }
@@ -50,22 +51,28 @@ function criarGrade(corpo: HTMLElement): HTMLElement {
   return criarElemento('table', {}, [criarElemento('thead', {}, [criarElemento('tr', {}, cabecalhos)]), corpo]);
 }
 
-function criarLinha(animal: AnimalListado, { retirar, devolver }: AcoesDaTabela): HTMLElement {
+function criarLinha(animal: AnimalListado, acoes: AcoesDaTabela): HTMLElement {
   const foto = Object.assign(criarElemento('img'), { src: animal.foto, alt: '', loading: 'lazy' });
   const descricao = `${animal.especie} · ${animal.idade}${animal.daEquipe ? ' · cadastrado pela equipe' : ''}`;
-  const acao = animal.retirada
-    ? criarAcao('Devolver ao site', { variante: 'contorno', pequeno: true }, () => devolver(animal))
-    : criarAcao('Retirar', { variante: 'contorno', pequeno: true, perigo: true }, () => retirar(animal));
   return criarElemento('tr', {}, [
     criarElemento('td', { classe: 'foto' }, [foto]),
     criarElemento('td', { classe: 'animal' }, [criarElemento('strong', { texto: animal.nome }), criarElemento('span', { texto: descricao })]),
     criarElemento('td', { classe: 'coluna-cuidados' }, [animal.cuidados.length ? criarChips(animal.cuidados) : criarElemento('span', { classe: 'chip', texto: 'Nenhum' })]),
     criarElemento('td', {}, [criarSituacao(animal)]),
-    criarElemento('td', { classe: 'acoes' }, [acao])
+    criarElemento('td', { classe: 'acoes' }, criarAcoes(animal, acoes))
   ]);
 }
 
+function criarAcoes(animal: AnimalListado, { editar, retirar, devolver }: AcoesDaTabela): readonly HTMLElement[] {
+  if (animal.retirada) return [criarAcao('Devolver ao site', { variante: 'contorno', pequeno: true }, () => devolver(animal))];
+  return [
+    criarAcao('Editar', { variante: 'contorno', pequeno: true }, () => editar(animal)),
+    criarAcao('Retirar', { variante: 'contorno', pequeno: true, perigo: true }, () => retirar(animal))
+  ];
+}
+
 function criarSituacao({ retirada, daEquipe }: AnimalListado): HTMLElement {
+  if (retirada?.motivo === 'adotado') return criarSelo(`Adotado em ${retirada.em}`, 'sucesso');
   if (retirada) return criarSelo(`Retirado em ${retirada.em}`);
   return daEquipe ? criarSelo('No site · equipe', 'destaque') : criarSelo('No site', 'sucesso');
 }

@@ -2,9 +2,9 @@ import { z } from 'zod';
 import { codigoDoCuidado } from '../../../game/src/conteudo/esquemas';
 
 const data = z.string().regex(/^\d{2}\/\d{2}\/\d{4}$/);
+const nomeDaFoto = z.string().regex(/^[a-z0-9-]+\.jpg$/, { error: 'Escolha uma foto' });
 
-export const esquemaNovoAnimal = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/),
+export const esquemaFicha = z.object({
   nome: z.string().trim().min(1, { error: 'Escreva o nome do animal' }),
   especie: z.enum(['Cão', 'Gato'], { error: 'Escolha a espécie' }),
   sexo: z.enum(['fêmea', 'macho'], { error: 'Escolha o sexo' }),
@@ -12,20 +12,26 @@ export const esquemaNovoAnimal = z.object({
   peso: z.number({ error: 'Escreva o peso em quilos, como 4,5' }).positive({ error: 'O peso precisa ser maior que zero' }),
   porte: z.enum(['pequeno', 'médio', 'grande'], { error: 'Escolha o porte' }),
   temperamento: z.string().trim().min(1, { error: 'Descreva o jeito do animal' }),
-  cuidados: z.array(codigoDoCuidado).default([]),
-  foto: z.string().regex(/^[a-z0-9-]+\.jpg$/, { error: 'Escolha uma foto' }),
-  cadastradoEm: data
+  cuidados: z.array(codigoDoCuidado).default([])
 });
+
+export const esquemaNovoAnimal = esquemaFicha.extend({ id: z.string().regex(/^[a-z0-9-]+$/), foto: nomeDaFoto, cadastradoEm: data });
+export const esquemaEdicao = esquemaFicha.extend({ foto: nomeDaFoto.optional() });
+export const motivoDaRetirada = z.enum(['adotado', 'outro']);
 
 export const esquemaCadastro = z.object({
-  retirados: z.array(z.object({ id: z.string(), em: data })).default([]),
-  novos: z.array(esquemaNovoAnimal).default([])
+  retirados: z.array(z.object({ id: z.string(), em: data, motivo: motivoDaRetirada.default('outro') })).default([]),
+  novos: z.array(esquemaNovoAnimal).default([]),
+  edicoes: z.record(z.string(), esquemaEdicao).default({})
 });
 
+export type Ficha = z.infer<typeof esquemaFicha>;
+export type Edicao = z.infer<typeof esquemaEdicao>;
 export type NovoAnimal = z.infer<typeof esquemaNovoAnimal>;
-export type Retirada = Cadastro['retirados'][number];
+export type MotivoDaRetirada = z.infer<typeof motivoDaRetirada>;
 export type Cadastro = z.infer<typeof esquemaCadastro>;
+export type Retirada = Cadastro['retirados'][number];
 
-export const CADASTRO_VAZIO: Cadastro = { retirados: [], novos: [] };
+export const CADASTRO_VAZIO: Cadastro = { retirados: [], novos: [], edicoes: {} };
 export const lerCadastro = (texto: string): Cadastro => esquemaCadastro.parse(JSON.parse(texto));
 export const escreverCadastro = (cadastro: Cadastro): string => `${JSON.stringify(cadastro, null, 2)}\n`;

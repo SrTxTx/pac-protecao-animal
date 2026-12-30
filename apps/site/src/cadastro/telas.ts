@@ -75,11 +75,18 @@ function criarAjudaDaChave(): HTMLElement {
   ]);
 }
 
-export function criarTopo(aoSair: () => void): HTMLElement {
-  const verOSite = Object.assign(criarElemento('a', { classe: 'botao contorno pequeno', texto: 'Ver o site' }), { href: './' });
+export function criarTopo(usuario: string | undefined, aoSair: () => void): HTMLElement {
+  const verOSite = Object.assign(criarElemento('a', { classe: 'botao discreto pequeno', texto: 'Ver o site' }), { href: './', target: '_blank', rel: 'noopener' });
   const sair = criarAcao('Sair', { variante: 'discreto', pequeno: true }, aoSair);
   return criarElemento('header', { classe: 'topo' }, [
-    criarElemento('div', {}, [criarElemento('p', { classe: 'trilha', texto: 'Adote em Jaraguá / Área da equipe' }), criarElemento('h1', { texto: 'Animais para adoção' })]),
-    criarElemento('div', { classe: 'acoes' }, [verOSite, sair])
+    criarElemento('div', { classe: 'titulo' }, [criarElemento('p', { classe: 'trilha', texto: 'Adote em Jaraguá' }), criarElemento('h1', { texto: 'Área da equipe' })]),
+    criarElemento('div', { classe: 'pilula' }, [verOSite, criarUsuario(usuario), sair])
   ]);
+}
+
+function criarUsuario(usuario: string | undefined): HTMLElement {
+  const nome = usuario ?? 'Chave do GitHub';
+  const inicial = criarElemento('span', { classe: 'avatar', texto: (usuario ?? 'G').charAt(0).toUpperCase() });
+  inicial.setAttribute('aria-hidden', 'true');
+  return criarElemento('span', { classe: 'usuario' }, [inicial, criarElemento('span', { texto: nome })]);
 }

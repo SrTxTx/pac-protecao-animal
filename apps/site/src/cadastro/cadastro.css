@@ -33,10 +33,28 @@ a { color: var(--accent-strong); text-underline-offset: 2px; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus); }
 
-.topo { position: sticky; top: 12px; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 12px 0; padding: 8px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--sombra-cartao); }
+.topo { position: sticky; top: 12px; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 12px 0; padding: 6px 16px; border: 1px solid var(--border); border-radius: 14px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); box-shadow: var(--sombra-cartao); }
+.topo .titulo { min-width: 0; }
 .topo .trilha { font-size: 11px; color: var(--fg-subtle); }
-.topo h1 { font-size: 15px; font-weight: 600; line-height: 1.3; }
-.topo .acoes { display: flex; gap: 8px; }
+.topo h1 { font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topo .pilula { display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: var(--sombra-cartao); }
+.topo .pilula .botao { height: 32px; border-radius: 999px; }
+.topo .usuario { display: flex; align-items: center; gap: 8px; padding: 0 10px 0 2px; font-size: 13px; font-weight: 500; }
+.topo .avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 12px; font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--accent); }
+.indicadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.indicador { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 112px; padding: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--sombra-cartao); }
+.indicador .titulo { font-size: 12px; font-weight: 500; color: var(--fg-muted); }
+.indicador .valor { font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.indicador .detalhe { font-size: 12px; color: var(--fg-subtle); }
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--border); }
+.filtros .abas { display: flex; gap: 4px; margin-right: auto; margin-bottom: -1px; overflow-x: auto; }
+.filtros select { height: 32px; margin: 8px 0; padding: 0 28px 0 10px; border: 1px solid var(--border); border-radius: 10px; font: inherit; font-size: 13px; color: var(--fg); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6584' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 14px; appearance: none; }
+.filtros .busca { margin: 8px 0; }
+.aba { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--fg-muted); white-space: nowrap; cursor: pointer; }
+.aba:hover { color: var(--fg); }
+.aba[aria-selected='true'] { color: var(--fg); border-bottom-color: var(--accent-strong); }
+.aba small { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--fg-muted); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+.aba[aria-selected='true'] small { color: var(--accent-strong); background: var(--accent-soft); box-shadow: inset 0 0 0 1px #ead9bf; }
 
 main { display: grid; gap: 16px; width: min(100%, 1100px); margin: 0 auto; padding: 20px 16px 64px; }
 
@@ -61,9 +79,9 @@ main { display: grid; gap: 16px; width: min(100%, 1100px); margin: 0 auto; paddi
 .busca { position: relative; }
 .busca input { width: 220px; height: 32px; padding: 0 8px 0 32px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: var(--surface); }
 .busca svg { position: absolute; left: 10px; top: 50%; width: 16px; height: 16px; translate: 0 -50%; color: var(--fg-subtle); pointer-events: none; }
-.rolagem { overflow: auto; max-height: 560px; }
+.rolagem { overflow: visible; }
 table { width: 100%; border-collapse: collapse; }
-thead { position: sticky; top: 0; z-index: 10; background: var(--surface-2); }
+thead { position: sticky; top: 70px; z-index: 10; background: var(--surface-2); }
 th { height: 36px; padding: 0 12px; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 500; text-align: left; color: var(--fg-subtle); white-space: nowrap; }
 td { height: 52px; padding: 6px 12px; border-bottom: 1px solid #dce1ec99; vertical-align: middle; }
 tbody tr:hover { background: var(--surface-2); }
@@ -72,6 +90,8 @@ td.foto img { width: 40px; min-width: 40px; height: 40px; object-fit: cover; bor
 td.animal strong { display: block; font-weight: 500; }
 td.animal span { font-size: 13px; color: var(--fg-muted); }
 td.acoes { width: 1%; white-space: nowrap; }
+th.coluna-cuidados, td.coluna-cuidados { width: 28%; }
+td .vazio { color: var(--fg-subtle); }
 td.acoes .botao + .botao { margin-left: 8px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--fg-muted); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
@@ -153,4 +173,15 @@ dialog > footer { display: flex; justify-content: flex-end; gap: 8px; margin-top
   .coluna-cuidados { display: none; }
   .grade { grid-template-columns: 1fr; }
   td.acoes .botao + .botao { margin: 6px 0 0; }
+  .topo .usuario > span:last-child { display: none; }
+  .topo .usuario { padding-right: 2px; }
+  .indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .indicador { min-height: 0; padding: 14px; }
+  .indicador .valor { font-size: 24px; }
+  .filtros { gap: 8px; padding: 0 8px; }
+  .filtros .abas { width: 100%; margin-right: 0; }
+  thead { position: static; }
+  .rolagem { overflow-x: auto; }
+  .aba { flex-shrink: 0; height: 40px; padding: 0 8px; }
+  td.animal span { white-space: nowrap; }
 }

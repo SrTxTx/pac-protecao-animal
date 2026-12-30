@@ -13,6 +13,7 @@ import { confirmar, perguntarRetirada } from './dialogos';
 import { EQUIPE_VAZIA, buscarAcesso, escreverEquipe, incluirAcesso, lerEquipe, removerAcesso, validarNovoAcesso } from './equipe';
 import type { Acesso, Equipe } from './equipe';
 import { CADASTRO_VAZIO, escreverCadastro, lerCadastro } from './esquema';
+import { criarIndicadores } from './indicadores';
 import type { Cadastro, Ficha } from './esquema';
 import { abrirFormulario } from './formulario';
 import { prepararFoto } from './foto';
@@ -25,6 +26,7 @@ import type { ModoDeEntrada } from './telas';
 type Concluir = (deuCerto: boolean) => void;
 
 const CHAVE_DO_TOKEN = 'chave-do-cadastro';
+const CHAVE_DO_USUARIO = 'usuario-do-cadastro';
 const CAMINHO_DO_CADASTRO = 'apps/site/cadastro.json';
 const CAMINHO_DA_EQUIPE = 'apps/site/equipe.json';
 const PASTA_DAS_FOTOS = 'apps/site/fotos';
@@ -32,6 +34,7 @@ const AVISO_DE_ENVIO = 'Enviado. O site atualiza em cerca de dois minutos.';
 
 interface Estado {
   token: string;
+  usuario?: string;
   cliente: ClienteDoGitHub;
   cadastro: Cadastro;
   sha?: string;
@@ -56,7 +59,7 @@ async function entrarComSenha(login: string, senha: string): Promise<void> {
     const token = acesso && (await destrancar(acesso.cofre, senha));
     if (!token) return mostrarEntrada('Usuário ou senha não conferem.');
     if (!(await conferirChave(token))) return mostrarEntrada('Esse login guarda uma chave do GitHub que não vale mais. Peça para alguém da equipe recriar seu acesso.');
-    await guardarEEntrar(token);
+    await guardarEEntrar(token, acesso.login);
   } catch (erro) {
     mostrarEntrada(descreverErro(erro));
   }
@@ -69,30 +72,31 @@ async function entrarComChave(token: string): Promise<void> {
 
 const conferirChave = (token: string): Promise<boolean> => (token ? new ClienteDoGitHub(token).conferirAcesso().catch(() => false) : Promise.resolve(false));
 
-async function guardarEEntrar(token: string): Promise<void> {
+async function guardarEEntrar(token: string, usuario?: string): Promise<void> {
   sessionStorage.setItem(CHAVE_DO_TOKEN, token);
-  await carregar(token);
+  if (usuario) sessionStorage.setItem(CHAVE_DO_USUARIO, usuario);
+  await carregar(token, usuario);
 }
 
-async function carregar(token: string): Promise<void> {
+async function carregar(token: string, usuario?: string): Promise<void> {
   const cliente = new ClienteDoGitHub(token);
-  montarPagina(criarElemento('section', { classe: 'cartao' }, [criarEstado('Lendo o cadastro…', 'Buscando no GitHub a lista atual.')]));
+  montarPagina(usuario, criarElemento('section', { classe: 'cartao' }, [criarEstado('Lendo o cadastro…', 'Buscando no GitHub a lista atual.')]));
   try {
     const [cadastro, equipe] = await Promise.all([cliente.ler(CAMINHO_DO_CADASTRO), cliente.ler(CAMINHO_DA_EQUIPE)]);
     mostrar({
-      token, cliente,
+      token, usuario, cliente,
       cadastro: cadastro ? lerCadastro(cadastro.texto) : CADASTRO_VAZIO, sha: cadastro?.sha,
       equipe: equipe ? lerEquipe(equipe.texto) : EQUIPE_VAZIA, shaDaEquipe: equipe?.sha
     });
   } catch (erro) {
-    const tentar = criarAcao('Tentar de novo', { variante: 'contorno' }, () => void carregar(token));
-    montarPagina(criarElemento('section', { classe: 'cartao' }, [criarEstado('Não deu para ler o cadastro', descreverErro(erro), tentar)]));
+    const tentar = criarAcao('Tentar de novo', { variante: 'contorno' }, () => void carregar(token, usuario));
+    montarPagina(usuario, criarElemento('section', { classe: 'cartao' }, [criarEstado('Não deu para ler o cadastro', descreverErro(erro), tentar)]));
   }
 }
 
-function montarPagina(...conteudo: readonly HTMLElement[]): void {
-  const sair = (): void => { sessionStorage.removeItem(CHAVE_DO_TOKEN); mostrarEntrada(); };
-  pagina.replaceChildren(criarTopo(sair), criarElemento('main', {}, [avisos, ...conteudo]));
+function montarPagina(usuario: string | undefined, ...conteudo: readonly HTMLElement[]): void {
+  const sair = (): void => { sessionStorage.removeItem(CHAVE_DO_TOKEN); sessionStorage.removeItem(CHAVE_DO_USUARIO); mostrarEntrada(); };
+  pagina.replaceChildren(criarTopo(usuario, sair), criarElemento('main', {}, [avisos, ...conteudo]));
 }
 
 function mostrar(estado: Estado): void {
@@ -104,8 +108,9 @@ function mostrar(estado: Estado): void {
   };
   const cadastrar = criarAcao('Cadastrar animal', { pequeno: true }, () => abrirFormulario({ titulo: 'Cadastrar um animal', verbo: 'Cadastrar no site' }, (campos, concluir) => void cadastrarAnimal(estado, campos, concluir)));
   montarPagina(
-    criarTabela({ titulo: 'No site', animais: listados.filter(({ retirada }) => !retirada), acoes, ferramentas: [cadastrar], vazio: 'Nenhum animal no site' }),
-    criarTabela({ titulo: 'Adotados e retirados', animais: listados.filter(({ retirada }) => retirada), acoes, vazio: 'Ninguém foi adotado ou retirado ainda' }),
+    estado.usuario,
+    criarIndicadores(listados),
+    criarTabela({ animais: listados, acoes, ferramentas: [cadastrar] }),
     criarCartaoDeAcessos({
       acessos: estado.equipe.acessos,
       aoCriar: () => abrirFormularioDeAcesso((campos, concluir) => void criarAcesso(estado, campos, concluir)),
@@ -134,8 +139,8 @@ function listarTodos(cadastro: Cadastro): readonly AnimalListado[] {
   return [...daFujama, ...daEquipe].map(animal => ({ ...animal, retirada: buscarRetirada(cadastro, animal.id) }));
 }
 
-const resumir = ({ id, nome, especie, idade, cuidados }: Pick<Morador, 'id' | 'nome' | 'especie' | 'idade' | 'cuidados'>): Pick<AnimalListado, 'id' | 'nome' | 'especie' | 'idade' | 'cuidados'> =>
-  ({ id, nome, especie, idade, cuidados: listarCuidados({ cuidados }).map(({ rotulo }) => rotulo) });
+const resumir = ({ id, nome, especie, sexo, idade, cuidados }: Pick<Morador, 'id' | 'nome' | 'especie' | 'sexo' | 'idade' | 'cuidados'>): Pick<AnimalListado, 'id' | 'nome' | 'especie' | 'sexo' | 'idade' | 'cuidados'> =>
+  ({ id, nome, especie, sexo, idade, cuidados: listarCuidados({ cuidados }).map(({ rotulo }) => rotulo) });
 
 function buscarFotoAtual({ edicoes }: Cadastro, id: string, fotoDeOrigem: string): string {
   const arquivo = edicoes[id]?.foto ?? fotoDeOrigem;
@@ -226,5 +231,5 @@ async function enviar(estado: Estado, aplicar: () => Promise<void>, aviso: strin
 }
 
 const chaveGuardada = sessionStorage.getItem(CHAVE_DO_TOKEN);
-if (chaveGuardada) void carregar(chaveGuardada);
+if (chaveGuardada) void carregar(chaveGuardada, sessionStorage.getItem(CHAVE_DO_USUARIO) ?? undefined);
 else mostrarEntrada();

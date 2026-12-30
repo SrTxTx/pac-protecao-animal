@@ -9,3 +9,5 @@ export function codificarBytes(bytes: Uint8Array): string {
 export const codificarTexto = (texto: string): string => codificarBytes(new TextEncoder().encode(texto));
 
 export const decodificarTexto = (base64: string): string => new TextDecoder().decode(Uint8Array.from(atob(base64.replace(/\s/g, '')), letra => letra.charCodeAt(0)));
+
+export const decodificarBytes = (base64: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(base64), letra => letra.charCodeAt(0));

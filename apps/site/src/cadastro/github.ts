@@ -18,30 +18,36 @@ export class ClienteDoGitHub {
   constructor(private readonly token: string) {}
 
   async conferirAcesso(): Promise<boolean> {
-    const resposta = await this.pedir('', 'GET');
+    const resposta = await pedirAoGitHub('', 'GET', this.token);
     return resposta.ok;
   }
 
-  async ler(caminho: string): Promise<ArquivoNoGitHub | undefined> {
-    const resposta = await this.pedir(`/contents/${caminho}?ref=${RAMO}`, 'GET');
-    if (resposta.status === 404) return undefined;
-    const { content, sha } = (await lerCorpo(resposta)) as RespostaDeConteudo;
-    return { texto: decodificarTexto(content), sha };
+  ler(caminho: string): Promise<ArquivoNoGitHub | undefined> {
+    return lerArquivo(caminho, this.token);
   }
 
   async gravar(caminho: string, conteudoBase64: string, mensagem: string, sha?: string): Promise<string> {
-    const resposta = await this.pedir(`/contents/${caminho}`, 'PUT', { message: mensagem, content: conteudoBase64, branch: RAMO, ...(sha ? { sha } : {}) });
+    const resposta = await pedirAoGitHub(`/contents/${caminho}`, 'PUT', this.token, { message: mensagem, content: conteudoBase64, branch: RAMO, ...(sha ? { sha } : {}) });
     const { content } = (await lerCorpo(resposta)) as { content: RespostaDeConteudo };
     return content.sha;
   }
+}
 
-  private pedir(caminho: string, metodo: 'GET' | 'PUT', corpo?: object): Promise<Response> {
-    return fetch(`${API}${caminho}`, {
-      method: metodo,
-      headers: { Authorization: `Bearer ${this.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
-      ...(corpo ? { body: JSON.stringify(corpo) } : {})
-    });
-  }
+export const lerArquivoPublico = (caminho: string): Promise<ArquivoNoGitHub | undefined> => lerArquivo(caminho);
+
+async function lerArquivo(caminho: string, token?: string): Promise<ArquivoNoGitHub | undefined> {
+  const resposta = await pedirAoGitHub(`/contents/${caminho}?ref=${RAMO}`, 'GET', token);
+  if (resposta.status === 404) return undefined;
+  const { content, sha } = (await lerCorpo(resposta)) as RespostaDeConteudo;
+  return { texto: decodificarTexto(content), sha };
+}
+
+function pedirAoGitHub(caminho: string, metodo: 'GET' | 'PUT', token?: string, corpo?: object): Promise<Response> {
+  return fetch(`${API}${caminho}`, {
+    method: metodo,
+    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    ...(corpo ? { body: JSON.stringify(corpo) } : {})
+  });
 }
 
 async function lerCorpo(resposta: Response): Promise<unknown> {

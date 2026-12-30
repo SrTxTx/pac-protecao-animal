@@ -99,6 +99,10 @@ td.acoes .botao + .botao { margin-left: 8px; }
 .entrada h1 { font-size: 26px; font-weight: 600; line-height: 1.25; }
 .entrada .ajuda { font-size: 13px; color: var(--fg-muted); }
 .entrada .botao { width: 100%; }
+.entrada .campos { display: grid; gap: 12px; }
+.entrada .alternativa { justify-self: center; padding: 4px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--accent-strong); text-decoration: underline; cursor: pointer; }
+.entrada .alternativa:hover { color: var(--fg); }
+dialog .ajuda { font-size: 13px; color: var(--fg-muted); }
 
 .campo { display: grid; gap: 4px; }
 .campo > span { font-size: 14px; font-weight: 500; color: var(--fg-muted); }

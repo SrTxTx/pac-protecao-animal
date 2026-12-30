@@ -60,3 +60,9 @@ export function criarBusca(aoMudar: (termo: string) => void): HTMLElement {
   lupa.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   return criarElemento('div', { classe: 'busca' }, [lupa.firstElementChild as SVGElement, campo]);
 }
+
+export const criarSegredo = (nome: string, rotuloAcessivel: string): HTMLInputElement => {
+  const campo = Object.assign(criarElemento('input'), { type: 'password', name: nome, required: true, autocomplete: 'off' });
+  campo.setAttribute('aria-label', rotuloAcessivel);
+  return campo;
+};

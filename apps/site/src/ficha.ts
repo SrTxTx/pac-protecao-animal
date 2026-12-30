@@ -56,7 +56,7 @@ function criarCuidado(animal: AnimalParaAdocao): readonly HTMLElement[] {
   const cuidados = listarCuidados(animal);
   if (cuidados.length === 0) return [];
   const entender = Object.assign(criarElemento('a', { texto: 'Entenda o que isso significa' }), { href: '#cuidados' });
-  return [criarElemento('p', { classe: 'cuidado' }, [criarElemento('span', { texto: 'Cuidado de saúde:' }), ...cuidados.map(({ rotulo }) => criarElemento('strong', { texto: rotulo })), entender])];
+  return [criarElemento('p', { classe: 'cuidado' }, [criarElemento('span', { texto: 'Cuidado de saúde:' }), criarElemento('strong', { texto: cuidados.map(({ rotulo }) => rotulo).join(' · ') }), entender])];
 }
 
 function criarMedidas({ especie, sexo, idade, peso, porte }: AnimalParaAdocao): HTMLElement {

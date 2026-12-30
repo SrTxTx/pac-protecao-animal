@@ -13,7 +13,6 @@
 .imagens-do-morador .retrato { width: var(--largura-do-desenho); height: auto; aspect-ratio: 6 / 5; }
 .animal-de-verdade { padding: 8px 12px; color: var(--noite-funda); background: var(--creme); border-left: 4px solid var(--ouro); }
 .cuidado-de-saude { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 10px; padding: 6px 12px; color: var(--noite-funda); background: #ffd9b8; }
-.cuidado-de-saude strong + strong::before { content: '· '; color: var(--noite-funda); }
 .cuidado-de-saude strong { font-size: calc(24px * var(--texto)); font-weight: 400; line-height: 1; color: #8f3325; }
 .explicacoes-de-saude { padding: 8px 12px; background: var(--roxo); border-left: 4px solid var(--ouro); text-align: left; }
 .explicacoes-de-saude h3 { margin: 0 0 6px; font-size: calc(22px * var(--texto)); color: var(--ouro); }

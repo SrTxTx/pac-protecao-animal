@@ -8,7 +8,7 @@ export function criarCuidados(morador: Morador): readonly HTMLElement[] {
   if (cuidados.length === 0) return [];
   return [criarElemento('p', { classe: 'cuidado-de-saude' }, [
     criarElemento('span', { texto: TEXTOS_DOS_MORADORES.cuidadoDeSaude }),
-    ...cuidados.map(({ rotulo }) => criarElemento('strong', { texto: rotulo }))
+    criarElemento('strong', { texto: cuidados.map(({ rotulo }) => rotulo).join(' · ') })
   ])];
 }
 

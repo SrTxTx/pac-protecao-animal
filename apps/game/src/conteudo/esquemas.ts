@@ -52,6 +52,7 @@ const pistasDoCorpo = z.object({ orelhas: z.string(), boca: z.string(), rabo: z.
 
 export const esquemaSinais = z.object({
   sinalAposErro: z.string(),
+  sinalAposBeber: z.string(),
   distancias: limitesDeDistancia,
   intensidades: z.record(z.enum(['acertou', 'ajudouPouco', 'semObservar', 'longeDemais', 'pertoDemais', 'repetiu', 'insegura']), z.number().min(0)),
   efeitoDasPatinhas: z.object({ 1: z.number().positive(), 2: z.number().positive(), 3: z.number().positive() }),

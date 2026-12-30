@@ -176,6 +176,16 @@ describe('água', () => {
     expect(depois.confianca).toBeGreaterThan(confiante.confianca);
     expect(vaiBeberAgua(regras, depois, 'boa')).toBe(false);
   });
+
+  it.each(['encolhido', 'orelhasBaixas', 'recuando', 'lambendoLabios'])('quem veio beber por confiança não volta para o sinal "%s"', sinal => {
+    const depois = beberAgua(regras, { ...confiante, sinal, sinalLido: true });
+    expect(depois).toMatchObject({ sinal: 'farejando', sinalLido: false });
+    expect(sinaisPossiveis(regras, depois.medo).map(({ id }) => id)).toContain('farejando');
+  });
+
+  it('quem já estava calmo continua com o mesmo sinal', () => {
+    expect(beberAgua(regras, { ...confiante, sinal: 'relaxado', sinalLido: true })).toMatchObject({ sinal: 'relaxado', sinalLido: true });
+  });
 });
 
 describe('cuidado à distância com a mãe e os filhotes no caso C07', () => {

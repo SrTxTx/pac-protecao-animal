@@ -44,12 +44,19 @@ function criarFicha(animal: AnimalParaAdocao, fechar: () => void): readonly HTML
       criarElemento('h2', { texto: nome }),
       criarElemento('p', { classe: 'jeito', texto: `${temperamento}.` }),
       criarMedidas(animal),
-      ...listarCuidados(animal).map(({ rotulo, texto }) => criarElemento('div', { classe: 'cuidado' }, [criarElemento('h3', { texto: rotulo }), criarElemento('p', { texto })])),
+      ...criarCuidado(animal),
       criarAcoes(animal),
       criarElemento('p', { classe: 'nota', texto: `Disponível na página da FUJAMA em ${conferidoEm}. Confirme com a equipe, porque a situação pode mudar.` })
     ]),
     botaoDeFechar
   ];
+}
+
+function criarCuidado(animal: AnimalParaAdocao): readonly HTMLElement[] {
+  const cuidados = listarCuidados(animal);
+  if (cuidados.length === 0) return [];
+  const entender = Object.assign(criarElemento('a', { texto: 'Entenda o que isso significa' }), { href: '#cuidados' });
+  return [criarElemento('p', { classe: 'cuidado' }, [criarElemento('span', { texto: 'Cuidado de saúde:' }), ...cuidados.map(({ rotulo }) => criarElemento('strong', { texto: rotulo })), entender])];
 }
 
 function criarMedidas({ especie, sexo, idade, peso, porte }: AnimalParaAdocao): HTMLElement {

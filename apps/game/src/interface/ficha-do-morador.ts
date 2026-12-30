@@ -2,7 +2,7 @@ import { moradores } from '../conteudo/biblioteca';
 import type { Morador } from '../conteudo/esquemas';
 import type { Progresso } from '../dominio/progresso';
 import { aconselhar, contarConhecidos, contarFamilias, contarOndeEsta, contarResgates, creditarFonte, descreverMorador, descreverSituacao, ensinarGuardaResponsavel, explicarProximoPasso, TEXTOS_DOS_MORADORES } from '../textos-dos-moradores';
-import { criarCuidados } from './cuidados-do-morador';
+import { criarCuidados, explicarCuidados } from './cuidados-do-morador';
 import { criarElemento } from './elementos';
 import { criarImagensDoMorador } from './imagens-do-morador';
 import { criarItemDoCatalogo, criarItemOculto } from './item-do-catalogo';
@@ -35,6 +35,7 @@ export function criarListaDeMoradores(progresso: Progresso, abrirFicha: AbrirFic
     criarElemento('p', { classe: 'subtitulo', texto: `${contarConhecidos(progresso.contarConhecidos(), total)}. ${contarResgates(progresso.contarResgatados(), total)}. ${contarFamilias(progresso.contarAdotados())}. ${TEXTOS_DOS_MORADORES.convite}` }),
     criarElemento('ul', {}, moradores.animais.map(morador => criarItemDoMorador(morador, progresso, abrirFicha))),
     criarElemento('p', { texto: `${TEXTOS_DOS_MORADORES.naVidaReal} ${TEXTOS_DOS_MORADORES.adotar}` }),
+    explicarCuidados(),
     criarElemento('p', { classe: 'subtitulo', texto: creditarFonte(moradores.fonte, moradores.consultadaEm) })
   ]);
 }

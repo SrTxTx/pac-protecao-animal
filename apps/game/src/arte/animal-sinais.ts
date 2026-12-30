@@ -31,9 +31,16 @@ const acuado: Pose = { ...interpolarPose(ameaca, medo, 0.72), ...orelhasColadas,
 export const recuado: Pose = {
   ...interpolarPose(calmo, medo, 0.75),
   ...orelhasColadas,
-  quadril: { x: 31, y: 64 },
-  cabeca: { x: 80, y: 50 },
-  dianteira: [{ x: 67, y: 62 }, { x: 74, y: 75 }, { x: 84, y: 88 }]
+  quadril: { x: 32, y: 60 },
+  dorso: { x: 48, y: 56 },
+  peito: { x: 64, y: 57 },
+  cabeca: { x: 78, y: 47 },
+  inclinacao: 4,
+  angulosDoRabo: { x: 134, y: 112 },
+  comprimentoDaPonta: 18,
+  raboEncolhido: 0.4,
+  dianteira: [{ x: 66, y: 61 }, { x: 69, y: 74 }, { x: 76, y: 88 }],
+  traseira: [{ x: 33, y: 63 }, { x: 42, y: 75 }, { x: 34, y: 88 }]
 };
 
 export const farejando: Pose = {

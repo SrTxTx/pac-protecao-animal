@@ -1,6 +1,6 @@
 import type { Patinhas } from './desafios';
 import type { LimitesDeDistancia, ZonaDeDistancia } from './distancia';
-import { escolherSinal, respondeAoSinal, sentimentoDoSinal } from './sinais';
+import { escolherSinal, estaCalmo, respondeAoSinal, sentimentoDoSinal } from './sinais';
 import type { RegrasDosSinais } from './sinais';
 
 export interface EfeitoDeAcao {
@@ -105,8 +105,10 @@ export function vaiBeberAgua({ agua }: RegrasDoCaso, { situacao, acoesUsadas, be
   return situacao === 'emAndamento' && temEspaco && temAgua && confianca >= agua.confiancaMinima && medo <= agua.medoMaximo;
 }
 
-export function beberAgua({ agua }: RegrasDoCaso, estado: EstadoDoCaso): EstadoDoCaso {
-  return { ...estado, bebeuAgua: true, medo: limitar(estado.medo + agua.medo), confianca: limitar(estado.confianca + agua.confianca) };
+export function beberAgua(regras: RegrasDoCaso, estado: EstadoDoCaso): EstadoDoCaso {
+  const { agua, sinalAposBeber } = regras;
+  const satisfeito = { ...estado, bebeuAgua: true, medo: limitar(estado.medo + agua.medo), confianca: limitar(estado.confianca + agua.confianca) };
+  return estaCalmo(regras, estado.sinal) ? satisfeito : { ...satisfeito, sinal: sinalAposBeber, sinalLido: false };
 }
 
 export const contarPatinhas = ({ patinhas }: EstadoDoCaso): number => Object.values(patinhas).reduce((total, valor) => total + valor, 0);

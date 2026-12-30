@@ -1,6 +1,7 @@
 import '@fontsource/vt323/latin-400.css';
 import './estilos.css';
-import { obterElemento } from '../../game/src/interface/elementos';
+import { listarTodosOsCuidados } from '../../game/src/conteudo/cuidados-de-saude';
+import { criarElemento, obterElemento } from '../../game/src/interface/elementos';
 import { animais, conferidoEm } from './acervo';
 import { porAnimaisDePe, reunirAnimaisNaCapa } from './capa';
 import { abrirFichasPeloEndereco } from './ficha';
@@ -12,3 +13,4 @@ reunirAnimaisNaCapa();
 porAnimaisDePe();
 montarGaleria();
 abrirFichasPeloEndereco();
+obterElemento('explicacoes').append(...listarTodosOsCuidados().flatMap(({ rotulo, texto }) => [criarElemento('dt', { texto: rotulo }), criarElemento('dd', { texto })]));

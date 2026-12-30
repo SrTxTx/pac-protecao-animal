@@ -9,9 +9,11 @@ export interface SinalDoAnimal {
 export interface RegrasDosSinais {
   readonly sinais: readonly SinalDoAnimal[];
   readonly sinalAposErro: string;
+  readonly sinalAposBeber: string;
 }
 
 const SENTIMENTO_DE_AVISO = 'ameaca';
+const SENTIMENTO_DE_QUEM_CONFIA = 'calma';
 
 export function sinaisPossiveis(regras: RegrasDosSinais, medo: number): readonly SinalDoAnimal[] {
   return regras.sinais.filter(({ sentimento, medoMinimo, medoMaximo }) => sentimento !== SENTIMENTO_DE_AVISO && medo >= medoMinimo && medo <= medoMaximo);
@@ -29,6 +31,8 @@ export function escolherSinal(regras: RegrasDosSinais, medo: number, rodada: num
 export function sentimentoDoSinal({ sinais }: RegrasDosSinais, sinalId: string): string | undefined {
   return sinais.find(({ id }) => id === sinalId)?.sentimento;
 }
+
+export const estaCalmo = (regras: RegrasDosSinais, sinalId: string): boolean => sentimentoDoSinal(regras, sinalId) === SENTIMENTO_DE_QUEM_CONFIA;
 
 export function respondeAoSinal({ sinais }: RegrasDosSinais, sinalId: string, acaoId: string): boolean {
   return sinais.some(({ id, melhoresAcoes }) => id === sinalId && melhoresAcoes.includes(acaoId));

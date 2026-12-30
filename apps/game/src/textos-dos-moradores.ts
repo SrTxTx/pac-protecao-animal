@@ -17,6 +17,8 @@ export const TEXTOS_DOS_MORADORES = {
   naVidaRealCurto: 'Na vida real',
   noJogo: 'No jogo',
   creditoDaFoto: 'Foto: FUJAMA',
+  cuidadoDeSaude: 'Cuidado de saúde:',
+  explicacoesDeSaude: 'O que significam os cuidados de saúde',
   comoCompletar: 'Você já conhece este caso. Termine a ajuda para completar a ficha com os sinais, a decisão segura e a história.',
   pedidoDeAjuda: 'O pedido de ajuda',
   noticiaDaSede: 'O que a equipe conta na sede',

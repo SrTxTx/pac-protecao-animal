@@ -1,5 +1,6 @@
 {
   "sinalAposErro": "rosnando",
+  "sinalAposBeber": "farejando",
   "distancias": { "contato": 62, "perto": 108, "longe": 162 },
   "intensidades": { "acertou": 1.5, "ajudouPouco": 0.6, "semObservar": 0.2, "longeDemais": 0.2, "pertoDemais": 0, "repetiu": 0, "insegura": 1 },
   "efeitoDasPatinhas": { "1": 0.6, "2": 1, "3": 1.4 },

@@ -37,7 +37,7 @@ npm --prefix apps/panel ci
 | Painel com dados de exemplo | `npm --prefix apps/api run exemplo` | http://localhost:3333 |
 | Painel com as partidas deste computador | `npm --prefix apps/api start` | http://localhost:3333 |
 
-O site precisa das dependências do jogo instaladas, porque usa os mesmos dados e desenhos dos animais.
+O site e o painel precisam das dependências do jogo instaladas, porque usam dados e desenhos dele.
 
 ## Testes
 

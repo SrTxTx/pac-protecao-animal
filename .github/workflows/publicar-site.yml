@@ -18,6 +18,7 @@ jobs:
   testar:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         app: [game, site, api, panel]
     defaults:
@@ -28,6 +29,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - if: contains(fromJSON('["site", "panel"]'), matrix.app)
+        run: npm ci
+        working-directory: apps/game
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm test

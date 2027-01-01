@@ -6,10 +6,10 @@ import { moradoresDaFujama } from '../acervo';
 import { buscarFoto } from '../fotos';
 import { acrescentar, buscarRetirada, devolver, editar, formatarData, montarEdicao, montarNovo, retirar, trouxeFoto } from './alteracoes';
 import { codificarTexto } from './base64';
-import { abrirFormularioDeAcesso, criarCartaoDeAcessos } from './acessos';
+import { abrirFormularioDeAcesso, confirmarRemocaoDeAcesso, criarCartaoDeAcessos } from './acessos';
 import { criarAcao, criarAlerta, criarEstado } from './componentes';
 import { destrancar, trancar } from './cofre';
-import { confirmar, perguntarRetirada } from './dialogos';
+import { perguntarRetirada } from './dialogos';
 import { EQUIPE_VAZIA, buscarAcesso, escreverEquipe, incluirAcesso, lerEquipe, removerAcesso, validarNovoAcesso } from './equipe';
 import type { Acesso, Equipe } from './equipe';
 import { CADASTRO_VAZIO, escreverCadastro, lerCadastro } from './esquema';
@@ -124,13 +124,12 @@ async function criarAcesso(estado: Estado, campos: FormData, concluir: Concluir)
   if (!resultado.ok) return avisarNoFormulario(resultado.erro, concluir);
   const { login, senha } = resultado.valor;
   const acesso: Acesso = { login, cofre: await trancar(estado.token, senha), criadoEm: formatarData(new Date()) };
-  concluir(await gravarEquipe(estado, incluirAcesso(estado.equipe, acesso), `Cria o acesso de ${login} à Área da equipe`));
+  concluir(await gravarEquipe(estado, incluirAcesso(estado.equipe, acesso), `Cria o acesso de ${login} à Área da equipe`, 'Acesso salvo. Já dá para entrar com ele.'));
 }
 
 async function removerAcessoComConfirmacao(estado: Estado, { login }: Acesso): Promise<void> {
-  const detalhe = `${login} deixa de conseguir entrar com a senha. Dá para criar de novo depois.`;
-  if (!(await confirmar({ pergunta: `Remover o acesso de ${login}?`, detalhe, verbo: 'Remover' }))) return;
-  await gravarEquipe(estado, removerAcesso(estado.equipe, login), `Remove o acesso de ${login} à Área da equipe`);
+  if (!(await confirmarRemocaoDeAcesso(login))) return;
+  await gravarEquipe(estado, removerAcesso(estado.equipe, login), `Remove o acesso de ${login} à Área da equipe`, `Acesso de ${login} removido. A chave do GitHub continua a mesma até alguém trocar.`);
 }
 
 function listarTodos(cadastro: Cadastro): readonly AnimalListado[] {
@@ -211,11 +210,11 @@ async function gravar(estado: Estado, cadastro: Cadastro, mensagem: string): Pro
   }, AVISO_DE_ENVIO);
 }
 
-async function gravarEquipe(estado: Estado, equipe: Equipe, mensagem: string): Promise<boolean> {
+async function gravarEquipe(estado: Estado, equipe: Equipe, mensagem: string, aviso: string): Promise<boolean> {
   return enviar(estado, async () => {
     estado.shaDaEquipe = await estado.cliente.gravar(CAMINHO_DA_EQUIPE, codificarTexto(escreverEquipe(equipe)), mensagem, estado.shaDaEquipe);
     estado.equipe = equipe;
-  }, 'Acesso salvo. Já dá para entrar com ele.');
+  }, aviso);
 }
 
 async function enviar(estado: Estado, aplicar: () => Promise<void>, aviso: string): Promise<boolean> {

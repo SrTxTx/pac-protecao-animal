@@ -143,7 +143,7 @@ dialog .ajuda { font-size: 13px; color: var(--fg-muted); }
 .campo > span { font-size: 14px; font-weight: 500; color: var(--fg-muted); }
 .campo input, .campo select { height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); transition: border-color 120ms; }
 .campo input:focus, .campo select:focus { border-color: var(--accent); }
-.campo.largo { grid-column: 1 / -1; }
+.grade > .largo { grid-column: 1 / -1; }
 .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 fieldset { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; border: 0; }
 legend { padding: 0 0 6px; font-size: 14px; font-weight: 500; color: var(--fg-muted); }
@@ -163,6 +163,10 @@ dialog > header button { width: 32px; height: 32px; border: 0; border-radius: 8p
 dialog > header button:hover { color: var(--fg); background: var(--surface-2); }
 dialog > .corpo { padding-top: 16px; }
 dialog > .corpo p { color: var(--fg-muted); }
+.aviso-da-chave { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid #f3dfb6; border-radius: 12px; font-size: 14px; color: #7a4a00; background: #fff7e8; }
+dialog > .corpo .aviso-da-chave p { color: inherit; }
+.aviso-da-chave ol { display: grid; gap: 6px; margin: 0; padding-left: 20px; list-style: decimal; }
+.aviso-da-chave a { justify-self: start; font-weight: 600; color: inherit; text-underline-offset: 3px; }
 dialog > footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 
 @media (max-width: 640px) {

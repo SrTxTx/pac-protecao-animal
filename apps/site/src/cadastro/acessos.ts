@@ -1,8 +1,15 @@
 import { criarElemento } from '../../../game/src/interface/elementos';
 import { criarAcao, criarCampo, criarEstado, criarSegredo, criarTexto } from './componentes';
-import { abrirDialogo } from './dialogos';
+import { abrirDialogo, confirmar } from './dialogos';
 import type { Acesso } from './equipe';
 import type { AoSalvar } from './formulario';
+
+const ENDERECO_DAS_CHAVES = 'https://github.com/settings/personal-access-tokens';
+const PASSOS_PARA_TROCAR_A_CHAVE = [
+  'No GitHub, abra a chave deste projeto e escolha "Regenerate token". A antiga para de valer na hora.',
+  'Saia daqui e entre de novo com a chave nova.',
+  'Remova e crie de novo o login de quem continua na equipe, porque todos guardam a chave antiga.'
+];
 
 export interface OpcoesDosAcessos {
   readonly acessos: readonly Acesso[];
@@ -27,6 +34,25 @@ function criarListaDeAcessos(acessos: readonly Acesso[], aoRemover: (acesso: Ace
     criarElemento('td', { classe: 'acoes' }, [criarAcao('Remover', { variante: 'contorno', pequeno: true, perigo: true }, () => aoRemover(acesso))])
   ]));
   return criarElemento('table', {}, [cabecalho, criarElemento('tbody', {}, linhas)]);
+}
+
+export const confirmarRemocaoDeAcesso = (login: string): Promise<boolean> => confirmar({
+  pergunta: `Remover o acesso de ${login}?`,
+  corpo: criarElemento('div', { classe: 'grade' }, [
+    criarElemento('p', { classe: 'largo', texto: `${login} sai da lista e a senha deixa de funcionar nesta tela. Dá para criar de novo depois.` }),
+    criarAvisoDaChave()
+  ]),
+  verbo: 'Remover'
+});
+
+function criarAvisoDaChave(): HTMLElement {
+  const abrirChaves = Object.assign(criarElemento('a', { texto: 'Abrir as chaves no GitHub' }), { href: ENDERECO_DAS_CHAVES, target: '_blank', rel: 'noopener' });
+  return criarElemento('div', { classe: 'aviso-da-chave largo' }, [
+    criarElemento('strong', { texto: 'Remover não troca a chave do GitHub' }),
+    criarElemento('p', { texto: 'Quem já teve acesso ainda pode ter como usar a chave e mudar o site. Se a pessoa saiu da equipe, troque a chave:' }),
+    criarElemento('ol', {}, PASSOS_PARA_TROCAR_A_CHAVE.map(texto => criarElemento('li', { texto }))),
+    abrirChaves
+  ]);
 }
 
 export function abrirFormularioDeAcesso(aoSalvar: AoSalvar): void {

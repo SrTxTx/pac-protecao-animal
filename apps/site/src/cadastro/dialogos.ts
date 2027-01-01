@@ -27,15 +27,15 @@ export function abrirDialogo(titulo: string, corpo: HTMLElement, rodape: readonl
 
 export interface Confirmacao {
   readonly pergunta: string;
-  readonly detalhe: string;
+  readonly corpo: HTMLElement;
   readonly verbo: string;
 }
 
-export function confirmar({ pergunta, detalhe, verbo }: Confirmacao): Promise<boolean> {
+export function confirmar({ pergunta, corpo, verbo }: Confirmacao): Promise<boolean> {
   return new Promise(resolver => {
     const cancelar = criarAcao('Cancelar', { variante: 'contorno' });
     const seguir = criarAcao(verbo, { variante: 'solido-perigo' });
-    const { fechar } = abrirDialogo(pergunta, criarElemento('p', { texto: detalhe }), [cancelar, seguir], true);
+    const { fechar } = abrirDialogo(pergunta, corpo, [cancelar, seguir], true);
     cancelar.addEventListener('click', () => { fechar(); resolver(false); });
     seguir.addEventListener('click', () => { fechar(); resolver(true); });
     seguir.focus();

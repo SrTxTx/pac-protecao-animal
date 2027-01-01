@@ -4,3 +4,4 @@ dist/
 /*.pdf
 !/PAC III - Documentação (atualizada).pdf
 apps/api/dados/
+/antes-e-depois.png

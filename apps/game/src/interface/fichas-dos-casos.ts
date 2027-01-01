@@ -1,5 +1,6 @@
 import { buscarAnimal, buscarMorador, buscarZona } from '../conteudo/biblioteca';
 import type { Animal, Caso } from '../conteudo/esquemas';
+import { buscarSituacaoReal } from '../conteudo/vida-real';
 import type { Progresso } from '../dominio/progresso';
 import { TEXTOS } from '../textos';
 import { apresentarAnimalDeVerdade, descreverMorador, ensinarGuardaResponsavel, TEXTOS_DOS_MORADORES } from '../textos-dos-moradores';
@@ -52,7 +53,7 @@ function apresentarAnimalReal(animal: Animal): HTMLElement[] {
   const morador = buscarMorador(animal.moradorId);
   return [
     criarImagensDoMorador(morador, { animal, legenda: TEXTOS_DOS_MORADORES.noJogo }),
-    criarElemento('p', { classe: 'animal-de-verdade', texto: apresentarAnimalDeVerdade(morador) }),
+    criarElemento('p', { classe: 'animal-de-verdade', texto: apresentarAnimalDeVerdade(morador, buscarSituacaoReal(morador.id)) }),
     criarElemento('p', { classe: 'subtitulo', texto: descreverMorador(morador) }),
     ...criarCuidados(morador)
   ];

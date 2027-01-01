@@ -1,6 +1,6 @@
-# Proteção animal em Jaraguá do Sul
+# Guardiões de Quatro Patas
 
-Projeto do PAC III da Católica de Santa Catarina. Reúne um site que divulga os cães e gatos para adoção da FUJAMA e um jogo de navegador que ensina a ajudar um animal sem se arriscar.
+Projeto do PAC III da Católica de Santa Catarina. Reúne o site Adote em Jaraguá, que divulga os cães e gatos para adoção da FUJAMA, e o jogo de navegador Guardiões de Quatro Patas, que ensina a ajudar um animal sem se arriscar.
 
 Este não é o site oficial da FUJAMA nem da Prefeitura de Jaraguá do Sul.
 
@@ -56,4 +56,4 @@ Cada envio para a `main` confere os tipos e roda os testes dos quatro apps. Se t
 
 Cada animal tem uma página própria em `animal/<id>.html`, criada na compilação do site, para o link compartilhado mostrar a foto e o nome dele.
 
-Os animais, as fotos e as informações vêm da [página de adoção da FUJAMA](https://www.jaraguadosul.sc.gov.br/fujama/adote-um-amigo). A equipe acrescenta, edita e retira animais pela Área da equipe, e cada mudança publica o site de novo. Os casos vividos no jogo foram criados para ele.
+Os animais, as fotos e as informações vêm da [página de adoção da FUJAMA](https://www.jaraguadosul.sc.gov.br/fujama/adote-um-amigo). A equipe acrescenta, edita e retira animais pela Área da equipe, e cada mudança publica o site de novo. O jogo lê a mesma lista e conta quando um animal já foi adotado. Os casos vividos no jogo foram criados para ele.

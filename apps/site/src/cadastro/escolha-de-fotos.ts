@@ -57,11 +57,12 @@ function criarCartaoDaFoto(endereco: string, posicao: number, { usarComoCapa, re
   const ampliar = Object.assign(criarElemento('button', { classe: 'ampliar' }, [Object.assign(criarElemento('img'), { src: endereco, alt: nome })]), { type: 'button' });
   ampliar.setAttribute('aria-label', `Ver ${nome.toLowerCase()} maior`);
   ampliar.addEventListener('click', () => verMaior(nome, endereco));
-  const tirar = criarAcao('Remover', { variante: 'contorno', pequeno: true, perigo: true }, remover);
+  const tirar = Object.assign(criarElemento('button', { classe: 'tirar-foto', texto: '×' }), { type: 'button', title: 'Remover' });
   tirar.setAttribute('aria-label', `Remover ${nome.toLowerCase()}`);
+  tirar.addEventListener('click', remover);
   const ehCapa = posicao === 0;
   const papel = ehCapa ? criarSelo('Capa', 'destaque') : criarAcao('Usar como capa', { variante: 'contorno', pequeno: true }, usarComoCapa);
-  return criarElemento('div', { classe: ehCapa ? 'foto-do-animal capa' : 'foto-do-animal' }, [ampliar, criarElemento('div', { classe: 'acoes-da-foto' }, [papel, tirar])]);
+  return criarElemento('div', { classe: ehCapa ? 'foto-do-animal capa' : 'foto-do-animal' }, [ampliar, tirar, papel]);
 }
 
 function criarBotaoDeAdicionar(aoEscolher: (arquivos: readonly File[]) => void): HTMLElement {

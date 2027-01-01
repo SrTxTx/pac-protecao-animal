@@ -14,6 +14,7 @@ import { criarMapaDaCidade } from '../interface/mapa-da-cidade';
 import { perguntar } from '../interface/painel-de-perguntas';
 import { Passadas } from '../som/passadas';
 import { TEXTOS } from '../textos';
+import { buscarSituacaoReal } from '../conteudo/vida-real';
 import { convidarAConhecer } from '../textos-dos-moradores';
 import { AnimalNoMapa } from './animal-no-mapa';
 import { CaminhoAteOCaso } from './caminho-ate-o-caso';
@@ -237,7 +238,7 @@ export class CenaMundo extends Phaser.Scene {
   }
 
   private async visitar({ id, nome, acolhimento, carinho, moradorId }: Animal): Promise<void> {
-    await this.conversar(nome, [acolhimento, convidarAConhecer(buscarMorador(moradorId))]);
+    await this.conversar(nome, [acolhimento, convidarAConhecer(buscarMorador(moradorId), buscarSituacaoReal(moradorId))]);
     if (carinho) this.cuidar(id, 'carinho');
   }
 

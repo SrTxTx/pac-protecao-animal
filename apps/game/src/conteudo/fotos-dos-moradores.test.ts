@@ -18,7 +18,7 @@ it('cada foto tem o nome do próprio animal', () => {
 
 it.each(DOS_CASOS)('$nome vive um caso no jogo, tem foto e uma apresentação que ajuda na adoção', morador => {
   expect(ARQUIVOS).toContain(morador.foto);
-  expect(apresentarAnimalDeVerdade(morador)).toMatch(/^[AO] .+ existe de verdade: é [a-zà-ú, ]+\. El[ae] procura uma família na página de adoção da FUJAMA\.$/);
+  expect(apresentarAnimalDeVerdade(morador, 'procurando')).toMatch(/^[AO] .+ existe de verdade: é [a-zà-ú, ]+\. El[ae] procura uma família na página de adoção da FUJAMA\.$/);
 });
 
 it('nenhum animal aparece ao mesmo tempo nos casos e na rua', () => {

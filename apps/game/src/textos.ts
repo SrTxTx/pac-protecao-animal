@@ -10,8 +10,8 @@ import type { FaixaEtaria } from '../../../packages/shared/src/evento-de-aprendi
 import type { ResumoDoTema, Tema } from './dominio/relatorio';
 
 export const TEXTOS = {
-  titulo: 'Proteção animal em Jaraguá do Sul',
-  subtitulo: 'Título do jogo em votação',
+  titulo: 'Guardiões de Quatro Patas',
+  subtitulo: 'Um jogo sobre proteção animal em Jaraguá do Sul',
   avisoConteudo: 'Este jogo fala de animais assustados e em perigo. Não há imagens de violência e nenhum animal morre.',
   avisoPrivacidade: 'Sem conta e sem cadastro. A partida fica guardada só neste navegador, sem nenhum dado seu.',
   nadaEnviado: 'Nada do que você faz aqui é enviado.',
@@ -23,7 +23,7 @@ export const TEXTOS = {
   comecarDeNovo: 'Começar de novo',
   manterPartida: 'Manter a partida',
   apagarPartida: 'Apagar e começar',
-  avisoFiccao: 'Os animais do jogo existem de verdade. Eles já foram resgatados, estão em segurança e procuram uma família na FUJAMA. Os casos que você vai viver foram criados para o jogo.',
+  avisoFiccao: 'Os animais do jogo existem de verdade. Eles já foram resgatados, estão em segurança, e muitos ainda procuram uma família na FUJAMA. Os casos que você vai viver foram criados para o jogo.',
   comecar: 'Começar',
   continuar: 'Continuar',
   fechar: 'Fechar',

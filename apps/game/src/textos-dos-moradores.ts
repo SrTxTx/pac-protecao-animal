@@ -1,5 +1,6 @@
 import type { Aproximacao } from './conteudo/convidados';
 import type { Convivio, Morador } from './conteudo/esquemas';
+import type { SituacaoReal } from './conteudo/vida-real';
 import type { Progresso } from './dominio/progresso';
 
 type Nomeado = Pick<Morador, 'nome' | 'sexo'>;
@@ -7,7 +8,6 @@ type Nomeado = Pick<Morador, 'nome' | 'sexo'>;
 export const TEXTOS_DOS_MORADORES = {
   titulo: 'Animais para resgatar',
   convite: 'No jogo, eles estão perdidos pelas quatro áreas. Ganhe a confiança de cada um e chame a equipe.',
-  naVidaReal: 'Na vida real, estes animais já foram resgatados e esperam uma família na FUJAMA.',
   adotar: 'Para adotar: Fujama, (47) 3409-0290 ou WhatsApp (47) 99258-2618.',
   naoConhecido: 'Ainda não encontrado',
   marcaDeOculto: '?',
@@ -131,9 +131,15 @@ const FAMILIAS: readonly ((morador: Morador) => string)[] = [
   morador => `Tenho tempo e paciência. ${chamar(morador)} vai ter o tempo ${dele(morador)} para se acostumar.`
 ];
 
-export const anunciarFamilia = (morador: Morador, ordem: number): readonly string[] => [
+const NA_VIDA_REAL: Readonly<Record<SituacaoReal, (morador: Morador) => string>> = {
+  procurando: morador => `De verdade, ${pronome(morador)} ainda pode estar esperando a sua.`,
+  adotado: morador => `De verdade, ${pronome(morador)} também já foi adotad${terminacao(morador)}! Outros animais ainda esperam.`,
+  foraDaLista: () => 'Outros animais ainda esperam uma família de verdade.'
+};
+
+export const anunciarFamilia = (morador: Morador, ordem: number, situacao: SituacaoReal): readonly string[] => [
   `Família: "${(FAMILIAS[ordem % FAMILIAS.length] ?? FAMILIAS[0])?.(morador)}"`,
-  `No jogo, ${chamarNoMeio(morador)} ganhou uma família! De verdade, ${pronome(morador)} ainda pode estar esperando a sua. ${TEXTOS_DOS_MORADORES.adotar}`
+  `No jogo, ${chamarNoMeio(morador)} ganhou uma família! ${NA_VIDA_REAL[situacao](morador)} ${TEXTOS_DOS_MORADORES.adotar}`
 ];
 
 export function descreverSituacao(morador: Morador, progresso: Progresso): string {
@@ -150,10 +156,26 @@ export function explicarProximoPasso(morador: Morador, progresso: Progresso): st
 
 const NOME_DA_ESPECIE = { Cão: { fêmea: 'cadela', macho: 'cão' }, Gato: { fêmea: 'gata', macho: 'gato' } } as const;
 export const descreverFoto = ({ nome, especie, sexo }: Pick<Morador, 'nome' | 'especie' | 'sexo'>): string => `Foto de ${nome}, ${NOME_DA_ESPECIE[especie][sexo]}`;
-export const apresentarAnimalDeVerdade = (morador: Morador): string =>
-  `${chamar(morador)} existe de verdade: é ${morador.temperamento.toLowerCase().replace(' e com ', ' e tem ')}. ${artigo(morador) === 'A' ? 'Ela' : 'Ele'} procura uma família na página de adoção da FUJAMA.`;
-export const convidarAConhecer = (morador: Morador): string =>
-  `${chamar(morador)} também existe fora do jogo e pode estar esperando uma família. ${TEXTOS_DOS_MORADORES.adotar}`;
+const PRONOME_DE_ABERTURA = { fêmea: 'Ela', macho: 'Ele' } as const;
+const DESFECHO_REAL: Readonly<Record<SituacaoReal, (morador: Morador) => string>> = {
+  procurando: ({ sexo }) => ` ${PRONOME_DE_ABERTURA[sexo]} procura uma família na página de adoção da FUJAMA.`,
+  adotado: morador => ` ${contarAdocaoReal(morador)}`,
+  foraDaLista: () => ''
+};
+
+export const contarAdocaoReal = (morador: Morador): string => `${PRONOME_DE_ABERTURA[morador.sexo]} já foi adotad${terminacao(morador)} e tem uma família.`;
+export const apresentarAnimalDeVerdade = (morador: Morador, situacao: SituacaoReal): string =>
+  `${chamar(morador)} existe de verdade: é ${morador.temperamento.toLowerCase().replace(' e com ', ' e tem ')}.${DESFECHO_REAL[situacao](morador)}`;
+export function convidarAConhecer(morador: Morador, situacao: SituacaoReal): string {
+  if (situacao === 'procurando') return `${chamar(morador)} também existe fora do jogo e pode estar esperando uma família. ${TEXTOS_DOS_MORADORES.adotar}`;
+  return `${chamar(morador)} também existe fora do jogo. ${NA_VIDA_REAL[situacao](morador)} ${TEXTOS_DOS_MORADORES.adotar}`;
+}
+
+export function resumirVidaReal(adotados: number): string {
+  if (adotados === 0) return 'Na vida real, estes animais já foram resgatados e esperam uma família na FUJAMA.';
+  const comFamilia = adotados === 1 ? 'Um deles já foi adotado' : `${adotados} deles já foram adotados`;
+  return `Na vida real, estes animais já foram resgatados. ${comFamilia}, e outros ainda esperam uma família na FUJAMA.`;
+}
 export const nomearItemDoCatalogo = (nome: string, situacao: string): string => `${nome}, ${situacao}. Abrir a ficha`;
 
 export function contarOndeEsta(morador: Morador, progresso: Progresso): string {

@@ -31,7 +31,7 @@ describe.each(moradores.animais)('$nome', morador => {
     expect(explicarProximoPasso(morador, progresso)).toContain('família');
     expect(aconselhar(morador, true)).not.toBe(aconselhar(morador, false));
     expect(despedirDaRua(morador)).toContain('no Centro');
-    expect(anunciarFamilia(morador, 0).join(' ')).toContain('(47) 3409-0290');
+    expect(anunciarFamilia(morador, 0, 'procurando').join(' ')).toContain('(47) 3409-0290');
   });
 });
 

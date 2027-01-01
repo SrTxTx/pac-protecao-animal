@@ -187,7 +187,7 @@ function avisarNoFormulario(erro: string, concluir: Concluir): void {
   const corpo = document.querySelector('dialog[open] > .corpo');
   corpo?.querySelector('.alerta')?.remove();
   corpo?.prepend(criarAlerta(erro, 'perigo'));
-  corpo?.scrollIntoView({ block: 'start' });
+  corpo?.scrollTo({ top: 0 });
   concluir(false);
 }
 

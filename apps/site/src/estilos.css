@@ -142,9 +142,9 @@ h1 span { color: var(--sol); }
 #ninguem { display: grid; justify-items: center; gap: 14px; padding: 48px 24px; text-align: center; color: var(--fg-muted); background: var(--surface); border: 1px dashed var(--border); border-radius: 14px; }
 
 .foto, .imagens { background: linear-gradient(100deg, var(--surface-2) 40%, #eef1f9 50%, var(--surface-2) 60%) var(--surface-2); background-size: 360px 100%; animation: brilhar 1200ms linear infinite; }
-.foto img, .imagens > img { opacity: 0; transition: opacity var(--gaveta) ease-out; }
-.foto img.carregada, .imagens > img.carregada { opacity: 1; }
-.foto:has(img.carregada), .imagens:has(> img.carregada) { animation: none; background: var(--surface-2); }
+.foto img, .foto-principal img { opacity: 0; transition: opacity var(--gaveta) ease-out; }
+.foto img.carregada, .foto-principal img.carregada { opacity: 1; }
+.foto:has(img.carregada), .imagens:has(.foto-principal img.carregada) { animation: none; background: var(--surface-2); }
 
 .com-movimento [data-revelar] { opacity: 0; translate: 0 12px; }
 .com-movimento [data-revelar].visivel { animation: entrar var(--gaveta) var(--entrando) both; animation-delay: var(--atraso, 0ms); }

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buscarAnimal, buscarCaso, buscarMorador, casosDisponiveis } from '../conteudo/biblioteca';
 import { Progresso } from '../dominio/progresso';
+import { buscarSituacaoReal } from '../conteudo/vida-real';
 import { apresentarAnimalDeVerdade } from '../textos-dos-moradores';
 import { abrirCatalogo } from './catalogo-aberto';
 import { Janela } from './janela';
@@ -94,8 +95,9 @@ describe('catálogo aberto', () => {
     buscarBotao(animal.nome).disparar('click');
     const texto = container.lerTexto();
     expect(container.buscarPorTag('img')[0]).toMatchObject({ src: `/fotos/${morador.id}.jpg` });
-    expect(texto).toContain(apresentarAnimalDeVerdade(morador));
-    expect(texto.indexOf(apresentarAnimalDeVerdade(morador))).toBeLessThan(texto.indexOf(animal.historia));
+    const apresentacao = apresentarAnimalDeVerdade(morador, buscarSituacaoReal(morador.id));
+    expect(texto).toContain(apresentacao);
+    expect(texto.indexOf(apresentacao)).toBeLessThan(texto.indexOf(animal.historia));
     expect(texto).toMatch(/O que aconteceu no jogo/);
   });
 

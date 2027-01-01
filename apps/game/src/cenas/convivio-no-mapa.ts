@@ -3,6 +3,7 @@ import { aceitaCarinho, aproximarDe, sabeBrincar } from '../conteudo/convidados'
 import type { Zona } from '../conteudo/esquema-da-zona';
 import type { Morador } from '../conteudo/esquemas';
 import type { Ponto, Terreno } from '../dominio/deslocamento';
+import { buscarSituacaoReal } from '../conteudo/vida-real';
 import { criarFichaDoMorador } from '../interface/ficha-do-morador';
 import { perguntar } from '../interface/painel-de-perguntas';
 import { TEXTOS } from '../textos';
@@ -171,7 +172,7 @@ export class ConvivioNoMapa {
     animal.saltar();
     this.contexto.som.tocar('familia');
     this.soltarCoracao(animal.posicao);
-    await painel.conversar(TEXTOS_DOS_MORADORES.feira, anunciarFamilia(morador, ordem));
+    await painel.conversar(TEXTOS_DOS_MORADORES.feira, anunciarFamilia(morador, ordem, buscarSituacaoReal(morador.id)));
     painel.mostrarDica(acenarNaDespedida(morador, 'casa'));
     await this.conducao.partir(animal, morador.especie);
     progresso.encontrarFamilia(morador.id);

@@ -67,7 +67,7 @@ export function abrirFormularioDeAcesso(aoSalvar: AoSalvar): void {
   ]);
   const salvar = criarAcao('Criar acesso', { tipo: 'submit' });
   const cancelar = criarAcao('Cancelar', { variante: 'contorno' });
-  const { fechar } = abrirDialogo('Criar um acesso', formulario, [cancelar, salvar], true);
+  const { fechar } = abrirDialogo('Criar um acesso', formulario, [cancelar, salvar], { estreito: true });
   cancelar.addEventListener('click', fechar);
   salvar.addEventListener('click', () => formulario.requestSubmit());
   formulario.addEventListener('submit', evento => {

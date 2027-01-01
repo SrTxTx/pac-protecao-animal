@@ -149,10 +149,22 @@ fieldset { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0;
 legend { padding: 0 0 6px; font-size: 14px; font-weight: 500; color: var(--fg-muted); }
 .opcao { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-size: 14px; }
 .opcao input { width: 16px; height: 16px; accent-color: var(--accent-strong); }
-.foto-escolhida { display: flex; align-items: center; gap: 12px; }
-.foto-escolhida img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; background: var(--surface-2); }
-.foto-escolhida input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.foto-escolhida .nome-do-arquivo { font-size: 13px; color: var(--fg-muted); }
+.campo textarea { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; line-height: 1.5; color: inherit; background: var(--surface); resize: vertical; transition: border-color 120ms; }
+.campo textarea:focus { border-color: var(--accent); }
+.fotos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.foto-do-animal { display: grid; grid-template-rows: 1fr auto; gap: 6px; }
+.foto-do-animal.capa { grid-column: span 2; grid-row: span 2; }
+.foto-do-animal .ampliar { position: relative; aspect-ratio: 1; padding: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-2); cursor: zoom-in; transition: border-color 120ms; }
+.foto-do-animal .ampliar:hover { border-color: var(--accent); }
+.foto-do-animal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.foto-do-animal.capa .ampliar { aspect-ratio: auto; min-height: 300px; }
+.foto-do-animal.capa img { object-fit: contain; }
+.acoes-da-foto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.adicionar-foto { display: grid; place-content: center; justify-items: center; gap: 4px; aspect-ratio: 1; align-self: start; border: 1px dashed var(--accent-strong); border-radius: 12px; font-size: 13px; text-align: center; color: var(--accent-strong); background: var(--accent-soft); cursor: pointer; }
+.adicionar-foto:focus-within { box-shadow: 0 0 0 3px var(--focus); }
+.adicionar-foto input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.adicionar-foto span { font-size: 28px; line-height: 1; }
+.foto-ampliada { display: block; max-width: 100%; max-height: 68vh; margin: 0 auto; border-radius: 10px; }
 
 dialog { width: min(100% - 32px, 760px); max-height: 90vh; padding: 20px; border: 1px solid var(--border); border-radius: 14px; color: var(--fg); background: var(--surface); box-shadow: var(--sombra-dialogo); }
 dialog.estreito { width: min(100% - 32px, 460px); }
@@ -176,6 +188,7 @@ dialog > footer { display: flex; justify-content: flex-end; gap: 8px; margin-top
   .busca input { width: 160px; }
   .coluna-cuidados { display: none; }
   .grade { grid-template-columns: 1fr; }
+  .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   td.acoes .botao + .botao { margin: 6px 0 0; }
   .topo .usuario > span:last-child { display: none; }
   .topo .usuario { padding-right: 2px; }

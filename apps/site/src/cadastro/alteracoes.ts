@@ -3,6 +3,24 @@ import type { Cadastro, Edicao, Ficha, MotivoDaRetirada, NovoAnimal, Retirada } 
 
 export type Resultado<Valor> = { readonly ok: true; readonly valor: Valor } | { readonly ok: false; readonly erro: string };
 
+export type FotoEscolhida = string | File;
+
+export interface FotoParaEnviar {
+  readonly nome: string;
+  readonly arquivo: File;
+}
+
+export interface EnvioDoFormulario {
+  readonly campos: FormData;
+  readonly fotos: readonly FotoEscolhida[];
+}
+
+interface FotosDaFicha {
+  readonly foto: string;
+  readonly outrasFotos: string[];
+  readonly paraEnviar: readonly FotoParaEnviar[];
+}
+
 export const formatarData = (dia: Date): string => dia.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 export const lerPeso = (texto: string): number => Number.parseFloat(texto.trim().replace(',', '.'));
@@ -32,26 +50,34 @@ export function lerFicha(campos: FormData): Resultado<Ficha> {
   const ler = (nome: string): string => String(campos.get(nome) ?? '');
   const lido = esquemaFicha.safeParse({
     nome: ler('nome'), especie: ler('especie'), sexo: ler('sexo'), idade: ler('idade'), peso: lerPeso(ler('peso')), porte: ler('porte'),
-    temperamento: ler('temperamento'), cuidados: campos.getAll('cuidados').map(String)
+    temperamento: ler('temperamento'), cuidados: campos.getAll('cuidados').map(String), descricao: ler('descricao')
   });
   return lido.success ? { ok: true, valor: lido.data } : { ok: false, erro: lido.error.issues[0]?.message ?? 'Confira os campos' };
 }
 
-export const trouxeFoto = (campos: FormData): boolean => {
-  const foto = campos.get('foto');
-  return foto instanceof File && foto.size > 0;
-};
-
-export function montarNovo(campos: FormData, usados: readonly string[], cadastradoEm: string): Resultado<NovoAnimal> {
-  const ficha = lerFicha(campos);
-  if (!ficha.ok) return ficha;
-  if (!trouxeFoto(campos)) return { ok: false, erro: 'Escolha uma foto' };
-  const id = criarId(ficha.valor.nome, usados);
-  return { ok: true, valor: { ...ficha.valor, id, foto: `${id}.jpg`, cadastradoEm } };
+function separarFotos(fotos: readonly FotoEscolhida[], id: string, agora: Date): Resultado<FotosDaFicha> {
+  const envio = agora.getTime().toString(36);
+  const nomeadas = fotos.map((foto, posicao) => (typeof foto === 'string' ? { nome: foto } : { nome: `${id}-${envio}-${posicao + 1}.jpg`, arquivo: foto }));
+  const [capa, ...outras] = nomeadas.map(({ nome }) => nome);
+  if (!capa) return { ok: false, erro: 'Escolha uma foto' };
+  return { ok: true, valor: { foto: capa, outrasFotos: outras, paraEnviar: nomeadas.flatMap(({ nome, arquivo }) => (arquivo ? [{ nome, arquivo }] : [])) } };
 }
 
-export function montarEdicao(campos: FormData, id: string): Resultado<Edicao> {
+export function montarNovo({ campos, fotos }: EnvioDoFormulario, usados: readonly string[], agora: Date): Resultado<{ animal: NovoAnimal; paraEnviar: readonly FotoParaEnviar[] }> {
   const ficha = lerFicha(campos);
   if (!ficha.ok) return ficha;
-  return { ok: true, valor: trouxeFoto(campos) ? { ...ficha.valor, foto: `${id}.jpg` } : ficha.valor };
+  const id = criarId(ficha.valor.nome, usados);
+  const separadas = separarFotos(fotos, id, agora);
+  if (!separadas.ok) return separadas;
+  const { paraEnviar, ...nomes } = separadas.valor;
+  return { ok: true, valor: { animal: { ...ficha.valor, id, ...nomes, cadastradoEm: formatarData(agora) }, paraEnviar } };
+}
+
+export function montarEdicao({ campos, fotos }: EnvioDoFormulario, id: string, agora: Date): Resultado<{ edicao: Edicao; paraEnviar: readonly FotoParaEnviar[] }> {
+  const ficha = lerFicha(campos);
+  if (!ficha.ok) return ficha;
+  const separadas = separarFotos(fotos, id, agora);
+  if (!separadas.ok) return separadas;
+  const { paraEnviar, ...nomes } = separadas.valor;
+  return { ok: true, valor: { edicao: { ...ficha.valor, ...nomes }, paraEnviar } };
 }

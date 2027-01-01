@@ -39,6 +39,9 @@ export const criarCampo = (rotulo: string, controle: HTMLElement, largo = false)
 
 export const criarTexto = (nome: string, exemplo: string): HTMLInputElement => Object.assign(criarElemento('input'), { type: 'text', name: nome, placeholder: exemplo, required: true });
 
+export const criarTextoLongo = (nome: string, exemplo: string, limite: number): HTMLTextAreaElement =>
+  Object.assign(criarElemento('textarea'), { name: nome, placeholder: exemplo, maxLength: limite, rows: 4 });
+
 export function criarSelecao(nome: string, opcoes: readonly string[]): HTMLSelectElement {
   const selecao = Object.assign(criarElemento('select'), { name: nome, required: true });
   selecao.append(...opcoes.map(opcao => Object.assign(criarElemento('option', { texto: opcao }), { value: opcao })));

@@ -1,21 +1,29 @@
 import { codigoDoCuidado } from '../../../game/src/conteudo/esquemas';
 import { listarCuidados } from '../../../game/src/conteudo/cuidados-de-saude';
 import { criarElemento } from '../../../game/src/interface/elementos';
-import { criarAcao, criarCaixas, criarCampo, criarSelecao, criarTexto } from './componentes';
+import type { EnvioDoFormulario } from './alteracoes';
+import { criarAcao, criarCaixas, criarCampo, criarSelecao, criarTexto, criarTextoLongo } from './componentes';
 import { abrirDialogo } from './dialogos';
+import { criarEscolhaDeFotos } from './escolha-de-fotos';
+import type { FotoGuardada } from './escolha-de-fotos';
+import { LIMITE_DA_DESCRICAO } from './esquema';
 import type { Ficha } from './esquema';
 
 export type AoSalvar = (campos: FormData, concluir: (deuCerto: boolean) => void) => void;
+
+export type AoSalvarAnimal = (envio: EnvioDoFormulario, concluir: (deuCerto: boolean) => void) => void;
 
 export interface OpcoesDoFormulario {
   readonly titulo: string;
   readonly verbo: string;
   readonly valores?: Ficha;
-  readonly fotoAtual?: string;
+  readonly fotos?: readonly FotoGuardada[];
 }
 
-export function abrirFormulario({ titulo, verbo, valores, fotoAtual }: OpcoesDoFormulario, aoSalvar: AoSalvar): void {
+export function abrirFormulario({ titulo, verbo, valores, fotos = [] }: OpcoesDoFormulario, aoSalvar: AoSalvarAnimal): void {
+  const escolhaDeFotos = criarEscolhaDeFotos(fotos);
   const formulario = criarElemento('form', { classe: 'grade' }, [
+    escolhaDeFotos.elemento,
     criarCampo('Nome', criarTexto('nome', 'Como ele se chama'), true),
     criarCampo('Espécie', criarSelecao('especie', ['Cão', 'Gato'])),
     criarCampo('Sexo', criarSelecao('sexo', ['fêmea', 'macho'])),
@@ -24,7 +32,7 @@ export function abrirFormulario({ titulo, verbo, valores, fotoAtual }: OpcoesDoF
     criarCampo('Porte', criarSelecao('porte', ['pequeno', 'médio', 'grande'])),
     criarCampo('Jeito do animal', criarTexto('temperamento', 'Dócil e brincalhão')),
     criarCaixas('Cuidados de saúde', 'cuidados', codigoDoCuidado.options.map(codigo => ({ valor: codigo, rotulo: listarCuidados({ cuidados: [codigo] })[0]?.rotulo ?? codigo }))),
-    criarEscolhaDeFoto(fotoAtual)
+    criarCampo('Descrição (opcional)', criarTextoLongo('descricao', 'Conte a história dele, do que gosta e como se dá com crianças e outros animais', LIMITE_DA_DESCRICAO), true)
   ]);
   if (valores) preencher(formulario, valores);
   const salvar = criarAcao(verbo, { tipo: 'submit' });
@@ -36,26 +44,12 @@ export function abrirFormulario({ titulo, verbo, valores, fotoAtual }: OpcoesDoF
     evento.preventDefault();
     salvar.disabled = true;
     salvar.textContent = 'Enviando…';
-    aoSalvar(new FormData(formulario), deuCerto => { if (deuCerto) return fechar(); salvar.disabled = false; salvar.textContent = verbo; });
+    aoSalvar({ campos: new FormData(formulario), fotos: escolhaDeFotos.listar() }, deuCerto => { if (deuCerto) return fechar(); salvar.disabled = false; salvar.textContent = verbo; });
   });
 }
 
-function preencher(formulario: HTMLFormElement, { nome, especie, sexo, idade, peso, porte, temperamento, cuidados }: Ficha): void {
-  const campos = { nome, especie, sexo, idade, peso: peso.toLocaleString('pt-BR'), porte, temperamento };
-  Object.entries(campos).forEach(([campo, valor]) => { const controle = formulario.elements.namedItem(campo); if (controle instanceof HTMLInputElement || controle instanceof HTMLSelectElement) controle.value = valor; });
+function preencher(formulario: HTMLFormElement, { nome, especie, sexo, idade, peso, porte, temperamento, cuidados, descricao }: Ficha): void {
+  const campos = { nome, especie, sexo, idade, peso: peso.toLocaleString('pt-BR'), porte, temperamento, descricao };
+  Object.entries(campos).forEach(([campo, valor]) => { const controle = formulario.elements.namedItem(campo); if (controle instanceof HTMLInputElement || controle instanceof HTMLSelectElement || controle instanceof HTMLTextAreaElement) controle.value = valor; });
   formulario.querySelectorAll<HTMLInputElement>('input[name="cuidados"]').forEach(caixa => { caixa.checked = cuidados.some(codigo => codigo === caixa.value); });
-}
-
-function criarEscolhaDeFoto(fotoAtual?: string): HTMLElement {
-  const entrada = Object.assign(criarElemento('input'), { type: 'file', name: 'foto', accept: 'image/*', required: !fotoAtual });
-  const previa = Object.assign(criarElemento('img'), { alt: '', src: fotoAtual ?? '' });
-  const nomeDoArquivo = criarElemento('span', { classe: 'nome-do-arquivo', texto: fotoAtual ? 'Foto atual. Escolha outra para trocar.' : 'Nenhuma foto escolhida' });
-  const escolher = criarElemento('span', { classe: 'botao contorno pequeno', texto: fotoAtual ? 'Trocar foto' : 'Escolher foto' });
-  entrada.addEventListener('change', () => {
-    const arquivo = entrada.files?.[0];
-    nomeDoArquivo.textContent = arquivo ? arquivo.name : 'Nenhuma foto escolhida';
-    previa.src = arquivo ? URL.createObjectURL(arquivo) : (fotoAtual ?? '');
-  });
-  const rotulo = criarElemento('label', { classe: 'foto-escolhida' }, [previa, entrada, escolher, nomeDoArquivo]);
-  return criarElemento('div', { classe: 'campo largo' }, [criarElemento('span', { texto: 'Foto' }), rotulo]);
 }

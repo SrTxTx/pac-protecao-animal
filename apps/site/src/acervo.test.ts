@@ -55,7 +55,7 @@ it('os animais da capa existem', () => {
 });
 
 describe('cadastro da equipe', () => {
-  const luna: NovoAnimal = { id: 'luna', nome: 'Luna', especie: 'Gato', sexo: 'fêmea', idade: '3 anos', peso: 4.5, porte: 'pequeno', temperamento: 'Dócil', cuidados: [], foto: 'luna.jpg', cadastradoEm: '30/12/2026' };
+  const luna: NovoAnimal = { id: 'luna', nome: 'Luna', especie: 'Gato', sexo: 'fêmea', idade: '3 anos', peso: 4.5, porte: 'pequeno', temperamento: 'Dócil', cuidados: [], descricao: 'Gosta de colo', foto: 'luna.jpg', outrasFotos: [], cadastradoEm: '30/12/2026' };
 
   it('tira do site quem foi adotado e põe quem a equipe cadastrou', () => {
     const acervo = montarAcervo(moradoresDaFujama, { retirados: [{ id: 'chawli', em: '30/12/2026', motivo: 'adotado' }], novos: [luna], edicoes: {} });
@@ -71,7 +71,7 @@ describe('cadastro da equipe', () => {
   });
 
   it('aplica a edição da equipe por cima da ficha da FUJAMA', () => {
-    const edicao: Edicao = { nome: 'Chawli Maria', especie: 'Cão', sexo: 'fêmea', idade: '9 anos', peso: 18, porte: 'médio', temperamento: 'Calma', cuidados: ['visao'] };
+    const edicao: Edicao = { nome: 'Chawli Maria', especie: 'Cão', sexo: 'fêmea', idade: '9 anos', peso: 18, porte: 'médio', temperamento: 'Calma', cuidados: ['visao'], descricao: '', outrasFotos: ['chawli-2.jpg'] };
     const acervo = montarAcervo(moradoresDaFujama, { retirados: [], novos: [], edicoes: { chawli: edicao } });
     expect(acervo.find(({ id }) => id === 'chawli')).toMatchObject({ nome: 'Chawli Maria', idade: '9 anos', fase: 'idoso', cuidados: ['visao'], foto: 'chawli.jpg' });
     expect(acervo.find(({ id }) => id === 'chawli')?.corpo).toBeDefined();

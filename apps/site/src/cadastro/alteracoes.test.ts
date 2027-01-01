@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { acrescentar, buscarRetirada, contarAdotados, criarId, devolver, editar, formatarData, lerPeso, montarEdicao, montarNovo, retirar } from './alteracoes';
+import type { FotoEscolhida } from './alteracoes';
 import { CADASTRO_VAZIO, escreverCadastro, lerCadastro } from './esquema';
+import { buscarFicha, listarFotos } from './fichas';
+import { moradoresDaFujama } from '../acervo';
 
 const montarCampos = (valores: Record<string, string>): FormData => {
   const campos = new FormData();
-  Object.entries(valores).forEach(([nome, valor]) => campos.set(nome, nome === 'foto' && valor ? new File(['foto'], valor, { type: 'image/jpeg' }) : valor));
+  Object.entries(valores).forEach(([nome, valor]) => campos.set(nome, valor));
   return campos;
 };
 
-const CAMPOS_DA_LUNA = { nome: 'Luna', especie: 'Gato', sexo: 'fêmea', idade: '3 anos', peso: '4,5', porte: 'pequeno', temperamento: 'Dócil', foto: 'luna.jpg' };
+const CAMPOS_DA_LUNA = { nome: 'Luna', especie: 'Gato', sexo: 'fêmea', idade: '3 anos', peso: '4,5', porte: 'pequeno', temperamento: 'Dócil' };
+const FOTO_NOVA = new File(['foto'], 'da-camera.jpg', { type: 'image/jpeg' });
+const HOJE = new Date(2026, 11, 30);
+const MARCA_DO_ENVIO = HOJE.getTime().toString(36);
+const montarEnvio = (valores: Record<string, string>, fotos: readonly FotoEscolhida[]) => ({ campos: montarCampos(valores), fotos });
 
 describe('identificador', () => {
   it('vem do nome, sem acento nem espaço', () => {
@@ -45,37 +52,54 @@ describe('retirar e devolver', () => {
 
 describe('cadastro de um animal novo', () => {
   it('monta a ficha a partir do formulário', () => {
-    const resultado = montarNovo(montarCampos({ ...CAMPOS_DA_LUNA, cuidados: 'felv' }), ['luna'], '30/12/2026');
-    expect(resultado).toEqual({ ok: true, valor: { ...CAMPOS_DA_LUNA, id: 'luna-2', peso: 4.5, cuidados: ['felv'], foto: 'luna-2.jpg', cadastradoEm: '30/12/2026' } });
+    const resultado = montarNovo(montarEnvio({ ...CAMPOS_DA_LUNA, cuidados: 'felv' }, [FOTO_NOVA]), ['luna'], HOJE);
+    const foto = `luna-2-${MARCA_DO_ENVIO}-1.jpg`;
+    expect(resultado).toEqual({ ok: true, valor: { animal: { ...CAMPOS_DA_LUNA, id: 'luna-2', peso: 4.5, cuidados: ['felv'], descricao: '', foto, outrasFotos: [], cadastradoEm: '30/12/2026' }, paraEnviar: [{ nome: foto, arquivo: FOTO_NOVA }] } });
   });
 
-  it('explica em português o que faltou', () => {
-    expect(montarNovo(montarCampos({ ...CAMPOS_DA_LUNA, idade: 'três anos' }), [], '30/12/2026')).toEqual({ ok: false, erro: 'Escreva a idade como "2 meses" ou "3 anos"' });
-    expect(montarNovo(montarCampos({ ...CAMPOS_DA_LUNA, peso: 'pesado' }), [], '30/12/2026')).toMatchObject({ ok: false, erro: expect.stringContaining('peso') });
-    expect(montarNovo(montarCampos({ ...CAMPOS_DA_LUNA, foto: '' }), [], '30/12/2026')).toEqual({ ok: false, erro: 'Escolha uma foto' });
+  it.each([[{ idade: 'três anos' }, 'Escreva a idade como "2 meses" ou "3 anos"'], [{ peso: 'pesado' }, 'Escreva o peso em quilos, como 4,5'], [{ descricao: 'a'.repeat(601) }, 'A descrição pode ter até 600 letras']])('explica em português o que faltou: %o', (errado, erro) => {
+    expect(montarNovo(montarEnvio({ ...CAMPOS_DA_LUNA, ...errado }, [FOTO_NOVA]), [], HOJE)).toEqual({ ok: false, erro });
+  });
+
+  it('pede pelo menos uma foto', () => {
+    expect(montarNovo(montarEnvio(CAMPOS_DA_LUNA, []), [], HOJE)).toEqual({ ok: false, erro: 'Escolha uma foto' });
   });
 
   it('vai e volta do arquivo sem perder nada', () => {
-    const resultado = montarNovo(montarCampos(CAMPOS_DA_LUNA), [], '30/12/2026');
+    const resultado = montarNovo(montarEnvio({ ...CAMPOS_DA_LUNA, descricao: 'Gosta de colo.\nDorme muito.' }, [FOTO_NOVA, FOTO_NOVA]), [], HOJE);
     if (!resultado.ok) throw new Error(resultado.erro);
-    const cadastro = acrescentar(retirar(CADASTRO_VAZIO, 'paquito', '30/12/2026'), resultado.valor);
+    const cadastro = acrescentar(retirar(CADASTRO_VAZIO, 'paquito', '30/12/2026'), resultado.valor.animal);
     expect(lerCadastro(escreverCadastro(cadastro))).toEqual(cadastro);
     expect(escreverCadastro(cadastro).endsWith('\n')).toBe(true);
   });
 });
 
 describe('edição de uma ficha', () => {
-  it('guarda a ficha nova e mantém a foto quando nenhuma foi escolhida', () => {
-    const { foto, ...semFoto } = CAMPOS_DA_LUNA;
-    const resultado = montarEdicao(montarCampos({ ...semFoto, nome: 'Luna Maria' }), 'chawli');
-    expect(resultado).toEqual({ ok: true, valor: { ...semFoto, nome: 'Luna Maria', peso: 4.5, cuidados: [] } });
-    if (!resultado.ok) throw new Error(resultado.erro);
-    expect(editar(CADASTRO_VAZIO, 'chawli', resultado.valor).edicoes).toEqual({ chawli: resultado.valor });
-    expect(foto).toBe('luna.jpg');
+  it('guarda a ordem das fotos e envia só as novas', () => {
+    const resultado = montarEdicao(montarEnvio(CAMPOS_DA_LUNA, [FOTO_NOVA, 'chawli.jpg']), 'chawli', HOJE);
+    const nova = `chawli-${MARCA_DO_ENVIO}-1.jpg`;
+    expect(resultado).toEqual({ ok: true, valor: { edicao: { ...CAMPOS_DA_LUNA, peso: 4.5, cuidados: [], descricao: '', foto: nova, outrasFotos: ['chawli.jpg'] }, paraEnviar: [{ nome: nova, arquivo: FOTO_NOVA }] } });
   });
 
   it('explica o que faltou do mesmo jeito que no cadastro', () => {
-    expect(montarEdicao(montarCampos({ ...CAMPOS_DA_LUNA, nome: ' ' }), 'chawli')).toEqual({ ok: false, erro: 'Escreva o nome do animal' });
+    expect(montarEdicao(montarEnvio({ ...CAMPOS_DA_LUNA, nome: ' ' }, ['chawli.jpg']), 'chawli', HOJE)).toEqual({ ok: false, erro: 'Escreva o nome do animal' });
+    expect(montarEdicao(montarEnvio(CAMPOS_DA_LUNA, []), 'chawli', HOJE)).toEqual({ ok: false, erro: 'Escolha uma foto' });
+  });
+});
+
+describe('ficha que abre para editar', () => {
+  it('a da FUJAMA vem com a foto dela e sem descrição', () => {
+    expect(listarFotos(CADASTRO_VAZIO, moradoresDaFujama, 'chawli')).toEqual(['chawli.jpg']);
+    expect(buscarFicha(CADASTRO_VAZIO, moradoresDaFujama, 'chawli')).toMatchObject({ nome: 'Chawli', descricao: '' });
+  });
+
+  it('a edição vale por cima do cadastro, mesmo quando apaga a descrição', () => {
+    const novo = montarNovo(montarEnvio({ ...CAMPOS_DA_LUNA, descricao: 'Gosta de colo' }, [FOTO_NOVA, FOTO_NOVA]), [], HOJE);
+    const edicao = montarEdicao(montarEnvio(CAMPOS_DA_LUNA, ['luna-b.jpg']), 'luna', HOJE);
+    if (!novo.ok || !edicao.ok) throw new Error('a ficha da Luna precisa valer');
+    const cadastro = editar(acrescentar(CADASTRO_VAZIO, novo.valor.animal), 'luna', edicao.valor.edicao);
+    expect(listarFotos(cadastro, moradoresDaFujama, 'luna')).toEqual(['luna-b.jpg']);
+    expect(buscarFicha(cadastro, moradoresDaFujama, 'luna')?.descricao).toBe('');
   });
 });
 

@@ -15,6 +15,8 @@ export interface AnimalParaAdocao extends DadosDaFicha {
   readonly fase: Fase;
   readonly corpo?: CorpoDoAnimal;
   readonly cadastradoEm?: string;
+  readonly descricao?: string;
+  readonly outrasFotos?: readonly string[];
 }
 
 export interface AnimalForaDoSite {

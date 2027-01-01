@@ -3,7 +3,7 @@ import { criarBotao, criarElemento, obterElemento } from '../../game/src/interfa
 import { criarRetratoVivo } from '../../game/src/interface/retrato';
 import { buscarAnimal, conferidoEm } from './acervo';
 import type { AnimalParaAdocao } from './acervo';
-import { criarFoto } from './fotos';
+import { criarFotosDaFicha } from './fotos-da-ficha';
 import { criarEnderecoParaDivulgar } from './paginas-dos-animais';
 
 const ROTA_DO_ANIMAL = /^#animal\/([a-z0-9-]+)$/;
@@ -35,13 +35,14 @@ export function abrirFichasPeloEndereco(): void {
 }
 
 function criarFicha(animal: AnimalParaAdocao, fechar: () => void): readonly HTMLElement[] {
-  const { nome, temperamento } = animal;
+  const { nome, temperamento, descricao } = animal;
   const botaoDeFechar = Object.assign(criarBotao('Fechar', fechar), { className: 'fechar' });
   return [
-    criarElemento('div', { classe: 'imagens' }, [criarFoto(animal, 'eager'), ...criarDesenho(animal)]),
+    criarElemento('div', { classe: 'imagens' }, [...criarFotosDaFicha(animal), ...criarDesenho(animal)]),
     criarElemento('div', { classe: 'dados' }, [
       criarElemento('h2', { texto: nome }),
       criarElemento('p', { classe: 'jeito', texto: `${temperamento}.` }),
+      ...(descricao ? [criarElemento('p', { classe: 'descricao', texto: descricao })] : []),
       criarMedidas(animal),
       ...criarCuidado(animal),
       criarAcoes(animal),

@@ -30,7 +30,6 @@ export function abrirFichasPeloEndereco(): void {
   janela.addEventListener('close', () => { if (lerRota(window.location.hash)) window.history.replaceState(null, '', SEM_ANIMAL); });
   janela.addEventListener('click', ({ target }) => { if (target === janela) janela.close(); });
   window.addEventListener('hashchange', acompanharRota);
-  window.addEventListener('popstate', acompanharRota);
   acompanharRota();
 }
 

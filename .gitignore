@@ -2,5 +2,5 @@ node_modules/
 dist/
 .claude/
 /*.pdf
-!/PAC III - *.pdf
+!/PAC III - Documentação (atualizada).pdf
 apps/api/dados/

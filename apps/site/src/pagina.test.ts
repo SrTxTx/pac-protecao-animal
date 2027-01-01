@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import encerramento from '../../game/src/conteudo/encerramento.json';
 import { animais } from './acervo';
@@ -37,4 +37,10 @@ it('a mensagem do WhatsApp leva o nome do animal', () => {
   const endereco = new URL(criarEnderecoDoWhatsApp({ nome: "O'Malley", especie: 'Cão' }));
   expect(endereco.pathname).toBe('/5547992582618');
   expect(endereco.searchParams.get('text')).toBe("Olá! Vi O'Malley (cão) para adoção e quero saber mais.");
+});
+
+it('a prévia do link compartilhado aponta para uma imagem que existe', () => {
+  const [, imagem] = /property="og:image" content="https:\/\/srtxtx\.github\.io\/pac-protecao-animal\/([^"]+)"/.exec(pagina) ?? [];
+  expect(imagem).toBeDefined();
+  expect(existsSync(new URL(`../public/${imagem}`, import.meta.url))).toBe(true);
 });

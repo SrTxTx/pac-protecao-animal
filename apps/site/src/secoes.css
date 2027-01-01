@@ -56,7 +56,7 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(2px); anima
 .desenho canvas { width: min(220px, 100%); image-rendering: pixelated; }
 .desenho figcaption { font: 20px/1 var(--pixel); color: var(--accent-forte); }
 .dados { display: grid; align-content: start; gap: 16px; padding: 28px; }
-.dados h2 { padding-right: 56px; font-size: 30px; }
+.dados h2 { padding-right: 90px; font-size: 30px; }
 .jeito { font-size: 16px; line-height: 1.5; color: var(--fg-muted); }
 .medidas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .medidas div { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
@@ -67,7 +67,7 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(2px); anima
 .cuidado strong { font-size: 15px; font-weight: 600; color: var(--aviso-fg); }
 .cuidado a { font-size: 13px; color: var(--aviso-fg); }
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; }
-.fechar { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border); border-radius: 50%; font: 600 13px/1 'DM Sans', system-ui, sans-serif; color: var(--fg-muted); background: rgba(255, 255, 255, 0.92); cursor: pointer; transition: background-color var(--hover), color var(--hover); }
+.fechar { position: absolute; top: 12px; right: 12px; min-height: 36px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; font: 600 13px/1 'DM Sans', system-ui, sans-serif; color: var(--fg-muted); background: rgba(255, 255, 255, 0.92); cursor: pointer; transition: background-color var(--hover), color var(--hover); }
 .fechar:hover { color: var(--fg); background: var(--surface-2); }
 
 @media (max-width: 700px) {
@@ -80,5 +80,5 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: blur(2px); anima
   .medidas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .adotar, .ajudar { padding-bottom: 150px; }
   .de-pe canvas { width: 130px; }
-  .fechar { position: fixed; top: 16px; right: 16px; }
+  .fechar { position: fixed; top: 22px; right: 30px; }
 }

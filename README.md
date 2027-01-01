@@ -1,0 +1,57 @@
+# Proteção animal em Jaraguá do Sul
+
+Projeto do PAC III da Católica de Santa Catarina. Reúne um site que divulga os cães e gatos para adoção da FUJAMA e um jogo de navegador que ensina a ajudar um animal sem se arriscar.
+
+Este não é o site oficial da FUJAMA nem da Prefeitura de Jaraguá do Sul.
+
+- Site: https://srtxtx.github.io/pac-protecao-animal/
+- Jogo: https://srtxtx.github.io/pac-protecao-animal/jogo/
+
+## O que há em cada pasta
+
+| Pasta | O que é |
+|---|---|
+| `apps/site` | Site de adoção e a Área da equipe (`cadastro.html`) |
+| `apps/game` | Jogo 2D, feito com Phaser e TypeScript |
+| `apps/api` | Servidor local que guarda as estatísticas anônimas das partidas |
+| `apps/panel` | Painel que mostra essas estatísticas |
+| `packages/shared` | Tipos usados pelo jogo, pelo servidor e pelo painel |
+
+O site e o jogo publicados não enviam estatísticas. O servidor e o painel só funcionam no computador de quem os abre.
+
+## Como rodar
+
+É preciso ter o Node.js 24 ou mais novo. Cada app instala as próprias dependências:
+
+```sh
+npm --prefix apps/game ci
+npm --prefix apps/site ci
+npm --prefix apps/api ci
+npm --prefix apps/panel ci
+```
+
+| Para abrir | Comando | Endereço |
+|---|---|---|
+| Jogo | `npm --prefix apps/game run dev` | http://localhost:5173 |
+| Site | `npm --prefix apps/site run dev` | http://localhost:5174 |
+| Painel com dados de exemplo | `npm --prefix apps/api run exemplo` | http://localhost:3333 |
+| Painel com as partidas deste computador | `npm --prefix apps/api start` | http://localhost:3333 |
+
+O site precisa das dependências do jogo instaladas, porque usa os mesmos dados e desenhos dos animais.
+
+## Testes
+
+```sh
+npm --prefix apps/game test
+npm --prefix apps/site test
+npm --prefix apps/api test
+npm --prefix apps/panel test
+```
+
+## Publicação
+
+Cada envio para a `main` confere os tipos e roda os testes dos quatro apps. Se tudo passar, o site e o jogo são compilados e publicados no GitHub Pages.
+
+## Lista de animais
+
+Os animais, as fotos e as informações vêm da [página de adoção da FUJAMA](https://www.jaraguadosul.sc.gov.br/fujama/adote-um-amigo). A equipe acrescenta, edita e retira animais pela Área da equipe, e cada mudança publica o site de novo. Os casos vividos no jogo foram criados para ele.

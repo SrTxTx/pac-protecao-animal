@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { animais, descobrirFase, montarAcervo, moradoresDaFujama, ordenarParaODia, passaNoFiltro, SEM_FILTRO } from './acervo';
 import { LUGARES_NA_CAPA } from './capa';
+import { CADASTRO_VAZIO } from './cadastro/esquema';
 import type { Edicao, NovoAnimal } from './cadastro/esquema';
 
+const daFujama = montarAcervo(moradoresDaFujama, CADASTRO_VAZIO);
 const contar = (filtro: Partial<typeof SEM_FILTRO>): number => animais.filter(animal => passaNoFiltro(animal, { ...SEM_FILTRO, ...filtro })).length;
 
 describe('acervo', () => {
   it('traz os 63 animais da FUJAMA, todos com foto', () => {
-    expect(animais).toHaveLength(63);
-    expect(animais.filter(({ foto }) => !foto)).toEqual([]);
+    expect(daFujama).toHaveLength(63);
+    expect(daFujama.filter(({ foto }) => !foto)).toEqual([]);
   });
 
   it('encontra os 24 animais que precisam de cuidado especial', () => {
-    expect(contar({ soCuidados: true })).toBe(24);
+    expect(daFujama.filter(animal => passaNoFiltro(animal, { ...SEM_FILTRO, soCuidados: true }))).toHaveLength(24);
   });
 
   it.each([['2 meses', 'filhote'], ['9 meses', 'filhote'], ['1 ano', 'adulto'], ['7 anos', 'adulto'], ['10 anos', 'idoso']] as const)('%s é %s', (idade, fase) => {
@@ -41,14 +43,14 @@ describe('ordem do dia', () => {
     expect(amanha[0]).not.toBe(hoje[0]);
   });
 
-  it('em 63 dias, todos já abriram a lista', () => {
+  it('todos abrem a lista uma vez antes de alguém repetir', () => {
     const primeiros = Array.from({ length: animais.length }, (_, dia) => ordenarParaODia(new Date(Date.UTC(2027, 0, 1 + dia)))[0]);
     expect(new Set(primeiros).size).toBe(animais.length);
   });
 });
 
 it('os animais da capa existem', () => {
-  const ids = animais.map(({ id }) => id);
+  const ids = moradoresDaFujama.map(({ id }) => id);
   expect(LUGARES_NA_CAPA.filter(({ id }) => !ids.includes(id))).toEqual([]);
 });
 
@@ -76,6 +78,6 @@ describe('cadastro da equipe', () => {
   });
 
   it('os animais da FUJAMA continuam com o desenho do jogo', () => {
-    expect(animais.filter(({ corpo }) => !corpo)).toEqual([]);
+    expect(daFujama.filter(({ corpo }) => !corpo)).toEqual([]);
   });
 });

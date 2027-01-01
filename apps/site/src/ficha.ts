@@ -4,6 +4,7 @@ import { criarRetratoVivo } from '../../game/src/interface/retrato';
 import { buscarAnimal, conferidoEm } from './acervo';
 import type { AnimalParaAdocao } from './acervo';
 import { criarFoto } from './fotos';
+import { criarEnderecoParaDivulgar } from './paginas-dos-animais';
 
 const ROTA_DO_ANIMAL = /^#animal\/([a-z0-9-]+)$/;
 const WHATSAPP_DA_FUJAMA = '5547992582618';
@@ -77,8 +78,8 @@ function criarAcoes(animal: AnimalParaAdocao): HTMLElement {
   return criarElemento('div', { classe: 'acoes' }, [conversa, divulgar]);
 }
 
-async function divulgarAnimal({ nome }: AnimalParaAdocao, botao: HTMLButtonElement): Promise<void> {
-  const endereco = window.location.href;
+async function divulgarAnimal({ id, nome }: AnimalParaAdocao, botao: HTMLButtonElement): Promise<void> {
+  const endereco = criarEnderecoParaDivulgar(id, window.location.href);
   const convite = { title: nome, text: `${nome} espera uma família na FUJAMA, em Jaraguá do Sul.`, url: endereco };
   try {
     if (navigator.share) return await navigator.share(convite);

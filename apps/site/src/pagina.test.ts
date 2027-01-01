@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import encerramento from '../../game/src/conteudo/encerramento.json';
-import { animais } from './acervo';
+import { animais, moradoresDaFujama } from './acervo';
 import { criarEnderecoDoWhatsApp, lerRota } from './ficha';
 
 const pagina = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -25,7 +25,7 @@ it('avisa que não é o site oficial', () => {
 
 it('os desenhos das seções são de animais que existem', () => {
   const ids = [...pagina.matchAll(/data-animais="([^"]+)"/g)].flatMap(([, lista]) => lista?.split(' ') ?? []);
-  expect(ids.filter(id => !animais.some(animal => animal.id === id))).toEqual([]);
+  expect(ids.filter(id => !moradoresDaFujama.some(animal => animal.id === id))).toEqual([]);
 });
 
 it('todo animal abre pelo próprio endereço, e endereço estranho não abre nada', () => {

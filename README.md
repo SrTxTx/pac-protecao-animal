@@ -54,4 +54,6 @@ Cada envio para a `main` confere os tipos e roda os testes dos quatro apps. Se t
 
 ## Lista de animais
 
+Cada animal tem uma página própria em `animal/<id>.html`, criada na compilação do site, para o link compartilhado mostrar a foto e o nome dele.
+
 Os animais, as fotos e as informações vêm da [página de adoção da FUJAMA](https://www.jaraguadosul.sc.gov.br/fujama/adote-um-amigo). A equipe acrescenta, edita e retira animais pela Área da equipe, e cada mudança publica o site de novo. Os casos vividos no jogo foram criados para ele.

@@ -6,7 +6,10 @@ import type { EventoDeAprendizagem } from '../../../packages/shared/src/evento-d
 export interface GuardaDeEventos {
   guardar(eventos: readonly EventoDeAprendizagem[]): number;
   listar(): readonly EventoDeAprendizagem[];
+  contar(): number;
 }
+
+const ESPERA_PELO_BANCO_MS = 5_000;
 
 type LinhaDoBanco = Record<string, SQLOutputValue>;
 
@@ -29,6 +32,7 @@ const CRIAR_TABELA = `
   CREATE INDEX IF NOT EXISTS evento_por_sessao ON evento_aprendizagem (sessao_id, ts);
 `;
 const INSERIR = 'INSERT OR IGNORE INTO evento_aprendizagem VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+const CONTAR = 'SELECT count(*) AS total FROM evento_aprendizagem';
 const LISTAR = 'SELECT * FROM evento_aprendizagem ORDER BY ts, rowid';
 
 export class BancoDeEventos implements GuardaDeEventos {
@@ -36,7 +40,7 @@ export class BancoDeEventos implements GuardaDeEventos {
   private readonly inserir: StatementSync;
 
   constructor(caminho: string) {
-    this.banco = new DatabaseSync(caminho);
+    this.banco = new DatabaseSync(caminho, { timeout: ESPERA_PELO_BANCO_MS });
     this.banco.exec(CRIAR_TABELA);
     this.inserir = this.banco.prepare(INSERIR);
   }
@@ -55,6 +59,14 @@ export class BancoDeEventos implements GuardaDeEventos {
 
   listar(): readonly EventoDeAprendizagem[] {
     return this.banco.prepare(LISTAR).all().map(montarEvento);
+  }
+
+  contar(): number {
+    return Number(this.banco.prepare(CONTAR).get()?.total ?? 0);
+  }
+
+  copiarPara(caminho: string): void {
+    this.banco.prepare('VACUUM INTO ?').run(caminho);
   }
 
   fechar(): void {

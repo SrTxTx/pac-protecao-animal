@@ -78,6 +78,35 @@ describe('POST /eventos', () => {
   });
 });
 
+describe('servidor na internet', () => {
+  const abrirNaInternet = async (opcoes: { maximoDeEventos?: number }): Promise<void> => {
+    await new Promise(resolver => servidor.close(resolver));
+    servidor = criarServidor({ eventos: banco, origemDosDados: 'partidas', enderecosDoJogo: [JOGO], pastaDoPainel: import.meta.dirname, pedidosPorMinuto: 1, atrasDoCaddy: true, ...opcoes });
+    await new Promise<void>(resolver => servidor.listen(0, '127.0.0.1', resolver));
+    endereco = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
+  };
+  const enviarDe = async (aparelho: string): Promise<number> =>
+    (await fetch(`${endereco}/eventos`, { method: 'POST', headers: { Origin: JOGO, 'X-Forwarded-For': aparelho }, body: JSON.stringify({ eventos: [criarEventoDeTeste()] }) })).status;
+
+  it('conta os pedidos de cada endereço informado pelo Caddy', async () => {
+    await abrirNaInternet({});
+    expect([await enviarDe('203.0.113.1'), await enviarDe('203.0.113.1'), await enviarDe('203.0.113.2')]).toEqual([202, 429, 202]);
+  });
+
+  it('para de guardar quando o banco chega ao limite', async () => {
+    await abrirNaInternet({ maximoDeEventos: 1 });
+    expect([await enviarDe('203.0.113.1'), await enviarDe('203.0.113.2')]).toEqual([202, 507]);
+    expect(banco.contar()).toBe(1);
+  });
+});
+
+it('sem o Caddy, não acredita no endereço informado por quem envia', async () => {
+  const enviarComo = (aparelho: number): Promise<Response> =>
+    fetch(`${endereco}/eventos`, { method: 'POST', headers: { 'X-Forwarded-For': `203.0.113.${aparelho}` }, body: JSON.stringify({ eventos: [criarEventoDeTeste()] }) });
+  for (let pedido = 0; pedido < PEDIDOS_POR_MINUTO; pedido++) await enviarComo(pedido);
+  expect((await enviarComo(99)).status).toBe(429);
+});
+
 describe('painel', () => {
   it('entrega só os números agrupados, sem o código de nenhuma partida', async () => {
     const eventos: readonly EventoDeAprendizagem[] = criarPartidasDeTeste(6);

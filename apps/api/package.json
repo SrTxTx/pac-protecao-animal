@@ -8,6 +8,8 @@
     "painel": "npm --prefix ../panel run build",
     "start": "npm run painel && node src/iniciar.ts",
     "exemplo": "npm run painel && node src/iniciar.ts exemplo",
+    "baixar": "node src/baixar-partidas.ts",
+    "resultados": "npm run painel && node src/iniciar.ts resultados",
     "check": "tsc --noEmit",
     "test": "vitest run"
   },

@@ -46,9 +46,10 @@ export class EnvioDeEstatisticas {
 
 export function criarEntregaPelaRede(endereco: string | undefined, buscar: typeof fetch = (...pedido) => fetch(...pedido)): EnviarLote | undefined {
   if (!endereco) return undefined;
+  const destino = `${endereco.replace(/\/+$/, '')}/eventos`;
   return async lote => {
     try {
-      const { ok, status } = await buscar(`${endereco}/eventos`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lote), keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' });
+      const { ok, status } = await buscar(destino, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lote), keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' });
       return ok ? 'entregue' : status === 400 || status === 413 ? 'recusado' : 'semConexao';
     } catch {
       return 'semConexao';

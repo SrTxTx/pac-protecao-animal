@@ -1,0 +1,3 @@
+#!/bin/bash
+set -euo pipefail
+exec runuser -u pac -- env PASTA_DOS_DADOS=/var/lib/pac /opt/node/bin/node /opt/pac/apps/api/src/copiar-partidas.ts

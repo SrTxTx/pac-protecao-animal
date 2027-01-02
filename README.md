@@ -13,11 +13,12 @@ Este não é o site oficial da FUJAMA nem da Prefeitura de Jaraguá do Sul.
 |---|---|
 | `apps/site` | Site de adoção e a Área da equipe (`cadastro.html`) |
 | `apps/game` | Jogo 2D, feito com Phaser e TypeScript |
-| `apps/api` | Servidor local que guarda as estatísticas anônimas das partidas |
+| `apps/api` | Servidor que guarda as estatísticas anônimas das partidas |
 | `apps/panel` | Painel que mostra essas estatísticas |
 | `packages/shared` | Tipos usados pelo jogo, pelo servidor e pelo painel |
+| `servidor` | Instalação do servidor em uma máquina na internet |
 
-O site e o jogo publicados não enviam estatísticas. O servidor e o painel só funcionam no computador de quem os abre.
+O jogo publicado só envia estatísticas quando a variável `ENDERECO_DOS_DADOS` do repositório tem o endereço de um servidor, e cada pessoa pode recusar na tela inicial. O passo a passo está em [servidor/COMO-PREPARAR.md](servidor/COMO-PREPARAR.md). O painel só funciona no computador de quem o abre.
 
 ## Como rodar
 
@@ -36,6 +37,7 @@ npm --prefix apps/panel ci
 | Site | `npm --prefix apps/site run dev` | http://localhost:5174 |
 | Painel com dados de exemplo | `npm --prefix apps/api run exemplo` | http://localhost:3333 |
 | Painel com as partidas deste computador | `npm --prefix apps/api start` | http://localhost:3333 |
+| Painel com as respostas baixadas do servidor | `npm --prefix apps/api run resultados` | http://localhost:3333 |
 
 O site e o painel precisam das dependências do jogo instaladas, porque usam dados e desenhos dele.
 

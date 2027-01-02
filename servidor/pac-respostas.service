@@ -1,0 +1,24 @@
+[Unit]
+Description=Respostas do jogo Guardiões de Quatro Patas
+After=network.target
+
+[Service]
+User=pac
+StateDirectory=pac
+StateDirectoryMode=0750
+WorkingDirectory=/opt/pac/apps/api
+Environment=PASTA_DOS_DADOS=/var/lib/pac
+Environment=ENDERECOS_DO_JOGO=https://srtxtx.github.io
+Environment=PEDIDOS_POR_MINUTO=1200
+Environment=ATRAS_DO_CADDY=sim
+ExecStart=/opt/node/bin/node src/iniciar.ts
+Restart=always
+RestartSec=3
+MemoryMax=400M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

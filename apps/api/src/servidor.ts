@@ -13,6 +13,8 @@ export interface ConfiguracaoDoServidor {
   readonly enderecosDoJogo: readonly string[];
   readonly pastaDoPainel: string;
   readonly pedidosPorMinuto?: number;
+  readonly maximoDeEventos?: number;
+  readonly atrasDoCaddy?: boolean;
   readonly anotar?: (registro: RegistroDoServidor) => void;
 }
 
@@ -29,6 +31,7 @@ interface Resposta {
 
 const TAMANHO_MAXIMO_DO_CORPO = 64 * 1024;
 const PEDIDOS_POR_MINUTO = 120;
+const MAXIMO_DE_EVENTOS = 500_000;
 const COMPUTADOR_LOCAL = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
 const PROTECOES = {
   'X-Content-Type-Options': 'nosniff',
@@ -58,17 +61,26 @@ async function atender(configuracao: ConfiguracaoDoServidor, limite: LimiteDePed
   return entregarPainel(configuracao.pastaDoPainel, pathname, saida);
 }
 
-async function receberEventos({ eventos, enderecosDoJogo, anotar }: ConfiguracaoDoServidor, limite: LimiteDePedidos, pedido: IncomingMessage, saida: ServerResponse): Promise<Resposta> {
+async function receberEventos(configuracao: ConfiguracaoDoServidor, limite: LimiteDePedidos, pedido: IncomingMessage, saida: ServerResponse): Promise<Resposta> {
   const { origin } = pedido.headers;
-  if (origin && !enderecosDoJogo.includes(origin)) return { estado: 403, corpo: { erro: 'Origem não permitida' } };
+  if (origin && !configuracao.enderecosDoJogo.includes(origin)) return { estado: 403, corpo: { erro: 'Origem não permitida' } };
   if (origin) liberarParaOJogo(saida, origin);
   if (pedido.method === 'OPTIONS') return { estado: 204 };
   if (pedido.method !== 'POST') return { estado: 405, corpo: { erro: 'Método não permitido' } };
-  if (!limite.permitir(pedido.socket.remoteAddress ?? '')) return { estado: 429, corpo: { erro: 'Muitos pedidos' } };
-  const texto = await lerCorpo(pedido);
+  if (!limite.permitir(identificarQuemEnviou(pedido, configuracao.atrasDoCaddy))) return { estado: 429, corpo: { erro: 'Muitos pedidos' } };
+  return guardarLote(configuracao, await lerCorpo(pedido));
+}
+
+function identificarQuemEnviou({ headers, socket }: IncomingMessage, atrasDoCaddy = false): string {
+  const informadoPeloCaddy = atrasDoCaddy ? headers['x-forwarded-for'] : undefined;
+  return String(informadoPeloCaddy ?? socket.remoteAddress ?? '');
+}
+
+function guardarLote({ eventos, maximoDeEventos = MAXIMO_DE_EVENTOS, anotar }: ConfiguracaoDoServidor, texto: string | undefined): Resposta {
   if (texto === undefined) return { estado: 413, corpo: { erro: 'Lote grande demais' } };
   const lote = lerLote(texto);
   if (!lote) return { estado: 400, corpo: { erro: 'Lote inválido' } };
+  if (eventos.contar() + lote.eventos.length > maximoDeEventos) return { estado: 507, corpo: { erro: 'Sem espaço para mais respostas' } };
   const novos = eventos.guardar(lote.eventos);
   anotar?.({ nivel: 'info', evento: 'lote-guardado', recebidos: lote.eventos.length, novos });
   return { estado: 202, corpo: { novos } };

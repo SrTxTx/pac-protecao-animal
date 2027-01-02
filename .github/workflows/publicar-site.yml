@@ -50,6 +50,8 @@ jobs:
         working-directory: apps/site
       - run: npm run build
         working-directory: apps/site
+        env:
+          VITE_ENDERECO_DOS_DADOS: ${{ vars.ENDERECO_DOS_DADOS }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

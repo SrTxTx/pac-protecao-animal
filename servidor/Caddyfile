@@ -1,0 +1,13 @@
+ENDERECO_DO_SERVIDOR {
+	handle /eventos {
+		reverse_proxy 127.0.0.1:3333 {
+			header_up Host localhost:3333
+		}
+	}
+	handle / {
+		respond "Servidor das respostas de Guardiões de Quatro Patas" 200
+	}
+	handle {
+		respond 404
+	}
+}

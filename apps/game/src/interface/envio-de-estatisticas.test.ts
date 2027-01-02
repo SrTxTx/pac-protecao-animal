@@ -78,6 +78,12 @@ describe('criarEntregaPelaRede', () => {
     expect(envio.configurado).toBe(false);
   });
 
+  it.each(['https://dados.exemplo', 'https://dados.exemplo/'])('envia para o mesmo lugar com o endereço %s', async endereco => {
+    const buscar = vi.fn(async () => new Response(null, { status: 202 }));
+    await criarEntregaPelaRede(endereco, buscar)?.({ eventos: [criarEvento('a')] });
+    expect(buscar).toHaveBeenCalledWith('https://dados.exemplo/eventos', expect.anything());
+  });
+
   it.each([[202, 'entregue'], [400, 'recusado'], [429, 'semConexao'], [500, 'semConexao']] as const)('entende a resposta %s como %s', async (status, estado) => {
     const buscar = vi.fn(async () => new Response(null, { status }));
     expect(await criarEntregaPelaRede('http://dados', buscar)?.(lote)).toBe(estado);
